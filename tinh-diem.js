@@ -17,7 +17,7 @@
   var CO_TRANG_SUC = 0.4;
 
   // Đổi đơn vị nội bộ ra điểm hiển thị gần với điểm trong game (ước tính)
-  var HE_SO_HIEN_THI = 0.062; /* khớp điểm từng món tóc đo trong game (Đẹp Tuyệt Trần, sai số khoảng ±6%) */
+  var HE_SO_HIEN_THI = 0.293; /* tổng 1 bộ khoảng 60–70k như điểm người chơi thấy trong game (ước tính, chờ mốc điểm thật để chỉnh) */
 
   // Số trang sức đeo → hệ số nhân cho phần trang sức (Love Nikki Wiki)
   var TRU_TRANG_SUC = { 4: 0.95, 5: 0.9, 6: 0.825, 7: 0.75, 8: 0.7, 9: 0.65, 10: 0.6, 11: 0.55, 12: 0.51, 13: 0.475, 14: 0.45, 15: 0.425 };
