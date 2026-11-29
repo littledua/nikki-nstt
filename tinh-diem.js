@@ -45,14 +45,16 @@
   /* trongSo.tagMon (không bắt buộc): { mã món: số tag ải cần mà món có } → cộng trongSo.tagDiem mỗi tag.
      tagDiem tính bằng điểm hiển thị (vd Khu Thi Đấu: +10.000), cộng thẳng, không nhân theo ô */
   /* Điểm gốc của món (chưa tính tag): dùng để hiện điểm */
+  function coO(mon) { return mon.trangSuc ? CO_TRANG_SUC : (CO_O[mon.o] || 1); }
   function chamGoc(mon, trongSo) {
     var tong = 0;
     for (var k = 0; k < 10; k++) tong += mon.diem[k] * trongSo[k];
-    return tong * (mon.trangSuc ? CO_TRANG_SUC : (CO_O[mon.o] || 1));
+    return tong * coO(mon);
   }
-  /* Điểm cộng tag của món (chỉ cộng khi thi, không nằm trong điểm gốc) — tính bằng điểm hiển thị */
-  function diemTag(mon, trongSo) { return trongSo.tagMon && trongSo.tagMon[mon.ma] ? trongSo.tagMon[mon.ma] * (trongSo.tagDiem || 0) : 0; }
-  /* Điểm để chọn món = điểm gốc + tag (món có tag được ưu tiên vì khi thi được cộng) */
+  /* Điểm cộng tag của món (điểm hiển thị) = số tag × tagDiem × hệ số ô
+     (đo được: mỗi tag ≈ 5.000 × hệ số ô, vd tóc +5.000, đầm +20.000, phụ kiện +2.000) */
+  function diemTag(mon, trongSo) { return trongSo.tagMon && trongSo.tagMon[mon.ma] ? trongSo.tagMon[mon.ma] * (trongSo.tagDiem || 0) * coO(mon) : 0; }
+  /* Điểm món = điểm thuộc tính + điểm tag (giống cách game cộng: tag nằm trong điểm từng món, phụ kiện bị trừ theo số món) */
   function chamMon(mon, trongSo) { return chamGoc(mon, trongSo) + diemTag(mon, trongSo) / HE_SO_HIEN_THI; }
 
   /* Phối bộ điểm cao nhất.
@@ -96,10 +98,10 @@
     dsTs.slice(0, giu).forEach(function (o) { tongTs += tot[o].diem; });
 
     var doChinh = 0, cTag = 0; tongTs = 0;
-    Object.keys(tot).forEach(function (o) { var m = tot[o].mon, g = chamGoc(m, trongSo); if (m.trangSuc) tongTs += g; else doChinh += g; cTag += diemTag(m, trongSo); });
+    Object.keys(tot).forEach(function (o) { var m = tot[o].mon, g = tot[o].diem, dt = diemTag(m, trongSo); if (m.trangSuc) { tongTs += g; cTag += dt * heSoTrangSuc(giu); } else { doChinh += g; cTag += dt; } });
     var heSo = heSoTrangSuc(giu);
     return {
-      tag: cTag,                    // tổng điểm cộng tag khi thi (không nằm trong tong)
+      tag: Math.round(cTag),        // phần điểm đến từ tag (đã nằm trong tong)
       bo: tot,                      // { tên ô: { mon, diem } }
       xepHang: xepHang,             // { tên ô: [{ mon, diem }, ...] } để đổi món
       soTrangSuc: giu,
@@ -111,18 +113,18 @@
   /* Tính lại điểm một bộ đã chọn sẵn (sau khi người dùng đổi món).
      bo: { tên ô: món }. Trả về { tong, soTrangSuc, heSoTrangSuc } */
   function chamBo(trongSo, bo) {
-    var doChinh = 0, ts = 0, n = 0, tag = 0;
+    var doChinh = 0, ts = 0, n = 0, tag = 0, tsTag = 0;
     Object.keys(bo).forEach(function (o) {
       var m = bo[o]; if (!m) return;
-      var d = chamGoc(m, trongSo); tag += diemTag(m, trongSo);
-      if (m.trangSuc) { ts += d; n++; } else doChinh += d;
+      var d = chamMon(m, trongSo), dt = diemTag(m, trongSo);
+      if (m.trangSuc) { ts += d; n++; tsTag += dt; } else { doChinh += d; tag += dt; }
     });
     var heSo = heSoTrangSuc(n);
-    return { tong: Math.round((doChinh + ts * heSo) * HE_SO_HIEN_THI), tag: tag, soTrangSuc: n, heSoTrangSuc: heSo };
+    return { tong: Math.round((doChinh + ts * heSo) * HE_SO_HIEN_THI), tag: Math.round(tag + tsTag * heSo), soTrangSuc: n, heSoTrangSuc: heSo };
   }
 
   // Điểm một món đổi ra thang hiển thị (để so các món với nhau)
-  function diemHienThi(mon, trongSo) { return Math.round(chamGoc(mon, trongSo) * HE_SO_HIEN_THI); }
+  function diemHienThi(mon, trongSo) { return Math.round(chamMon(mon, trongSo) * HE_SO_HIEN_THI); }
 
   // Giữ nhóm có tổng điểm cao hơn, bỏ nhóm còn lại
   function chonMot(tot, nhomA, nhomB) {

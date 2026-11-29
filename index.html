@@ -1493,7 +1493,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       <div class="wide"><button type="submit" class="btn primary" id="gyGo">Gửi góp ý</button> <span class="muted small" id="gyNote" role="status"></span></div>
     </form>
   </dialog>
-<script src="tinh-diem.js?v=20261128d"></script>
+<script src="tinh-diem.js?v=20261128e"></script>
 <script>
 (function () {
   'use strict';
@@ -3680,7 +3680,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261128b';
+  var BAN = '20261128c';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -3742,7 +3742,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     $('pdW').innerHTML = '<div class="wbars">' + c.w.map(function (x, k) { return x ? [x, k] : null; }).filter(Boolean)
       .sort(function (a, b) { return b[0] - a[0]; }).map(function (p) {
         return '<div class="wbar pc' + p[1] + '"><span>' + esc(KHO.pc[p[1]]) + '</span><span class="tr"><i style="width:' + Math.round(p[0] / 20 * 100) + '%"></i></span><b>×' + p[0] + '</b></div>';
-      }).join('') + '</div>' + (!hoi && c.tag.length ? '<p class="small" style="margin:8px 0 0">🏷 Tag đặc biệt: <b>' + c.tag.map(esc).join(', ') + '</b> <span class="muted">(+10.000 mỗi tag khi thi; điểm gốc chưa tính tag, web ưu tiên chọn món có tag)</span></p>' : '');
+      }).join('') + '</div>' + (!hoi && c.tag.length ? '<p class="small" style="margin:8px 0 0">🏷 Tag đặc biệt: <b>' + c.tag.map(esc).join(', ') + '</b> <span class="muted">(món có tag được cộng 5.000 × hệ số ô: tóc +5.000, đầm +20.000, phụ kiện +2.000; đã tính trong điểm)</span></p>' : '');
     $('pdWard').innerHTML = TU ? 'Đang phối từ <b>tủ đồ của bạn</b> (' + fmt(TU.size) + ' món).'
       : 'Đang phối từ <b>toàn bộ đồ</b> trong game. <a href="#tu-do">Nhập tủ đồ</a> để chỉ gợi ý món bạn có.';
     var r = TinhDiem.phoiBo(KHO, c.w, TU ? Array.from(TU) : null, { itTrangSuc: PD.itTs });
@@ -3754,7 +3754,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var chinh = KHO.o.filter(function (o) { return bo[o] && !bo[o].trangSuc; }), ts = KHO.o.filter(function (o) { return bo[o] && bo[o].trangSuc; });
     var doi = Object.keys(PD.ov).length;
     var html = '<div class="score"><div><div class="lbl">Điểm gốc (ước tính)</div><div class="total num">' + fmt(t.tong) + '</div></div>' +
-      '<div class="sub">' + esc(c.loai === 'Ải hội' ? c.ten : c.ten + ' · Khu Thi Đấu') + (t.tag ? '<br>Khi thi + tag: <b class="num">+' + fmt(t.tag) + '</b>' : '') + '<br>' + chinh.length + ' món chính · ' + t.soTrangSuc + ' trang sức' + (t.soTrangSuc > 3 ? ' (×' + String(t.heSoTrangSuc).replace('.', ',') + ')' : '') + '</div></div>' +
+      '<div class="sub">' + esc(c.loai === 'Ải hội' ? c.ten : c.ten + ' · Khu Thi Đấu') + (t.tag ? '<br>Trong đó từ tag: <b class="num">+' + fmt(t.tag) + '</b>' : '') + '<br>' + chinh.length + ' món chính · ' + t.soTrangSuc + ' trang sức' + (t.soTrangSuc > 3 ? ' (×' + String(t.heSoTrangSuc).replace('.', ',') + ')' : '') + '</div></div>' +
       '<p class="basenote">Gợi ý dựa theo điểm gốc, chưa tính kỹ năng. Số trang sức đã được chọn theo luật trừ điểm trang sức để ra điểm cao nhất.' + (c.uocTinh ? ' Ải hội chưa rõ trọng số từng phong cách nên tạm tính 5 phong cách nặng như nhau' + (c.tag && c.tag.length ? '; món có tag <b>' + c.tag.map(esc).join(', ') + '</b> (🏷) được cộng thêm điểm ước tính' : '') + '.' : '') + '</p>' +
       '<div class="grouphead">Đồ chính <small>bấm để đổi món</small></div><div class="slotgrid">' + chinh.map(oDo).join('') + '</div>' +
       (ts.length ? '<details class="accs"' + (PD.moTs ? ' open' : '') + ' id="pdTs"><summary><div class="grouphead">Trang sức <small>' + ts.length + ' món</small></div></summary><div class="slotgrid">' + ts.map(oDo).join('') + '</div></details>' : '') +
@@ -3796,7 +3796,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
      Wiki chỉ ghi ải cần bên nào của 5 cặp phong cách, không ghi trọng số → tạm tính 5 phong cách nặng như nhau.
      Tag: theo cách cộng đồng hay tính, món có tag ải cần được cộng như thể đạt thêm mức S ở cả 5 phong cách ải cần
      (nhân theo cỡ ô đồ). Wiki không ghi mức từng ải nên dùng mức S cho mọi ải (ước tính). */
-  var HOI = null, HOI_TAG = {}, hoiTai = false, W_AI = 10, TAG_DIEM = 10000; /* điểm cộng mỗi tag ải hội (ước tính, lấy bằng tag Khu Thi Đấu) */
+  var HOI = null, HOI_TAG = {}, hoiTai = false, W_AI = 10, TAG_DIEM = 5000; /* điểm cộng mỗi tag ải hội × hệ số ô (ước tính, lấy bằng tag Khu Thi Đấu) */
   PD.hoiCh = LS.get('hoiCh', 1); PD.hoiAi = LS.get('hoiAi', '1-1');
   function moHoi(xong) {
     if (HOI) { xong(); return; }
@@ -3825,7 +3825,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     return { ten: c.ten, w: w2, loai: 'Khu Thi Đấu', tag: c.tag.map(function (t) { return ((TAG_RAW || {})[t] || {}).ten || t; }), tagMon: tm2 };
   }
   /* tag-mon.json (tag từng món) cho chủ đề Khu Thi Đấu có tag đặc biệt */
-  var TAG_RAW = null, tagRawTai = false, TAG_KTD = 10000; /* game ghi +10.000 mỗi tag */
+  var TAG_RAW = null, tagRawTai = false, TAG_KTD = 5000; /* đo được: mỗi tag cộng 5.000 × hệ số ô (tóc 5.000, đầm 20.000, phụ kiện 2.000) */
   function moTagRaw(xong) {
     if (TAG_RAW) { xong(); return; }
     if (tagRawTai) return; tagRawTai = true;
