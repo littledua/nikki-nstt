@@ -1111,6 +1111,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .ddbothe b { overflow-wrap: anywhere; }
 .ddboanh { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 4; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--sunk); cursor: zoom-in; color: var(--muted); font-size: 1.4rem; }
 .ddboanh.trong { cursor: default; }
+.ddboanh[data-boanh] img { object-fit: contain; }
+.ddboanh[data-boanh]:empty::after { content: 'Chưa có ảnh'; font-size: .72rem; color: var(--muted); }
 .ddboanh img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ddfoot { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px dashed var(--line); background: var(--surface); }
 .ddfoot select { flex: 1; min-width: 0; min-height: 40px; padding: 4px 8px; }
@@ -1815,16 +1817,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var key = e.name + '|' + (e.start ? e.start.getTime() : ''), open = EV.more[key], long = how.length > 140;
     if (!e.img) { var imgCu = (runs.filter(function (x) { return x.img; })[0] || {}).img; if (imgCu) e = Object.assign({}, e, { img: imgCu }); }
     var ci = (EV.ct = EV.ct || []).push({ e: e, runs: runs, st: st, lan: lan, cb: cb, date: date, how: how, cost: cost, sets: sets, dai: dai, isCb: isCb }) - 1;
-    return '<article class="evcard evbam' + (st && st.live ? ' now' : '') + '" data-evxem="' + ci + '" tabindex="0" aria-label="Xem chi tiết ' + esc(e.name) + '">' + (e.img ? '<img class="evimg" src="' + esc(EV.localImg[e.img] || 'ev/' + e.img) + '" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=\'<div class=&quot;evimg none&quot;>Chưa có ảnh</div>\'">' : '<div class="evimg none">Chưa có ảnh</div>') +
-      '<div class="evbody"><div class="t" title="' + esc(e.name) + '">' + esc(e.name) + '</div>' +
-      '<div class="meta"><span class="evtype">' + esc(e.type) + '</span>' + (lan ? '<span class="evlan">' + lan + '</span>' : '') + (st ? '<span class="evstate ' + st.cls + '">' + st.txt + '</span>' : '') + (cost ? '<span class="evcost" title="Ước tính cho người chưa chơi lần nào">' + esc(String(cost).replace(/^~\s*/, 'khoảng ')) + '</span>' : '') + '</div>' +
-      '<div class="d">' + date + (e.news ? ' <span class="muted">· ' + (/^Bản /.test(e.news) ? '' : 'Bản tin ') + esc(e.news) + '</span>' : '') + '</div>' +
-      '<div class="sets" title="' + esc(sets) + '"><b>Bộ đồ:</b> ' + (sets ? esc(sets) : '<span class="muted">—</span>') + '</div>' +
-      (how ? '<div class="how' + (long && !open ? ' clamp' : '') + '">' + esc(how) + '</div>' + (long ? '<button type="button" class="evmore" data-more="' + esc(key) + '">' + (open ? 'Thu gọn ▴' : 'Đọc thêm ▾') + '</button>' : '') : '') +
-      (cost && isCb ? '<div class="muted small">Chi phí ước tính nếu chưa chơi lần nào. Đã chơi lần trước thì giữ mốc, comeback chơi tiếp.</div>' : '') +
-      (dai ? '<details class="evdai"><summary>Bộ đồ &amp; nhiệm vụ đặc biệt</summary>' + dai + '</details>' : '') +
-      (e.type === 'Sự kiện 100 ngày' && !vq && !bosDai.length ? '<div class="muted small">Đồ nhận ở đây là bản đã chế màu. Sau khi kết thúc, bản chưa chế màu mở miễn phí ở Vô Cùng Quý Giá.</div>' : '') +
-      '<div class="evcb">' + cb + '</div>' + (/^https?:\/\//.test(e.link) ? '<a href="' + esc(e.link) + '" target="_blank" rel="noopener">' + (/facebook\.com/.test(e.link) ? 'Xem bài đăng ↗' : 'Xem cách chơi ↗') + '</a>' : '') + '<span class="evxem" aria-hidden="true">Xem chi tiết ›</span></div></article>';
+    /* Thẻ giống hệt thẻ Sắp ra mắt (bà dặn 29/11/2026): ảnh, tên, nhãn, ngày, số bộ; chi tiết nằm trong khung bấm mở */
+    var soBo = String(sets || '').split(/\s*,\s*/).filter(Boolean).length || bosDai.length;
+    return '<button type="button" class="evcard sapthe' + (st && st.live ? ' now' : '') + '" data-evxem="' + ci + '">' + (e.img ? '<img class="evimg" loading="lazy" decoding="async" alt="" src="' + esc(EV.localImg[e.img] || 'ev/' + e.img) + '" onerror="this.remove()">' : '') +
+      '<span class="t">' + esc(e.name) + '</span><span class="meta"><span class="evtype">' + esc(e.type) + '</span>' + (st ? '<span class="evstate ' + st.cls + '">' + st.txt + '</span>' : '') + (lan ? '<span class="evlan">' + lan + '</span>' : '') + (cost ? '<span class="evcost">' + esc(String(cost).replace(/^~\s*/, 'khoảng ')) + '</span>' : '') + '</span>' +
+      '<span class="d">' + date + '</span>' + (soBo ? '<span class="muted small">' + soBo + ' bộ</span>' : '') + '</button>';
   }
   /* ---------- Trang chào: mở web là thấy cái này trước ---------- */
   function chaoVe() {
@@ -2071,6 +2068,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       dg.addEventListener('click', function (ev) {
         if (ev.target === dg || ev.target.closest('[data-ddong]')) { dg.close(); return; }
         var z = ev.target.closest('[data-ddzoom]'); if (z) { ddZoom(z.dataset.ddzoom); return; }
+        if (ev.target.closest('[data-evkc]') && dg._ev) { KC.muc.push({ ten: dg._ev.ten, ngay: dg._ev.ngay, kc: dg._ev.kc }); kcLuu(); dg.close(); kcVe(); toast('Đã thêm vào 💎 Tích KC'); return; }
         var k = ev.target.closest('[data-evkho]'); if (!k) return;
         var ten = k.dataset.evkho; dg.close(); location.hash = '#kho-do';
         setTimeout(function () { var q = $('fQ'); if (q) { q.value = ten; q.dispatchEvent(new Event('input', { bubbles: true })); window.scrollTo(0, 0); } }, 350);
@@ -2086,14 +2084,24 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       '<div class="ddbody">' + (anh ? '<button type="button" class="ddban" data-ddzoom="' + esc(anh) + '" aria-label="Phóng to ảnh"><img alt="" src="' + esc(anh) + '"></button>' : '') +
       '<div class="meta evxmeta">' + (x.st ? '<span class="evstate ' + x.st.cls + '">' + x.st.txt + '</span>' : '') + (x.cost ? '<span class="evcost">' + esc(String(x.cost).replace(/^~\s*/, 'khoảng ')) + '</span>' : '') + '</div>' +
       '<p class="evxngay">' + x.date + (e.news ? ' <span class="muted">· ' + (/^Bản /.test(e.news) ? '' : 'Bản tin ') + esc(e.news) + '</span>' : '') + '</p>' +
-      (bo.length ? '<h4 class="ddnhom">Bộ đồ <span class="muted small">bấm tên bộ để xem các món trong Kho đồ</span></h4><div class="evxbo">' + bo.map(function (t) { return '<button type="button" class="evxchip" data-evkho="' + esc(t) + '">' + esc(t) + ' ›</button>'; }).join('') + '</div>' : '') +
+      (x.how ? '<h4 class="ddnhom">Cách chơi / ghi chú</h4><div class="ddmota evxhow">' + esc(x.how) + '</div>' : '') +
+      (bo.length ? '<h4 class="ddnhom">Bộ đồ <span class="muted small">(' + bo.length + ') · bấm bộ để xem các món trong Kho đồ</span></h4><div class="ddbo">' + bo.map(function (t) {
+        return '<div class="ddbothe"><button type="button" class="ddboanh" data-evkho="' + esc(t) + '" data-boanh="' + esc(t) + '" aria-label="Xem bộ ' + esc(t) + ' trong Kho đồ"></button><b>' + esc(t) + '</b></div>'; }).join('') + '</div>' : '') +
       (x.dai ? '<div class="evdai ddai">' + x.dai + '</div>' : '') +
-      (x.how ? '<h4 class="ddnhom">Cách chơi</h4><div class="ddmota evxhow">' + esc(x.how) + '</div>' : '') +
       (x.cost && x.isCb ? '<p class="muted small">Chi phí ước tính nếu chưa chơi lần nào. Đã chơi lần trước thì giữ mốc, comeback chơi tiếp.</p>' : '') +
       lich + '<div class="evcb evxcb">' + x.cb + '</div>' +
       (/^https?:\/\//.test(e.link) ? '<p style="margin:12px 0 0"><a class="ddlink" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + (/facebook\.com/.test(e.link) ? 'Xem bài đăng gốc ↗' : 'Xem cách chơi ↗') + '</a></p>' : '') +
-      '</div><div class="ddfoot"><button type="button" class="btn" data-ddong="1">Đóng</button></div>';
+      '</div><div class="ddfoot">' + (e.start && e.start > today() && kcSo(x.cost) ? '<span class="small" style="flex:1">Để dành khoảng <b>' + fmt(kcSo(x.cost)) + ' KC</b> trước ' + evFmt(e.start) + '</span><button type="button" class="btn primary" data-evkc="1">💎 Thêm vào Tích KC</button>' : '') + '<button type="button" class="btn" data-ddong="1">Đóng</button></div>';
+    dg._ev = { ten: e.name, ngay: e.start ? efISO(e.start) : '', kc: kcSo(x.cost) };
     dg.showModal(); dg.scrollTop = 0;
+    /* ảnh từng bộ: lấy ảnh đầm/áo của bộ trong Kho đồ (tải dữ liệu món khi cần) */
+    moDuLieu(function () {
+      dg.querySelectorAll('[data-boanh]').forEach(function (el) {
+        var ten = el.dataset.boanh.normalize('NFC'), b = KHO.bo.filter(function (x) { return x[0].normalize('NFC') === ten; })[0]; if (!b) { el.classList.add('trong'); return; }
+        var ma = b[1].slice().sort(function (p, q) { var h = function (i) { var g = Math.floor(i / 10000); return g === 2 ? 0 : g === 4 ? 1 : g === 1 ? 2 : 3; }; return h(p) - h(q); })[0];
+        el.innerHTML = '<img loading="lazy" decoding="async" alt="" src="anh/' + ma + '.webp" onerror="this.onerror=function(){this.remove()};this.src=\'img/' + ma + '.webp\'">';
+      });
+    });
     track('bam', 'chi-tiet-su-kien', e.name);
   }
   function ddZoom(src) {
