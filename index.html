@@ -1053,6 +1053,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .own { margin-top: auto; width: 100%; border: 1px solid var(--line); border-radius: 999px; padding: 6px; font: inherit; font-size: .82rem; font-weight: 700; background: var(--surface); color: var(--ink); cursor: pointer; }
 .own[aria-pressed="true"] { background: var(--own-soft); color: var(--own); border-color: transparent; }
 .pager { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 14px; }
+.hdnox { margin-top: 12px; border: 1px dashed var(--line); border-radius: 12px; padding: 8px 12px; }
+.hdnox summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.hdanh { display: grid; gap: 6px; margin: 6px 0 10px; }
+.hdanh img { max-width: 100%; width: auto; height: auto; border: 1px solid var(--line); border-radius: 8px; cursor: zoom-in; }
 #pInfo { display: inline-flex; align-items: center; gap: 6px; }
 #pSel { width: auto; min-width: 72px; padding: 6px 28px 6px 10px; margin: 0; font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) { .pager { flex-wrap: nowrap; } .pager .pchu { display: none; } .pager .btn { padding-left: 16px; padding-right: 16px; } }
@@ -1367,12 +1371,16 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
           <li><b>Tìm file:</b> trong app, đi tới thư mục<br><code>/data/data/com.vng.ngoisaothoitrang/files/usrdat</code><br>Chọn file có tên bắt đầu bằng <code>clothes_date</code> (đuôi là dãy số tài khoản). <span class="muted">Không lấy file furniture_date.</span></li>
           <li><b>Chép file ra máy tính</b> qua thư mục chia sẻ của giả lập:
             <ul>
-              <li>Nox: dán file vào <code>/mnt/shared/Other</code>, trên máy tính mở thư mục <b>Nox_share</b> sẽ thấy file.</li>
+              <li>Nox: dán file vào <code>/mnt/shared/Other</code>, trên máy tính mở <code>C:\Users\<i>tên-user</i>\Nox_share\Download</code> sẽ thấy file.</li>
               <li>LDPlayer: dán file vào thư mục <code>Pictures</code>, trên máy tính bấm nút <b>Thư mục chia sẻ</b> ở thanh bên của LDPlayer để mở.</li>
             </ul></li>
           <li><b>Quay lại trang này</b>, kéo thả file vào ô <b>Nhập tủ đồ</b> (hoặc bấm vào ô để chọn file). Xong!</li>
         </ol>
         <p class="muted small" style="margin:8px 0 0">Có đồ mới thì làm lại bước 2, 4, 5, 6 để cập nhật. File chỉ đọc trên máy bạn, web không gửi đi đâu.</p>
+        <details class="hdnox"><summary>📷 Xem hướng dẫn có ảnh (giả lập Nox, từng bước)</summary>
+          <ol class="steps buoc"><li>Ở màn hình chính của Nox, mở thư mục <b>Tools</b>.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-01.webp" data-hdzoom="1"></div></li><li>Trong Tools, mở app <b>Amaze</b> (quản lý file).<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-02.webp" data-hdzoom="1"></div></li><li>Trong Amaze, mở menu bên trái, chọn <b>Root</b>.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-03.webp" data-hdzoom="1"></div></li><li>Lần lượt mở các thư mục <b>data</b> → <b>data</b> → <b>com.vng.ngoisaothoitrang</b> → <b>files</b> → <b>usrdat</b>.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-04.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-05.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-06.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-07.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-08.webp" data-hdzoom="1"></div></li><li>Bấm dấu <b>⋮</b> ở dòng <b>clothes_date…</b> rồi chọn <b>Sao chép</b>.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-09.webp" data-hdzoom="1"></div></li><li>Mở menu bên trái, bấm <b>Root</b> lần nữa, rồi lần lượt mở <b>mnt</b> → <b>shared</b> → <b>Other</b>.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-10.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-11.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-12.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-13.webp" data-hdzoom="1"></div></li><li>Lăn chuột lên đầu trang, bấm <b>DÁN</b>. Chờ dán xong sẽ thấy file <b>clothes_date…</b> trong thư mục.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-14.webp" data-hdzoom="1"></div></li><li>Trên máy tính, mở <b>This PC</b> và gõ vào thanh địa chỉ:<br><code>C:\Users\<i>tên-user-máy-bạn</i>\Nox_share\Download</code><div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-15.webp" data-hdzoom="1"></div></li><li>Thấy file <b>clothes_date…</b> là xong. Kéo thả file đó vào ô <b>Nhập tủ đồ</b> ở trên.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-16.webp" data-hdzoom="1"></div></li></ol>
+          <p class="muted small" style="margin:8px 0 0">Ảnh do chủ web chụp, đã che ID tài khoản. Bấm vào ảnh để xem to.</p>
+        </details>
       </div>
     </div>
     <div class="panel">
@@ -2141,6 +2149,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     });
     track('bam', 'chi-tiet-su-kien', e.name);
   }
+  document.addEventListener('click', function (e) { var im = e.target.closest && e.target.closest('[data-hdzoom]'); if (im) ddZoom(im.getAttribute('src')); });
   function ddZoom(src) {
     var dg = $('ddDlg'); if (!dg) { dg = document.createElement('dialog'); dg.id = 'ddDlg'; dg.className = 'dddlg'; dg.addEventListener('click', function () { dg.close(); }); document.body.appendChild(dg); }
     dg.innerHTML = '<img alt="" src="' + esc(src) + '">'; dg.showModal();
