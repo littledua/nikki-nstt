@@ -78,8 +78,11 @@
       if (ds.length) { tot[o] = ds[0]; xepHang[o] = ds; }
     });
 
-    // 2. Đầm hay Áo + Quần; Hai tay hay Tay phải + Tay trái
-    chonMot(tot, ['Đầm'], ['Áo', 'Quần']);
+    // 2. Đầm hay Áo + Quần (tuyChon.damQuan: 'dam' / 'aoquan' để người chơi tự chọn); Hai tay hay Tay phải + Tay trái
+    var diemDam = tot['Đầm'] ? tot['Đầm'].diem : 0, diemAQ = (tot['Áo'] ? tot['Áo'].diem : 0) + (tot['Quần'] ? tot['Quần'].diem : 0);
+    if (tuyChon.damQuan === 'dam' && tot['Đầm']) { delete tot['Áo']; delete tot['Quần']; }
+    else if (tuyChon.damQuan === 'aoquan' && (tot['Áo'] || tot['Quần'])) delete tot['Đầm'];
+    else chonMot(tot, ['Đầm'], ['Áo', 'Quần']);
     chonMot(tot, ['Hai tay'], ['Tay phải', 'Tay trái']);
 
     // 3. Trang sức: xếp từ cao xuống, chọn số món cho tổng (sau khi trừ) cao nhất
@@ -104,6 +107,7 @@
       tag: Math.round(cTag),        // phần điểm đến từ tag (đã nằm trong tong)
       bo: tot,                      // { tên ô: { mon, diem } }
       xepHang: xepHang,             // { tên ô: [{ mon, diem }, ...] } để đổi món
+      damQuan: { dam: Math.round(diemDam * HE_SO_HIEN_THI), aoquan: Math.round(diemAQ * HE_SO_HIEN_THI), chon: tot['Đầm'] ? 'dam' : 'aoquan', tot: diemDam >= diemAQ ? 'dam' : 'aoquan' },
       soTrangSuc: giu,
       heSoTrangSuc: heSo,
       tong: Math.round((doChinh + tongTs * heSo) * HE_SO_HIEN_THI)  // điểm ước tính

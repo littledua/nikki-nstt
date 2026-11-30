@@ -950,6 +950,11 @@ html[data-mode="toi"] .evcard.now { border-color: var(--accent); }
   background-image: radial-gradient(color-mix(in srgb, var(--fill) 35%, transparent) 1px, transparent 1.2px); background-size: 8px 8px;
 }
 .pic img { width: 100%; height: 100%; object-fit: contain; }
+.dqchon { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
+.dqchon button { flex: 1 1 140px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 8px 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.dqchon button .num { color: var(--muted); font-weight: 600; }
+.dqchon button small { color: var(--accent); }
+.dqchon button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
 .grouphead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 16px 0 8px; font-weight: 700; }
 .grouphead small { color: var(--muted); font-weight: 600; }
 details.accs > summary { cursor: pointer; list-style: none; }
@@ -1495,7 +1500,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       <div class="wide"><button type="submit" class="btn primary" id="gyGo">Gửi góp ý</button> <span class="muted small" id="gyNote" role="status"></span></div>
     </form>
   </dialog>
-<script src="tinh-diem.js?v=20261128e"></script>
+<script src="tinh-diem.js?v=20261130a"></script>
 <script>
 (function () {
   'use strict';
@@ -1828,7 +1833,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var box = $('chaoBody'); if (!box || $('view-chao').hidden) return;
     var now = today(), h = new Date().getHours(), buoi = h < 11 ? 'buổi sáng' : h < 13 ? 'buổi trưa' : h < 18 ? 'buổi chiều' : 'buổi tối';
     var thu = ['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'][now.getDay()];
-    var ev = EV.list, dd = DD, icon = function (v) { var x = document.querySelector('.marks a[data-view="' + v + '"] svg'); return x ? x.outerHTML : ''; };
+    var ev = EV.list ? evGop(now) : null, dd = DD, icon = function (v) { var x = document.querySelector('.marks a[data-view="' + v + '"] svg'); return x ? x.outerHTML : ''; };
     var mo = ev ? ev.filter(function (e) { var st = !e.an && evState(e, now); return st && st.live; }).sort(function (a, b) { return (a.end || 9e15) - (b.end || 9e15); }) : null;
     var sapMo = ev ? ev.filter(function (e) { return !e.an && !evPerm(e) && e.start && e.start > now; }).sort(function (a, b) { return a.start - b.start; }) : [];
     var du = dd ? dd.filter(function (e) { return !e.an && ddSap(e, now); }).sort(function (a, b) { return (a.d || 9e15) - (b.d || 9e15); }) : null;
@@ -1861,7 +1866,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   });
   function renderEvents() {
     chaoVe(); EV.ct = [];
-    var now = today(), all = (EV.list || []).filter(function (e) { return !e.an; }), byName = {}; /* dòng bị ẩn trong admin không hiện ra web */
+    var now = today(), all = evGop(now).filter(function (e) { return !e.an; }), byName = {}; /* dòng bị ẩn trong admin không hiện ra web */
     EV.vcqg = {};
     all.forEach(function (e) {
       if (!evPerm(e)) (byName[e.name] = byName[e.name] || []).push(e);
@@ -1986,10 +1991,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         var nam = /^\d{4}$/.test(c[2] || '') ? +c[2] : 0, th = /^(\d{1,2})\/(\d{4})$/.exec(c[2] || ''), so = (c[4] || '').replace(/[.,](?=\d{3})/g, '').match(/\d+/g) || [];
         so = so.map(Number).filter(Boolean);
         return { raw: l, c: c, ten: c[0], loai: c[1], ngay: c[2] || '', nam: nam, thang: th ? 1 : 0, d: nam ? new Date(nam, 11, 31) : th ? new Date(+th[2], +th[1], 0) : evDate(c[2]), bo: c[3] || '', tong: so.length ? Math.max.apply(null, so) : 0, tu: so.length > 1 ? Math.min.apply(null, so) : 0, moc: moc, anh: (c[6] || '').replace(/[^\w.-]/g, ''),
-          link: ddLink(c[9]), an: /^ẩn$/i.test(c[10] || ''), ma: /^[\w-]{1,40}$/.test(c[11] || '') ? c[11] : '', thuoc: thuocDoc(c[12]),
+          link: ddLink(c[9]), an: /^ẩn$/i.test(c[10] || ''), ma: /^[\w-]{1,40}$/.test(c[11] || '') ? c[11] : '', thuoc: thuocDoc(c[12]), soNgay: Math.max(0, Math.min(400, parseInt(c[13], 10) || 0)), ngayCuThe: !!evDate(c[2]),
           mota: (c[8] || '').split('¶').map(function (x) { return x.trim(); }).filter(Boolean),
           bos: boDoc(c[7]) };
       });
+      DD.forEach(ddLui);
       kcVe(); chaoVe(); if (EV.list && EV.tab !== 'kc') try { renderEvents(); } catch (x) {} if (document.body.classList.contains('admin-mode') && (AD.tab === 'tong-quan' || AD.tab === 'su-kien' || AD.tab === 'thong-ke')) adRender();
     }).catch(function () { DD = []; kcVe(); });
   }
@@ -2007,6 +2013,25 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function ddNgay(e) { return e.nam ? 'năm ' + e.nam : (e.d ? 'tháng ' + ('0' + (e.d.getMonth() + 1)).slice(-2) + '/' + e.d.getFullYear() : 'chưa rõ ngày'); }
   function ddTim(e) { return e.loai === 'Tiêu tim'; } /* sự kiện tiêu Tim: số trong cột mốc là Tim, không phải KC */
   function ddKC(e) { return e.tong ? 'khoảng ' + (e.tu ? fmt(e.tu) + '–' : '') + fmt(e.tong) + (ddTim(e) ? ' Tim' : ' KC') : ''; }
+  /* Ghi tháng mà hết tháng chưa có ngày thật → chỉ còn năm; hết năm vẫn chưa có → lùi sang năm sau (bà dặn 30/11/2026). Chỉ tính lúc hiện, không sửa file */
+  function ddLui(e) {
+    var now = today();
+    if (e.thang && e.d && e.d < now) { e.thang = 0; e.nam = e.d.getFullYear(); e.d = new Date(e.nam, 11, 31); }
+    while (e.nam && e.d < now) { e.nam++; e.d = new Date(e.nam, 11, 31); }
+  }
+  /* Số ngày diễn ra của sự kiện sắp ra mắt: ô "Số ngày" trong admin; trống thì 7 ngày, event 100/150 ngày theo loại */
+  function ddSoNgay(e) { return e.soNgay || (EV_DAI[e.loai] ? EV_DAI[e.loai].ngay : 7); }
+  /* Sự kiện sắp ra mắt có ngày cụ thể đã tới ngày → hiện ở Đang mở / Lịch sử như 1 dòng lịch (bấm "Chuyển sang lịch" thì dòng này tự ẩn) */
+  function ddVaoLich(now) {
+    if (!DD) return [];
+    return DD.filter(function (e) { return !e.an && e.ngayCuThe && e.d && e.d <= now; }).filter(function (e) {
+      return !(EV.list || []).some(function (x) { return x.name.normalize('NFC') === e.ten.normalize('NFC') && x.start && Math.abs(x.start - e.d) < 15 * DAY; });
+    }).map(function (e) {
+      if (e.anh) EV.localImg['dd:' + e.anh] = 'dd/' + e.anh;
+      return { name: e.ten, type: e.loai, start: e.d, end: new Date(e.d.getTime() + (ddSoNgay(e) - 1) * DAY), endGuess: !e.soNgay, sets: e.bo, how: e.mota.join(' '), news: '', link: e.link, run: '', img: e.anh ? 'dd:' + e.anh : '', cost: ddKC(e), bos: [], dd: e.ma, tuDD: true };
+    });
+  }
+  function evGop(now) { return (EV.list || []).concat(ddVaoLich(now)); }
   function ddSap(e, now) { return !e.d || e.d > now; }
   function ddHien(e) { return !e.an; } /* dòng bị ẩn trong admin thì không hiện ra web */
   function ddXep(a, b) { return (a.d ? +a.d : 9e15) - (b.d ? +b.d : 9e15); }
@@ -3056,6 +3081,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       '<div class="fdgrid">' + tt('fdTen', 'Tên sự kiện', c[0], 'vd Tết 2027 - Thánh Đình Chi Yết') +
       '<label class="fdf"><span class="adlbl">Loại</span><select id="fdLoai">' + EV_TYPES.map(function (t) { return '<option' + (t === (c[1] || 'Big Event') ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>' +
       tt('fdNgay', 'Tháng dự kiến (không bắt buộc)', e ? e.ngay : '', 'vd 02/2027, 05/02/2027 hoặc 2027', ' inputmode="numeric" data-ngay maxlength="10"') +
+      tt('fdSoNgay', 'Số ngày diễn ra (bỏ trống = 7 ngày)', e && e.soNgay ? String(e.soNgay) : '', 'vd 7', ' inputmode="numeric" maxlength="3"') +
       tt('fdTong', 'KC cả sự kiện (để trống nếu chưa rõ)', e ? c[4] : '', 'vd 15900 hoặc 900-1200') + '</div>' +
       tt('fdLink', 'Link bài đăng (để dẫn nguồn)', c[9], 'vd facebook.com/1767346485393508', ' inputmode="url" spellcheck="false"') +
       thuocChon('fd', (DD || []).filter(function (x) { return EV_DAI[x.loai] && x !== e; }).map(function (x) { return x.ten; }), e && e.thuoc) +
@@ -3108,7 +3134,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     window.scrollTo(0, 0);
   }
   /* ---- Nháp: form tự lưu trên máy (cả ảnh đã nén) để lỡ lưu lỗi hay đóng tab vẫn còn ---- */
-  var FD_O = ['fdTen', 'fdLoai', 'fdNgay', 'fdTong', 'fdLink', 'fdThuoc', 'fdThuocKy', 'fdMoc', 'fdMoTa'], fdHen = 0;
+  var FD_O = ['fdTen', 'fdLoai', 'fdNgay', 'fdSoNgay', 'fdTong', 'fdLink', 'fdThuoc', 'fdThuocKy', 'fdMoc', 'fdMoTa'], fdHen = 0;
   function fdKey() { return FD.edit ? 'sua:' + FD.edit.raw : 'moi'; }
   function fdTuNhap(a) {
     if (!a) return null; var b = { loai: a.loai, ten: a.ten, gia: a.gia, anh: a.anh || '', quyen: a.quyen || '', chang: a.chang || '' };
@@ -3169,7 +3195,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var viec = [[FD.ban, goc]].concat(bos.map(function (b, k) { return [b, goc + '-' + (k + 1)]; })), fs = [];
     viec.reduce(function (p, v) { return p.then(function () { return len(v[0], v[1]).then(function (f) { fs.push(f); }); }); }, Promise.resolve()).then(function () {
       var chinh = bos.filter(function (b) { return b.loai === 'Chính' || b.loai === 'Chế màu'; }).map(function (b) { return fdSach(b.ten); }).filter(Boolean).join(', ');
-      var line = [ten, $('fdLoai').value, ngay, chinh, tong, moc.join('; '), fs[0], bos.map(function (b, k) { return boMot({ loai: b.loai, ten: fdSach(b.ten), gia: fdSach(b.gia), anh: fs[k + 1], quyen: fdSach(b.quyen), chang: fdSach(b.chang) }); }).join(' ;; '), mota.join(' ¶ '), link, $('fdHien').checked ? '' : 'ẩn', FD.edit && FD.edit.ma || ddMoi(), thuocGhi('fd')].join(' | ').replace(/( \| )+$/, '');
+      var line = [ten, $('fdLoai').value, ngay, chinh, tong, moc.join('; '), fs[0], bos.map(function (b, k) { return boMot({ loai: b.loai, ten: fdSach(b.ten), gia: fdSach(b.gia), anh: fs[k + 1], quyen: fdSach(b.quyen), chang: fdSach(b.chang) }); }).join(' ;; '), mota.join(' ¶ '), link, $('fdHien').checked ? '' : 'ẩn', FD.edit && FD.edit.ma || ddMoi(), thuocGhi('fd'), (parseInt(($('fdSoNgay') || {}).value, 10) > 0 ? String(Math.min(400, parseInt($('fdSoNgay').value, 10))) : '')].join(' | ').replace(/( \| )+$/, '');
       fdTb('Đang lưu…');
       return fdGhi(FD.edit ? FD.edit.raw : null, line, msg, 4, tai).then(function (txt) { fdXong(txt, (FD.edit ? 'Đã sửa "' : 'Đã thêm "') + ten + '".'); });
     }).catch(function (e) { fdTb(efErr(e), true); }).then(function () { FD.busy = false; if ($('fdLuu')) $('fdLuu').disabled = false; });
@@ -3323,6 +3349,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     Object.keys(v).forEach(function (k) { if ($(k)) { $(k).value = v[k] || ''; EF.touched[k] = true; } });
     if (EV_TYPES.indexOf(e.loai) >= 0) { $('efType').value = e.loai; EF.touched.efType = true; }
     $('efLink').value = e.link || '';
+    if (e.ngayCuThe && e.d && $('efEnd')) { $('efEnd').value = efISO(new Date(e.d.getTime() + (ddSoNgay(e) - 1) * DAY)); EF.touched.efEnd = true; }
     $('efMore').open = true; $('efH').textContent = 'Chuyển sang lịch: ' + e.ten;
     $('efIntro').textContent = 'Đã điền từ dự đoán. Bạn sửa ngày mở, ngày đóng và link bài đăng VN cho đúng rồi bấm Lưu. Lưu xong, dòng dự đoán tự ẩn khỏi Sắp ra mắt.';
     if (e.anh) fetch('dd/' + e.anh).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { if (EF.tuDD === e.raw && !EF.file) efPickFile(new File([b], e.anh, { type: b.type || 'image/webp' })); }).catch(function () {});
@@ -3443,7 +3470,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   var ST_TEN = { 'chao': 'Trang chủ', 'chat': 'Phòng chat', 'su-kien/sap': 'Sự kiện · Sắp ra mắt', 'su-kien/dang-mo': 'Sự kiện · Đang mở', 'su-kien/lich-su': 'Sự kiện · Lịch sử', 'su-kien/tich-kc': 'Sự kiện · Tích KC',
     'phoi-do/khu-thi-dau': 'Phối đồ · Khu Thi Đấu', 'phoi-do/cot-truyen': 'Phối đồ · Ải cốt truyện', 'phoi-do/ai-hoi': 'Phối đồ · Ải hội', 'tu-do': 'Tủ đồ', 'kho-do': 'Kho đồ', 'bo-da-luu': 'Đã lưu', 'nguon': 'Nguồn',
     'su-kien': 'Sự kiện (trước khi tách tab)', 'phoi-do': 'Phối đồ (trước khi tách loại)' };
-  var ST_BAM = { 'chi-tiet-sap': 'Xem chi tiết sắp ra mắt', 'chi-tiet-su-kien': 'Xem chi tiết sự kiện', 'ai-hoi': 'Chọn ải hội', 'de-danh': 'Để dành KC', 'them-ca-bo': '+ Thêm cả bộ', 'them-vao-tu': '+ Thêm từng món', 'luu-bo': 'Lưu bộ phối', 'nhap-tu': 'Nhập tủ đồ', 'gop-y': 'Gửi góp ý', 'so-tao': 'Tạo sổ', 'so-dang-nhap': 'Đăng nhập sổ', 'chat-gui': 'Gửi tin chat', 'loc-tag': 'Lọc bộ theo tag' };
+  var ST_BAM = { 'chi-tiet-sap': 'Xem chi tiết sắp ra mắt', 'chi-tiet-su-kien': 'Xem chi tiết sự kiện', 'ai-hoi': 'Chọn ải hội', 'de-danh': 'Để dành KC', 'them-ca-bo': '+ Thêm cả bộ', 'them-vao-tu': '+ Thêm từng món', 'luu-bo': 'Lưu bộ phối', 'nhap-tu': 'Nhập tủ đồ', 'gop-y': 'Gửi góp ý', 'so-tao': 'Tạo sổ', 'so-dang-nhap': 'Đăng nhập sổ', 'chat-gui': 'Gửi tin chat', 'loc-tag': 'Lọc bộ theo tag', 'dam-ao-quan': 'Đổi Đầm / Áo + Quần' };
   var ST_NGUON = { facebook: 'Facebook', google: 'Google', zalo: 'Zalo', 'truc-tiep': 'Gõ link / lưu sẵn', khac: 'Trang khác' };
   var ST_TB = { dt: 'Điện thoại', mt: 'Máy tính' };
   function adLoadSt() {
@@ -3753,10 +3780,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       }).join('') + '</div>' + (!hoi && c.tag.length ? '<p class="small" style="margin:8px 0 0">🏷 Tag đặc biệt: <b>' + c.tag.map(esc).join(', ') + '</b> <span class="muted">(món có tag được cộng 5.000 × hệ số ô: tóc +5.000, đầm +20.000, phụ kiện +2.000; đã tính trong điểm)</span></p>' : '');
     $('pdWard').innerHTML = TU ? 'Đang phối từ <b>tủ đồ của bạn</b> (' + fmt(TU.size) + ' món).'
       : 'Đang phối từ <b>toàn bộ đồ</b> trong game. <a href="#tu-do">Nhập tủ đồ</a> để chỉ gợi ý món bạn có.';
-    var r = TinhDiem.phoiBo(KHO, c.w, TU ? Array.from(TU) : null, { itTrangSuc: PD.itTs });
+    var r = TinhDiem.phoiBo(KHO, c.w, TU ? Array.from(TU) : null, { itTrangSuc: PD.itTs, damQuan: PD.dq || '' });
     var bo = {};
     Object.keys(r.bo).forEach(function (o) { bo[o] = r.bo[o].mon; });
-    Object.keys(PD.ov).forEach(function (o) { var m = KHO.mon[PD.ov[o]]; if (m) bo[o] = m; });
+    var laDam = r.damQuan.chon === 'dam';
+    Object.keys(PD.ov).forEach(function (o) { var m = KHO.mon[PD.ov[o]]; if (!m) return; if (laDam ? (o === 'Áo' || o === 'Quần') : o === 'Đầm') return; bo[o] = m; });
     var t = TinhDiem.chamBo(c.w, bo);
     PD.kq = { c: c, r: r, bo: bo, t: t };
     var chinh = KHO.o.filter(function (o) { return bo[o] && !bo[o].trangSuc; }), ts = KHO.o.filter(function (o) { return bo[o] && bo[o].trangSuc; });
@@ -3764,10 +3792,14 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var html = '<div class="score"><div><div class="lbl">Điểm gốc (ước tính)</div><div class="total num">' + fmt(t.tong) + '</div></div>' +
       '<div class="sub">' + esc(c.loai === 'Ải hội' ? c.ten : c.ten + ' · Khu Thi Đấu') + (t.tag ? '<br>Trong đó từ tag: <b class="num">+' + fmt(t.tag) + '</b>' : '') + '<br>' + chinh.length + ' món chính · ' + t.soTrangSuc + ' trang sức' + (t.soTrangSuc > 3 ? ' (×' + String(t.heSoTrangSuc).replace('.', ',') + ')' : '') + '</div></div>' +
       '<p class="basenote">Gợi ý dựa theo điểm gốc, chưa tính kỹ năng. Số trang sức đã được chọn theo luật trừ điểm trang sức để ra điểm cao nhất.' + (c.uocTinh ? ' Ải hội chưa rõ trọng số từng phong cách nên tạm tính 5 phong cách nặng như nhau' + (c.tag && c.tag.length ? '; món có tag <b>' + c.tag.map(esc).join(', ') + '</b> (🏷) được cộng thêm điểm ước tính' : '') + '.' : '') + '</p>' +
-      '<div class="grouphead">Đồ chính <small>bấm để đổi món</small></div><div class="slotgrid">' + chinh.map(oDo).join('') + '</div>' +
+      '<div class="grouphead">Đồ chính <small>bấm để đổi món</small></div>' +
+      /* Đầm hay Áo + Quần: web chọn bên điểm cao (✓ gợi ý), người chơi bấm để đổi (người chơi xin 30/11/2026) */
+      '<div class="dqchon" role="group" aria-label="Đầm hay Áo và Quần">' + [['dam', 'Đầm'], ['aoquan', 'Áo + Quần']].map(function (x) {
+        return '<button type="button" data-dq="' + x[0] + '" aria-pressed="' + (r.damQuan.chon === x[0]) + '">' + x[1] + ' <span class="num">' + fmt(r.damQuan[x[0]]) + '</span>' + (r.damQuan.tot === x[0] ? ' <small>gợi ý</small>' : '') + '</button>';
+      }).join('') + '</div><div class="slotgrid">' + chinh.map(oDo).join('') + '</div>' +
       (ts.length ? '<details class="accs"' + (PD.moTs ? ' open' : '') + ' id="pdTs"><summary><div class="grouphead">Trang sức <small>' + ts.length + ' món</small></div></summary><div class="slotgrid">' + ts.map(oDo).join('') + '</div></details>' : '') +
       '<div class="pacts">' +
-      (doi ? '<button type="button" class="btn ghost" id="pdReset">Về bộ gợi ý</button>' : '') +
+      (doi || PD.dq ? '<button type="button" class="btn ghost" id="pdReset">Về bộ gợi ý</button>' : '') +
       '<button type="button" class="btn primary" id="pdLuu">♡ Lưu bộ này</button></div>';
     $('pdKq').innerHTML = html;
   }
@@ -3788,13 +3820,14 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     return s;
   }
   $('pdList').addEventListener('change', function () {
-    PD.cd = this.value; PD.ov = {}; PD.mo = null; LS.set('cd', PD.cd); vePhoi(); track('bam', 'chu-de', PD.cd);
+    PD.cd = this.value; PD.ov = {}; PD.dq = ''; PD.mo = null; LS.set('cd', PD.cd); vePhoi(); track('bam', 'chu-de', PD.cd);
   });
   $('pdKq').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.chon) { PD.ov[b.dataset.o2] = +b.dataset.chon; PD.mo = null; vePhoi(); return; }
     if (b.dataset.o) { PD.mo = PD.mo === b.dataset.o ? null : b.dataset.o; vePhoi(); return; }
-    if (b.id === 'pdReset') { PD.ov = {}; PD.mo = null; vePhoi(); return; }
+    if (b.dataset.dq) { PD.dq = b.dataset.dq; PD.mo = null; vePhoi(); track('bam', 'dam-ao-quan', b.dataset.dq); return; }
+    if (b.id === 'pdReset') { PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); return; }
     if (b.id === 'pdLuu') luuBo();
   });
   $('pdKq').addEventListener('toggle', function (e) { if (e.target.id === 'pdTs') PD.moTs = e.target.open; }, true);
@@ -3848,8 +3881,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       (a ? '<div class="aicho"><p class="lbl" style="margin:12px 0 6px">Ải ' + a.ma + ' cần</p><div class="aipc">' + a.pc.map(function (k) { return '<span class="pctag pc' + k + '">' + esc(KHO.pc[k]) + '</span>'; }).join('') + '</div>' +
         (a.tag.length ? '<p class="small" style="margin:8px 0 0">🏷 Tag: <b>' + a.tag.map(function (t) { return esc(tagTen(t)); }).join(', ') + '</b> <span class="muted">(đã cộng điểm cho món có tag)</span></p>' : '') + '</div>' : '');
   }
-  $('pdHoi').addEventListener('change', function (e) { if (e.target.id !== 'hoiCh') return; PD.hoiCh = +e.target.value; PD.hoiAi = PD.hoiCh + '-1'; LS.set('hoiCh', PD.hoiCh); LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.mo = null; vePhoi(); });
-  $('pdHoi').addEventListener('click', function (e) { var b = e.target.closest('[data-hoiai]'); if (!b) return; PD.hoiAi = b.dataset.hoiai; LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.mo = null; vePhoi(); track('bam', 'ai-hoi', PD.hoiAi); });
+  $('pdHoi').addEventListener('change', function (e) { if (e.target.id !== 'hoiCh') return; PD.hoiCh = +e.target.value; PD.hoiAi = PD.hoiCh + '-1'; LS.set('hoiCh', PD.hoiCh); LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); });
+  $('pdHoi').addEventListener('click', function (e) { var b = e.target.closest('[data-hoiai]'); if (!b) return; PD.hoiAi = b.dataset.hoiai; LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); track('bam', 'ai-hoi', PD.hoiAi); });
 
 
   /* ================= ẢI CỐT TRUYỆN: MÓN BẮT BUỘC (cot-truyen.json, từ Love Nikki Wiki CC BY-SA 3.0) ================= */
