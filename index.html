@@ -1149,6 +1149,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .thuocrow select { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; background: var(--surface); color: inherit; }
 #efDaiBox, #efThuocBox { display: grid; gap: 6px; }
 #efDaiBox[hidden], #efThuocBox[hidden] { display: none; }
+#efBos .fdbo:first-child { border-top: 0; }
+#efBos .fdbo select, #efBos .fdbo input { width: 100%; }
 .efbo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .efbo select, .efbo input { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font: inherit; background: var(--surface); color: inherit; min-width: 0; }
 .efbo input[data-efb="ten"] { flex: 1 1 180px; }
@@ -1454,11 +1456,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
           <label class="field"><span>Lần mở</span><select id="efRun"><option value="">(không rõ)</option><option>Ra mắt</option><option>Comeback</option></select></label>
           <label class="field"><span>Ngày mở *</span><input type="text" id="efStart" autocomplete="off" inputmode="numeric" data-ngay maxlength="10" placeholder="ngày/tháng/năm, vd 02/04/2020"></label>
           <label class="field"><span>Ngày đóng</span><input type="text" id="efEnd" autocomplete="off" inputmode="numeric" data-ngay maxlength="10" placeholder="ngày/tháng/năm"></label>
-          <label class="field wide"><span>Bộ đồ (ngăn bằng dấu phẩy)</span><input id="efSets" autocomplete="off"></label>
+          <input id="efSets" type="hidden">
           <div class="field wide" id="efThuocBox"></div>
-          <div class="field wide" id="efDaiBox" hidden><span>Bộ đồ của event 100/150 ngày (bộ chính, bộ chế màu, bộ thu thập theo Quyển/Chặng, món lẻ)</span><div id="efBos"></div><button type="button" class="btn" id="efThemBo" style="justify-self:start">＋ Thêm bộ / món</button></div>
+          <div class="field wide" id="efDaiBox"><span>Các bộ đồ và khung avatar</span><div id="efBos"></div><button type="button" class="btn" id="efThemBo" style="justify-self:start">＋ Thêm bộ / khung</button><small class="muted">Giá nạp ghi theo tệ, vd ¥68. Event 100/150 ngày: chọn loại Thu thập / Món lẻ để ghi Quyển, Chặng.</small></div>
           <label class="field wide"><span>Cách chơi</span><textarea id="efHow" rows="3"></textarea></label>
-          <label class="field"><span>Chi phí</span><input id="efCost" placeholder="~1.740 KC" autocomplete="off"></label>
+          <label class="field"><span>KC cả sự kiện (để trống nếu chưa rõ)</span><input id="efCost" placeholder="vd ~1.740 KC hoặc 900-1200" autocomplete="off"></label>
+          <label class="field wide"><span>Các mốc để tính KC (mỗi dòng: tên mốc = số KC)</span><textarea id="efMoc" rows="3" placeholder="Mốc 114 = 3300&#10;Mốc 205 = 6030"></textarea></label>
           <label class="hienweb"><input type="checkbox" id="efHien" checked> <span><b>Hiện trên web</b><small>Bỏ tick để ẩn sự kiện này khỏi web (vẫn còn trong admin)</small></span></label>
           <label class="field"><span>Bản tin</span><input id="efNews" placeholder="Kỳ 9 - 11.6.0" autocomplete="off"></label>
         </div>
@@ -1732,6 +1735,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     return txt.split(/\r?\n/).filter(function (l) { return l.trim() && l.trim()[0] !== '#'; }).map(function (l) {
       var c = l.split('|').map(function (x) { return x.trim(); });
       var e = { name: c[0] || '', type: (!c[1] || c[1] === 'Khác') ? 'Event lẻ' : c[1], start: evDate(c[2]), end: evDate(c[3]), sets: c[4] || '', how: c[5] || '', news: c[6] || '', link: c[7] || '', run: (c[8] || '').toLowerCase(), img: (c[9] || '').replace(/[^\w.-]/g, ''), cost: c[10] || '', an: /^ẩn$/i.test(c[11] || ''), thuoc: thuocDoc(c[12]), bos: boDoc(c[13]), dd: (c[14] || '').replace(/[^\w-]/g, ''), raw: l, c: c };
+      e.moc = (c[15] || '').split(';').map(function (x) { var q = x.split('='); return q.length === 2 && +q[1] ? { ten: q[0].trim(), kc: +q[1] } : null; }).filter(Boolean);
+      if (!e.cost && e.moc.length) e.cost = '~' + fmt(Math.max.apply(null, e.moc.map(function (m) { return m.kc; }))) + ' KC';
       /* Sự kiện 100 / 150 ngày chưa ghi ngày đóng: tự tính ngày mở + 100 / 150 ngày (dự kiến) */
       if (EV_DAI[e.type] && e.start && !e.end) { e.end = new Date(e.start.getTime() + (EV_DAI[e.type].ngay - 1) * DAY); e.endGuess = true; }
       return e;
@@ -2102,6 +2107,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     }
     var anh = e.img ? (EV.localImg[e.img] || 'ev/' + e.img) : '';
     var bo = String(x.sets || '').split(/\s*,\s*/).filter(Boolean);
+    /* bộ có ảnh do bà up trong form Lịch (cột Chi tiết bộ) → dùng; không thì theo tên bộ, ảnh lấy từ Kho đồ */
+    var bosCo = e.bos.length ? e.bos : (x.runs.filter(function (r) { return r.bos.length; })[0] || { bos: [] }).bos;
+    var boThe = bosCo.length && (!EV_DAI[e.type] || bosCo.some(function (b) { return b.anh; })) ? bosCo.filter(function (b) { return b.ten || b.anh; }) : EV_DAI[e.type] ? [] : bo.map(function (t) { return { ten: t, loai: 'Chính', gia: '', anh: '' }; });
     var lanCuaRun = function (r) { return evLan(r, x.runs) || (r === runs[0] ? 'Lần đầu có trong dữ liệu' : ''); };
     var lich = runs.length > 1 ? '<h4 class="ddnhom">Các lần mở <span class="muted small">(' + runs.length + ')</span></h4><ul class="evlich">' + runs.map(function (r) {
       return '<li' + (r === e ? ' class="nay"' : '') + '><b>' + (lanCuaRun(r) || esc(r.type)) + '</b><span>' + evFmt(r.start) + (r.end ? ' – ' + evFmt(r.end) : '') + (r === e ? ' · <i>đang xem</i>' : '') + '</span></li>';
@@ -2111,8 +2119,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       '<div class="meta evxmeta">' + (x.st ? '<span class="evstate ' + x.st.cls + '">' + x.st.txt + '</span>' : '') + (x.cost ? '<span class="evcost">' + esc(String(x.cost).replace(/^~\s*/, 'khoảng ')) + '</span>' : '') + '</div>' +
       '<p class="evxngay">' + x.date + (e.news ? ' <span class="muted">· ' + (/^Bản /.test(e.news) ? '' : 'Bản tin ') + esc(e.news) + '</span>' : '') + '</p>' +
       (x.how ? '<h4 class="ddnhom">Cách chơi / ghi chú</h4><div class="ddmota evxhow">' + esc(x.how) + '</div>' : '') +
-      (bo.length ? '<h4 class="ddnhom">Bộ đồ <span class="muted small">(' + bo.length + ') · bấm bộ để xem các món trong Kho đồ</span></h4><div class="ddbo">' + bo.map(function (t) {
-        return '<div class="ddbothe"><button type="button" class="ddboanh" data-evkho="' + esc(t) + '" data-boanh="' + esc(t) + '" aria-label="Xem bộ ' + esc(t) + ' trong Kho đồ"></button><b>' + esc(t) + '</b></div>'; }).join('') + '</div>' : '') +
+      (boThe.length ? '<h4 class="ddnhom">Bộ đồ <span class="muted small">(' + boThe.length + ') · bấm bộ để xem các món trong Kho đồ</span></h4><div class="ddbo">' + boThe.map(function (x) {
+        var anhBo = x.anh ? '<img loading="lazy" decoding="async" alt="" src="' + esc(EV.localImg[x.anh] || 'ev/' + x.anh) + '">' : '';
+        return '<div class="ddbothe"><button type="button" class="ddboanh" data-evkho="' + esc(x.ten) + '"' + (x.anh ? '' : ' data-boanh="' + esc(x.ten) + '"') + ' aria-label="Xem bộ ' + esc(x.ten) + ' trong Kho đồ">' + anhBo + '</button><b>' + esc(x.ten || (/^Khung/.test(x.loai) ? 'Khung avatar' : '')) + '</b>' +
+          (x.loai && x.loai !== 'Chính' ? '<span class="small muted">' + esc((EF_LOAI_BO.filter(function (l) { return l[0] === x.loai; })[0] || [0, x.loai])[1]) + '</span>' : '') + (x.gia ? '<span class="small">' + ddGia(x.gia) + '</span>' : '') + '</div>'; }).join('') + '</div>' : '') +
+      (e.moc && e.moc.length ? '<h4 class="ddnhom">Các mốc</h4><div class="ddmota">' + e.moc.map(function (m) { return '<p>' + esc(m.ten) + ': <b>' + fmt(m.kc) + ' KC</b></p>'; }).join('') + '</div>' : '') +
       (x.dai ? '<div class="evdai ddai">' + x.dai + '</div>' : '') +
       (x.cost && x.isCb ? '<p class="muted small">Chi phí ước tính nếu chưa chơi lần nào. Đã chơi lần trước thì giữ mốc, comeback chơi tiếp.</p>' : '') +
       lich + '<div class="evcb evxcb">' + x.cb + '</div>' +
@@ -2236,25 +2247,35 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* Event 100/150 ngày: danh sách bộ có cấu trúc; event khác: ô "Là NVĐB của" */
   function efDaiTen() { var o = {}, l = []; (EV.list || []).slice().sort(function (a, b) { return (b.start || 0) - (a.start || 0); }).forEach(function (e) { if (EV_DAI[e.type] && !o[e.name]) { o[e.name] = 1; l.push(e.name); } }); return l; }
   function efThuocVe(th) { efBoDoc(); $('efThuocBox').innerHTML = thuocChon('ef', efDaiTen(), th); efDaiToggle(); efBosVe(); }
-  function efBoDoc() { document.querySelectorAll('#efBos .efbo').forEach(function (r) { var b = EF.bos[+r.dataset.k]; if (b) r.querySelectorAll('[data-efb]').forEach(function (x) { b[x.dataset.efb] = x.value.trim(); }); }); }
+  function efBoDoc() { document.querySelectorAll('#efBos .fdbo').forEach(function (r) { var b = EF.bos[+r.dataset.k]; if (b) r.querySelectorAll('[data-efb]').forEach(function (x) { b[x.dataset.efb] = x.value.trim(); }); }); }
+  var EF_LOAI_BO = [['Chính', 'Bộ chính'], ['Chế màu', 'Bộ chính chế màu'], ['Phụ', 'Bộ phụ'], ['Phúc lợi', 'Bộ phúc lợi'], ['Nạp', 'Bộ nạp'], ['Thu thập', 'Bộ thu thập (Quyển/Chặng)'], ['Món lẻ', 'Món lẻ thu thập'], ['Khung top', 'Khung đua top 200'], ['Khung full', 'Khung khi full event']];
+  /* Bộ đồ trong form Lịch: giống hệt form Sắp ra mắt (ảnh từng bộ, loại, tên, cách lấy/giá) — bà dặn 30/11/2026 */
+  function efBoAnh(k, b) {
+    var src = b.url || (b.anh ? 'ev/' + b.anh : '');
+    return '<label class="fdanh">' + (src ? '<img alt="" src="' + esc(src) + '">' : '<span>＋ Chọn hoặc<br>kéo ảnh vào</span>') + '<input type="file" accept="image/*" data-efanh="' + k + '" hidden></label>' +
+      (src ? '<button type="button" class="linkbtn small" data-efboanh="' + k + '">Bỏ ảnh</button>' : '');
+  }
   function efBosVe() {
     $('efBos').innerHTML = EF.bos.map(function (b, k) {
       var qc = b.loai === 'Thu thập' || b.loai === 'Món lẻ';
-      return '<div class="efbo" data-k="' + k + '"><select data-efb="loai" aria-label="Loại">' + BO_DAI.map(function (x) { return '<option value="' + x[0] + '"' + (b.loai === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
+      return '<div class="fdbo" data-k="' + k + '">' + efBoAnh(k, b) + '<div class="fdbof"><select data-efb="loai" aria-label="Loại bộ">' + EF_LOAI_BO.map(function (x) { return '<option value="' + x[0] + '"' + (b.loai === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
         '<input type="text" data-efb="ten" value="' + esc(b.ten || '') + '" placeholder="' + (b.loai === 'Món lẻ' ? 'Tên món' : 'Tên bộ') + '" aria-label="Tên">' +
-        (qc ? '<input type="text" data-efb="quyen" value="' + esc(b.quyen || '') + '" placeholder="Quyển" aria-label="Quyển" class="efqc"><input type="text" data-efb="chang" value="' + esc(b.chang || '') + '" placeholder="Chặng" aria-label="Chặng" class="efqc">' : '') +
+        '<input type="text" data-efb="gia" value="' + esc(b.gia || '') + '" placeholder="Cách lấy / giá, vd Mốc 292, ¥68" aria-label="Cách lấy hoặc giá">' +
+        (qc ? '<div class="fdqc"><input type="text" data-efb="quyen" value="' + esc(b.quyen || '') + '" placeholder="Quyển, vd 3" aria-label="Quyển"><input type="text" data-efb="chang" value="' + esc(b.chang || '') + '" placeholder="Chặng, vd 5" aria-label="Chặng"></div>' : '') + '</div>' +
         '<button type="button" class="ddx" data-efbxoa="' + k + '" aria-label="Bỏ dòng này">✕</button></div>';
-    }).join('') || '<p class="muted small" style="margin:0">Chưa có bộ nào.</p>';
+    }).join('') || '<p class="muted small" style="margin:0">Chưa có bộ nào. Dán bài đăng thì web tự điền tên bộ.</p>';
   }
+  /* bài dán có tên bộ mà chưa có dòng bộ nào → tự thêm dòng bộ chính */
+  function efBoTuSets() { efBoDoc(); if (EF.bos.length || !evVal('efSets')) return; EF.bos = evVal('efSets').split(/\s*,\s*/).filter(Boolean).map(function (t) { return { loai: 'Chính', ten: t, gia: '' }; }); efBosVe(); }
   function efDaiToggle() {
-    var dai = !!EV_DAI[evVal('efType')], was = !$('efDaiBox').hidden;
-    $('efDaiBox').hidden = !dai; $('efThuocBox').hidden = dai;
-    if (dai && !was) { efBoDoc(); if (!EF.bos.length) EF.bos = evVal('efType') === 'Sự kiện 150 ngày' ? [{ loai: 'Chính', ten: '' }, { loai: 'Chính', ten: '' }, { loai: 'Thu thập', ten: '' }] : [{ loai: 'Chính', ten: '' }, { loai: 'Chế màu', ten: '' }, { loai: 'Thu thập', ten: '' }]; efBosVe(); }
+    var dai = !!EV_DAI[evVal('efType')], was = !!EF.daiCu; EF.daiCu = dai;
+    $('efDaiBox').hidden = false; $('efThuocBox').hidden = dai;
+    if (dai && !was && !EF.bos.some(function (b) { return fdSach(b.ten); })) { EF.bos = []; efBoDoc(); if (!EF.bos.length) EF.bos = evVal('efType') === 'Sự kiện 150 ngày' ? [{ loai: 'Chính', ten: '' }, { loai: 'Chính', ten: '' }, { loai: 'Thu thập', ten: '' }] : [{ loai: 'Chính', ten: '' }, { loai: 'Chế màu', ten: '' }, { loai: 'Thu thập', ten: '' }]; efBosVe(); }
   }
-  function efDaiGhi() {
-    if (!EV_DAI[evVal('efType')]) return '';
-    efBoDoc(); return EF.bos.filter(function (b) { return fdSach(b.ten); }).map(function (b) { return boMot({ loai: b.loai, ten: fdSach(b.ten), gia: '', anh: '', quyen: fdSach(b.quyen), chang: fdSach(b.chang) }); }).join(' ;; ');
+  function efDaiGhi(anh) {
+    efBoDoc(); return EF.bos.map(function (b, k) { return [b, k]; }).filter(function (x) { return fdSach(x[0].ten) || fdSach(x[0].gia) || (anh && anh[x[1]]) || x[0].anh; }).map(function (x) { var b = x[0]; return boMot({ loai: b.loai, ten: fdSach(b.ten), gia: fdSach(b.gia || ''), anh: (anh && anh[x[1]]) || b.anh || '', quyen: fdSach(b.quyen || ''), chang: fdSach(b.chang || '') }); }).join(' ;; ');
   }
+  function efMocGhi() { return ($('efMoc') ? $('efMoc').value : '').split('\n').map(function (l) { var m = l.match(/^(.*?)[=:]\s*([\d.,]+)\s*(kc)?\s*$/i); return m && +m[2].replace(/\D/g, '') ? fdSach(m[1]) + '=' + (+m[2].replace(/\D/g, '')) : ''; }).filter(Boolean).join('; '); }
   EV.localImg = {};
   function evVal(id) { var el = $(id); return el ? String(el.value).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim() : ''; }
   function evDMY(v) {
@@ -2317,6 +2338,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     efSet('efType', g.type); var kyDt = /đồng thoại mộng ảo/i.test(name) && /kỳ\s*(\d+)/i.exec(name);
     efSet('efRun', name ? (kyDt ? (+kyDt[1] > 1 ? 'Comeback' : 'Ra mắt') : (g.known || /trở lại|comeback|tái xuất|quay lại/i.test(post) ? 'Comeback' : 'Ra mắt')) : '');
     if (!$('efThuoc')) efThuocVe(null); else efDaiToggle();
+    efBoTuSets();
     var nv = /nhiệm vụ đặc biệt/i.test(post + ' ' + name) && $('efThuoc');
     if (nv && !EF.touched.efThuoc && !$('efThuoc').value) {
       var st0 = evDate(evDMY(evVal('efStart'))), cha = (EV.list || []).filter(function (e) { return EV_DAI[e.type] && e.start && (!st0 || e.start <= st0); }).sort(function (a, b) { return b.start - a.start; })[0];
@@ -2364,11 +2386,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     efAuto();
   }
   function efLine(img) {
-    return [evVal('efName'), evVal('efType'), evDMY(evVal('efStart')), evDMY(evVal('efEnd')), evVal('efSets'), evVal('efHow'), evVal('efNews'), evVal('efLink'), evVal('efRun'), img || '', evVal('efCost'), $('efHien').checked ? '' : 'ẩn', EV_DAI[evVal('efType')] ? '' : thuocGhi('ef'), efDaiGhi(), EF.ddMa || ''].join(' | ').replace(/( \| )+$/, '');
+    return [evVal('efName'), evVal('efType'), evDMY(evVal('efStart')), evDMY(evVal('efEnd')), evVal('efSets'), evVal('efHow'), evVal('efNews'), evVal('efLink'), evVal('efRun'), img || '', evVal('efCost'), $('efHien').checked ? '' : 'ẩn', EV_DAI[evVal('efType')] ? '' : thuocGhi('ef'), efDaiGhi(EF.boAnh), EF.ddMa || '', efMocGhi()].join(' | ').replace(/( \| )+$/, '');
   }
   function efStatus(t, err) { var s = $('efStatus'); s.textContent = t || ''; s.className = 'small ' + (err ? 'err' : 'muted'); }
   function efReset() {
     ['efLink', 'efPost'].concat(EF_FIELDS).forEach(function (k) { if ($(k)) $(k).value = ''; });
+    if ($('efMoc')) $('efMoc').value = ''; EF.boAnh = null; EF.daiCu = false;
     EF.file = null; EF.touched = {}; EF.bos = []; EF.anhCu = ''; EF.tuDD = null; EF.ddMa = ''; efThuocVe(null); $('efHien').checked = true; $('efPrev').hidden = true; $('efImgTxt').textContent = 'Bấm để chọn ảnh, kéo thả ảnh vào đây, hoặc dán ảnh (Ctrl + V)';
     $('efGuess').hidden = true; $('efManual').innerHTML = ''; efStatus('');
   }
@@ -2469,14 +2492,17 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (evVal('efEnd') && !evDMY(evVal('efEnd'))) { $('efMore').open = true; $('efEnd').focus(); return efStatus('Ngày đóng chưa đúng dạng ngày/tháng/năm', true); }
     var dup = (EV.list || []).some(function (e) { return e.raw !== (EF.edit && EF.edit.raw) && e.name.toLowerCase() === name.toLowerCase() && evDMY(efISO(e.start)) === evDMY(evVal('efStart')); });
     if (dup) return efStatus('Sự kiện này (cùng tên, cùng ngày mở) đã có trong lịch rồi.', true);
-    if (EV_DAI[evVal('efType')] && !evVal('efSets')) { efBoDoc(); $('efSets').value = EF.bos.filter(function (b) { return (b.loai === 'Chính' || b.loai === 'Chế màu') && fdSach(b.ten); }).map(function (b) { return fdSach(b.ten); }).join(', '); }
+    efBoDoc(); var tenBo = EF.bos.filter(function (b) { return !/^Khung/.test(b.loai) && b.loai !== 'Món lẻ' && b.loai !== 'Thu thập' && fdSach(b.ten); }).map(function (b) { return fdSach(b.ten); });
+    if (tenBo.length) $('efSets').value = tenBo.join(', ');
     var base = efImgName(), tok = LS.get('ghtok', ''), msg = 'Cập nhật lịch sự kiện: ' + name;
     EF.busy = true; $('efGo').disabled = true; efStatus(EF.file ? 'Đang xử lý ảnh…' : '');
-    (EF.file ? efImgBlob(EF.file) : Promise.resolve(null)).then(function (im) {
+    var anhBo = [], boAnh = {};
+    var nenBo = EF.bos.reduce(function (p, b, k) { return p.then(function () { if (!b.file) return; return efImgBlob(b.file).then(function (im) { var f = base + '-' + (k + 1) + '.' + im.ext; boAnh[k] = f; return b64Blob(im.blob).then(function (b64) { anhBo.push({ path: 'ev/' + f, b64: b64 }); EV.localImg[f] = URL.createObjectURL(im.blob); }); }); }); }, Promise.resolve());
+    nenBo.then(function () { EF.boAnh = boAnh; return EF.file ? efImgBlob(EF.file) : null; }).then(function (im) {
       var img = im ? base + '.' + im.ext : (EF.edit ? EF.edit.img : EF.anhCu || ''), line = efLine(img);
       if (EF.edit) msg = 'Sửa lịch sự kiện: ' + name;
       if (!tok) return efManual(line, im, img);
-      var step = im ? b64Blob(im.blob).then(function (b) { return [{ path: 'ev/' + img, b64: b }]; }) : Promise.resolve([]);
+      var step = (im ? b64Blob(im.blob).then(function (b) { return [{ path: 'ev/' + img, b64: b }]; }) : Promise.resolve([])).then(function (a) { return a.concat(anhBo); });
       return step.then(function (anh) { efStatus(EF.edit ? 'Đang lưu thay đổi…' : 'Đang thêm vào lịch…'); return EF.edit ? efPutSua(EF.edit.raw, line, msg, 4, anh) : efPutList(line, msg, 4, anh); }).then(function (txt) {
         if (im) EV.localImg[img] = URL.createObjectURL(im.blob);
         EV.list = parseEvents(txt); EV.q = ''; EV.type = '';
@@ -2517,14 +2543,22 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     efPutSua(EF.edit.raw, null, 'Xóa sự kiện: ' + name, 4).then(function (txt) { EV.list = parseEvents(txt); efThoiSua(); renderEvents(); toast('Đã xóa "' + name + '"'); })
       .catch(function (e) { efStatus(efErr(e), true); }).then(function () { EF.busy = false; });
   });
-  $('efPost').addEventListener('input', efAuto);
+  $('efPost').addEventListener('input', function () {
+    if (EF.edit && $('efPost').value.trim()) { /* đang sửa dòng cũ: các ô bị khóa, dán bài mới không tự điền → hỏi */
+      efStatus(''); $('efStatus').innerHTML = 'Bạn vừa dán bài mới vào dòng đang sửa. <button type="button" class="linkbtn" id="efDienLai">Điền lại các ô theo bài này</button>';
+    }
+    efAuto();
+  });
+  document.addEventListener('click', function (e) { if (e.target.id !== 'efDienLai') return; EF.touched = {}; EF.bos = []; efAuto(); efBosVe(); efStatus('Đã điền lại theo bài vừa dán. Bạn xem lại rồi bấm Lưu nhé.'); $('efMore').open = true; });
   $('evAddBox').addEventListener('click', function (e) {
+    var ba = e.target.closest('[data-efboanh]'); if (ba) { e.preventDefault(); efBoDoc(); var x = EF.bos[+ba.dataset.efboanh]; if (x) { x.file = null; x.url = ''; x.anh = ''; } efBosVe(); return; }
     var b = e.target.closest('#efThemBo,[data-efbxoa]'); if (!b) return;
     efBoDoc();
-    if (b.id === 'efThemBo') { EF.bos.push({ loai: 'Thu thập', ten: '' }); efBosVe(); var r = document.querySelectorAll('#efBos .efbo'); if (r.length) r[r.length - 1].querySelector('[data-efb="ten"]').focus(); }
+    if (b.id === 'efThemBo') { EF.bos.push({ loai: EV_DAI[evVal('efType')] ? 'Thu thập' : 'Phụ', ten: '', gia: '' }); efBosVe(); var r = document.querySelectorAll('#efBos .fdbo'); if (r.length) r[r.length - 1].querySelector('[data-efb="ten"]').focus(); }
     else { EF.bos.splice(+b.dataset.efbxoa, 1); efBosVe(); }
   });
   $('evAddBox').addEventListener('change', function (e) {
+    var fa = e.target.dataset && e.target.dataset.efanh; if (fa != null) { var f = e.target.files && e.target.files[0]; if (f && /^image\//.test(f.type)) { efBoDoc(); var x = EF.bos[+fa]; if (x) { x.file = f; x.url = URL.createObjectURL(f); } efBosVe(); } return; }
     if (e.target.dataset && e.target.dataset.efb === 'loai') { efBoDoc(); efBosVe(); }
     if (e.target.id === 'efThuoc' || e.target.id === 'efThuocKy') EF.touched.efThuoc = true;
   });
@@ -3330,9 +3364,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var e = EV.list[i]; if (!e) return;
     if (EF.edit) efThoiSua(true);
     efReset(); AD.efMoi = true; EF.anhCu = e.img || '';
-    EF.bos = e.bos.map(function (b) { return { loai: b.loai, ten: b.ten, quyen: b.quyen, chang: b.chang }; });
+    EF.bos = e.bos.map(function (b) { return { loai: b.loai, ten: b.ten, gia: b.gia, anh: b.anh, quyen: b.quyen, chang: b.chang }; });
     adRender();
-    var c = e.c, v = { efName: c[0], efSets: c[4], efHow: c[5], efCost: c[10], efRun: 'Comeback' };
+    var c = e.c, v = { efName: c[0], efSets: c[4], efHow: c[5], efCost: c[10], efRun: 'Comeback', efMoc: (c[15] || '').split(';').map(function (x) { return x.trim().replace('=', ' = '); }).filter(Boolean).join('\n') };
     $('efType').value = e.type; $('efHien').checked = true; efThuocVe(e.thuoc); if (e.thuoc) EF.touched.efThuoc = true;
     Object.keys(v).forEach(function (k) { if ($(k)) { $(k).value = v[k] || ''; EF.touched[k] = true; } });
     EF.touched.efType = true;
@@ -3345,7 +3379,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var e = DD && DD[i]; if (!e) return;
     if (EF.edit) efThoiSua(true);
     efReset(); FD.mo = false; AD.skSub = 'lich'; AD.efMoi = true; EF.tuDD = e.raw; EF.ddMa = e.ma || '';
+    EF.bos = e.bos.map(function (b) { return { loai: b.loai, ten: b.ten, gia: b.gia, anh: '', quyen: b.quyen, chang: b.chang, ddAnh: b.anh }; });
     adRender();
+    if ($('efMoc')) $('efMoc').value = e.moc.map(function (m) { return m.ten + ' = ' + m.kc; }).join('\n');
+    EF.bos.forEach(function (b) { if (!b.ddAnh) return; fetch('dd/' + b.ddAnh).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) { b.file = new File([bl], b.ddAnh, { type: bl.type || 'image/webp' }); b.url = URL.createObjectURL(bl); efBoDoc(); efBosVe(); }).catch(function () {}); });
     var v = { efName: e.ten, efStart: /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(e.ngay) ? e.ngay : (e.thang ? '01/' + e.ngay : ''), efSets: e.bo || e.bos.filter(function (b) { return b.ten; }).map(function (b) { return b.ten; }).join(', '), efHow: e.mota.join(' ') + (e.moc.length ? ' Mốc: ' + e.moc.map(function (m) { return m.ten + ' = ' + fmt(m.kc) + ' KC'; }).join('; ') + '.' : '') + (e.bos.length ? ' Các bộ: ' + e.bos.map(function (b) { return b.loai + (b.ten ? ': ' + b.ten : '') + (b.gia ? ' (' + b.gia + ')' : ''); }).join('; ') + '.' : ''), efCost: ddKC(e), efRun: 'Ra mắt' };
     Object.keys(v).forEach(function (k) { if ($(k)) { $(k).value = v[k] || ''; EF.touched[k] = true; } });
     if (EV_TYPES.indexOf(e.loai) >= 0) { $('efType').value = e.loai; EF.touched.efType = true; }
@@ -3368,9 +3405,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function dsSua(i) {
     var e = EV.list[i]; if (!e) return;
     efReset(); EF.edit = { raw: e.raw, img: e.img, name: e.name }; EF.ddMa = e.dd || '';
-    EF.bos = e.bos.map(function (b) { return { loai: b.loai, ten: b.ten, quyen: b.quyen, chang: b.chang }; });
+    EF.bos = e.bos.map(function (b) { return { loai: b.loai, ten: b.ten, gia: b.gia, anh: b.anh, quyen: b.quyen, chang: b.chang }; });
     var c = e.c, iso = function (t) { var d = evDate(t); return d ? efISO(d) : ''; };
-    var v = { efName: c[0], efStart: iso(c[2]), efEnd: iso(c[3]), efSets: c[4], efHow: c[5], efNews: c[6], efRun: /^comeback/i.test(c[8] || '') ? 'Comeback' : (/^ra mắt/i.test(c[8] || '') ? 'Ra mắt' : ''), efCost: c[10] };
+    var v = { efName: c[0], efStart: iso(c[2]), efEnd: iso(c[3]), efSets: c[4], efHow: c[5], efNews: c[6], efRun: /^comeback/i.test(c[8] || '') ? 'Comeback' : (/^ra mắt/i.test(c[8] || '') ? 'Ra mắt' : ''), efCost: c[10], efMoc: (c[15] || '').split(';').map(function (x) { return x.trim().replace('=', ' = '); }).filter(Boolean).join('\n') };
     efOpen(true);
     $('efType').value = e.type; $('efLink').value = c[7] || ''; $('efHien').checked = !e.an; efThuocVe(e.thuoc); if (e.thuoc) EF.touched.efThuoc = true;
     Object.keys(v).forEach(function (k) { if ($(k)) $(k).value = v[k] || ''; });
