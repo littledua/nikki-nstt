@@ -1013,14 +1013,15 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .icard .bigpic.lon { background: var(--sunk); }
 .icard .bigpic.lon img { width: 100%; height: 100%; object-fit: cover; }
 .icard .nhanh { display: none; }
-/* Điện thoại: 4 món một dòng, thẻ chỉ còn ảnh + tên + nút + nhanh; chi tiết xem khi bấm ảnh */
+/* Điện thoại: 3 món một dòng (bà đổi 30/11/2026: 4 món quá bé, khó bấm), thẻ chỉ còn ảnh + tên + nút + nhanh; chi tiết xem khi bấm ảnh */
 @media (max-width: 480px) {
-  #view-tu-do .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  #view-tu-do .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #view-tu-do .icard .bigpic img { width: 88%; height: 88%; object-fit: contain; }
   #view-tu-do .icard { border-radius: 10px; }
   #view-tu-do .icard .slotlbl, #view-tu-do .icard .body .bolink, #view-tu-do .icard .body .grades, #view-tu-do .icard .body .own, #view-tu-do .icard .body .own2 { display: none; }
   #view-tu-do .icard .body { padding: 4px 3px 6px; gap: 0; }
-  #view-tu-do .icard .nm { font-size: .68rem; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  #view-tu-do .icard .nhanh { display: grid; place-items: center; position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 700 .9rem/1 inherit; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  #view-tu-do .icard .nm { font-size: .78rem; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #view-tu-do .icard .nhanh { display: grid; place-items: center; position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; font-size: 1.15rem !important; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: 700 .9rem/1 inherit; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
   #view-tu-do .icard .nhanh[aria-pressed="true"] { background: var(--own); border-color: var(--own); color: var(--surface); }
 }
 .anhto { position: fixed; inset: 0; z-index: 90; background: rgba(20, 20, 30, .72); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
@@ -4314,9 +4315,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function theMon(m) {
     var co = !!(TU && TU.has(m.ma));
-    /* ảnh lớn (anh/, Love Nikki Wiki) nếu có, không thì icon (img/); bấm ảnh để xem to + chi tiết.
+    /* icon (img/); chưa có icon thì để trống (bà dặn 30/11/2026); bấm ảnh để xem ảnh lớn + chi tiết.
        Trên điện thoại thẻ thu nhỏ 4 món/dòng: chỉ còn ảnh, tên và nút + nhanh (lưu riêng món này) */
-    return '<article class="icard' + (co ? ' has' : '') + '"><div class="bigpic lon" data-xem="' + m.ma + '"><img loading="lazy" decoding="async" alt="" src="anh/' + m.ma + '.webp" onerror="anhLoi(this)"><span class="slotlbl">' + esc(m.o) + '</span>' +
+    return '<article class="icard' + (co ? ' has' : '') + '"><div class="bigpic" data-xem="' + m.ma + '"><img loading="lazy" decoding="async" alt="" src="img/' + m.ma + '.webp" onerror="this.remove()"><span class="slotlbl">' + esc(m.o) + '</span>' +
       (TD.kho ? '<button type="button" class="nhanh" data-co="' + m.ma + '" data-mot="1" aria-pressed="' + co + '" aria-label="' + (co ? 'Bỏ ' : 'Lưu ') + esc(m.ten) + (co ? ' khỏi tủ' : ' vào tủ') + '">' + (co ? '✓' : '+') + '</button>' : '') + '</div>' +
       '<div class="body">' + chiTietMon(m, 3) + '</div></article>';
   }
