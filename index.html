@@ -3815,6 +3815,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function vePhoi() {
     var ct = PD.loai === 'cot-truyen', hoi = PD.loai === 'ai-hoi';
+    if (KTD_DONG && PD.loai === 'khu-thi-dau' && !laChuWeb()) { /* Khu Thi Đấu tạm đóng với người chơi (bà dặn 01/12/2026) */
+      $('pdKtd').hidden = true; $('pdCt').hidden = true; $('pdHoi').hidden = true; $('pdWard').innerHTML = '';
+      $('pdKq').innerHTML = '<div class="empty"><b>Mục đang trong thời gian điều chỉnh sẽ mở lại sau</b>Bạn dùng Ải hội hoặc Ải cốt truyện ở ô Loại ải nhé.</div>'; return;
+    }
     $('pdKtd').hidden = ct || hoi; $('pdCt').hidden = !ct; $('pdHoi').hidden = !hoi;
     if (ct) { veCotTruyen(); return; }
     if (hoi && !HOI) { $('pdKq').innerHTML = '<p class="muted">Đang tải dữ liệu ải hội…</p>'; moHoi(vePhoi); return; }
@@ -3937,11 +3941,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* Khu Thi Đấu tạm đóng (bà dặn 01/12/2026: chỉnh xong trọng số mới mở). Chỉ máy chủ web thấy: đã đăng nhập Quản trị, hoặc từng mở link có baotri=bo.
      Mở lại cho mọi người: đổi KTD_DONG thành false. */
   var KTD_DONG = true;
-  function laChuWeb() { try { return !!(LS.get('chu', false) || localStorage.getItem('nstt.baotri.bo')); } catch (e) { return false; } }
-  var KTD_AN = KTD_DONG && !laChuWeb();
-  if (KTD_AN) { var oK = $('pdLoai').querySelector('option[value="khu-thi-dau"]'); if (oK) oK.remove();  var gc = document.createElement('p'); gc.className = 'soon-note'; gc.textContent = 'Khu Thi Đấu đang tạm đóng để chỉnh lại cách tính điểm, sẽ mở lại sớm.'; $('pdLoai').insertAdjacentElement('afterend', gc); }
+  /* chủ web: Sổ của tôi đăng nhập ID "dua", hoặc máy đã đăng nhập Quản trị / mở link baotri=bo */
+  function laChuWeb() { try { var st = LS.get('sotay', null); return !!(LS.get('chu', false) || localStorage.getItem('nstt.baotri.bo') || (st && String(st.ma || '').toLowerCase() === 'dua')); } catch (e) { return false; } }
   PD.loai = LS.get('loai', 'khu-thi-dau'); if (['khu-thi-dau', 'ai-hoi', 'cot-truyen'].indexOf(PD.loai) < 0) PD.loai = 'khu-thi-dau';
-  if (KTD_AN && PD.loai === 'khu-thi-dau') PD.loai = 'ai-hoi'; PD.chuong = LS.get('chuong', '');
+ PD.chuong = LS.get('chuong', '');
   $('pdLoai').value = PD.loai;
   $('pdLoai').addEventListener('change', function () { PD.loai = this.value; PD.ov = {}; PD.mo = null; LS.set('loai', PD.loai); trackView('phoi-do'); if (PD.loai === 'cot-truyen') vePhoi(); else moDuLieu(vePhoi); });
   function moCt(xong) {
