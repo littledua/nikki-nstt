@@ -11,8 +11,8 @@
   // Cỡ từng ô so với Tóc (ước tính, chỉnh dần theo điểm đo trong game)
   /* Tỉ lệ theo số đo trong game của Ivan's Workshop (vd bậc SS: tóc ~1250, đầm ~5100, áo/quần ~2725) */
   var CO_O = {
-    'Tóc': 1, 'Đầm': 4, 'Áo khoác': 0.4, 'Áo': 2, 'Quần': 2, 'Vớ': 0.7, 'Phụ kiện chân': 0.7,
-    'Giày': 0.9, 'Trang điểm': 0.2
+    'Tóc': 1, 'Đầm': 4, 'Áo khoác': 0.4, 'Áo': 2, 'Quần': 2, 'Vớ': 0.6, 'Phụ kiện chân': 0.59,
+    'Giày': 0.81, 'Trang điểm': 0.2 /* vớ, phụ kiện chân, giày chỉnh 01/12/2026 theo điểm từng món đo ở 8 khu thi đấu (hơn 400 món) */
   };
   var CO_TRANG_SUC = 0.4;
 
@@ -158,7 +158,16 @@
     return ds;
   }
 
-  var TinhDiem = { taoKho: taoKho, chamMon: chamMon, chamBo: chamBo, diemHienThi: diemHienThi, phoiBo: phoiBo, heSoTrangSuc: heSoTrangSuc, docTuDo: docTuDo };
+  /* Hồn đom đóm (đo 01/12/2026 trên 109 hồn ở 7 khu, kiểm lại ở Chuyến Du Xuân lệch TB ~2%):
+     điểm = 0,4 × điểm thuộc tính theo chủ đề + thưởng theo số tim; tính vào đồ chính, không bị trừ như trang sức.
+     hon: { ma, ten, tim, chu (10 chữ bậc) } → điểm hiển thị */
+  var THUONG_TIM = { 1: 50, 2: 450, 3: 850, 4: 1225, 5: 1500 }; /* 1 tim chưa đo được, tạm ước */
+  function diemHon(hon, trongSo) {
+    var g = 0;
+    for (var k = 0; k < 10; k++) g += (BAC[hon.chu.charAt(k)] || 0) * (trongSo[k] || 0);
+    return Math.round(0.4 * g * HE_SO_HIEN_THI + (THUONG_TIM[hon.tim] || 0));
+  }
+  var TinhDiem = { diemHon: diemHon, taoKho: taoKho, chamMon: chamMon, chamBo: chamBo, diemHienThi: diemHienThi, phoiBo: phoiBo, heSoTrangSuc: heSoTrangSuc, docTuDo: docTuDo };
   if (typeof module !== 'undefined' && module.exports) module.exports = TinhDiem;
   else goc.TinhDiem = TinhDiem;
 })(this);

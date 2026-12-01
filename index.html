@@ -982,6 +982,8 @@ html[data-mode="toi"] .evcard.now { border-color: var(--accent); }
 .kslot .tg .pctag { font-size: .7rem; padding: 2px 8px; }
 .kslot .rk { position: absolute; top: -1px; left: -1px; font-style: normal; font-size: .66rem; font-weight: 800; padding: 2px 7px; border-radius: 13px 0 9px 0; background: var(--sunk); color: var(--muted); }
 .kslot .rk.r1 { background: #F6D35B; color: #5A4300; }
+.honTim { color: var(--heart, #e66a8a); font-size: .72rem; letter-spacing: 1px; }
+.honNote { font-size: .7rem; color: var(--muted); line-height: 1.3; }
 @media (max-width: 860px) {
   .ktgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .kslot { padding: 8px 9px 10px; gap: 6px; }
@@ -1597,7 +1599,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       <div class="wide"><button type="submit" class="btn primary" id="gyGo">Gửi góp ý</button> <span class="muted small" id="gyNote" role="status"></span></div>
     </form>
   </dialog>
-<script src="tinh-diem.js?v=20261130a"></script>
+<script src="tinh-diem.js?v=20261201b"></script>
 <script>
 (function () {
   'use strict';
@@ -3855,7 +3857,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261201a';
+  var BAN = '20261201b';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -3917,6 +3919,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (ct) { veCotTruyen(); return; }
     if (hoi && !HOI) { $('pdKq').innerHTML = '<p class="muted">Đang tải dữ liệu ải hội…</p>'; moHoi(vePhoi); return; }
     if (hoi) veHoiChon(); else veDsChuDe();
+    if (!hoi && !HON) { $('pdKq').innerHTML = '<p class="muted">Đang tải dữ liệu hồn…</p>'; moHon(vePhoi); return; }
     if (!hoi && !TAG_RAW && (chuDe().tag || []).length) { $('pdKq').innerHTML = '<p class="muted">Đang tải tag món…</p>'; moTagRaw(vePhoi); return; }
     var c = chuDeHienTai();
     $('pdW').innerHTML = '<div class="wbars">' + c.w.map(function (x, k) { return x ? [x, k] : null; }).filter(Boolean)
@@ -3931,12 +3934,16 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var laDam = r.damQuan.chon === 'dam';
     Object.keys(PD.ov).forEach(function (o) { var m = KHO.mon[PD.ov[o]]; if (!m) return; if (laDam ? (o === 'Áo' || o === 'Quần') : o === 'Đầm') return; bo[o] = m; });
     var t = TinhDiem.chamBo(c.w, bo);
+    /* Hồn đom đóm (chỉ Khu Thi Đấu): file tủ đồ không có hồn nên mặc định hồn mạnh nhất, người chơi bấm để đổi (bà chốt 01/12/2026) */
+    var xhHon = !hoi && HON && HON.length ? HON.map(function (h) { return { hon: h, diem: TinhDiem.diemHon(h, c.w) }; }).sort(function (a, b) { return b.diem - a.diem; }) : [];
+    var honDung = xhHon.length ? (xhHon.filter(function (x) { return x.hon.ma === PD.honChon; })[0] || xhHon[0]) : null;
+    if (honDung) t = { tong: t.tong + honDung.diem, tag: t.tag, soTrangSuc: t.soTrangSuc, heSoTrangSuc: t.heSoTrangSuc };
     /* hạng #n: thứ hạng món trong toàn bộ đồ của game (như trang mẫu bà gửi), không phải trong tủ */
     var xhToan = dungTu ? TinhDiem.phoiBo(KHO, c.w, null, { itTrangSuc: PD.itTs }).xepHang : r.xepHang;
-    PD.kq = { c: c, r: r, bo: bo, t: t, xhToan: xhToan };
+    PD.kq = { c: c, r: r, bo: bo, t: t, xhToan: xhToan, xhHon: xhHon, hon: honDung };
     var chinh = KHO.o.filter(function (o) { return bo[o] && !bo[o].trangSuc; }), ts = KHO.o.filter(function (o) { return bo[o] && bo[o].trangSuc; });
-    var doi = Object.keys(PD.ov).length;
-    var cong = function (ds) { return ds.reduce(function (a, o) { return a + TinhDiem.diemHienThi(bo[o], c.w); }, 0); }, dChinh = cong(chinh), dTs = cong(ts);
+    var doi = Object.keys(PD.ov).length + (PD.honChon ? 1 : 0);
+    var cong = function (ds) { return ds.reduce(function (a, o) { return a + TinhDiem.diemHienThi(bo[o], c.w); }, 0); }, dChinh = cong(chinh) + (honDung ? honDung.diem : 0), dTs = cong(ts);
     var html = '<div class="nguon" role="group" aria-label="Phối từ"><button type="button" data-nguon="tu" aria-pressed="' + dungTu + '"' + (TU ? '' : ' disabled title="Chưa nhập tủ đồ"') + '>▤ Tủ đồ của bạn</button><button type="button" data-nguon="full" aria-pressed="' + !dungTu + '">🏆 Toàn bộ đồ</button></div>' +
       '<div class="score"><div><div class="lbl">Điểm gốc (' + (dungTu ? 'tủ đồ của bạn' : 'toàn bộ đồ') + ')</div><div class="total num">' + fmt(t.tong) + '</div></div>' +
       '<div class="sub">' + esc(c.loai === 'Ải hội' ? c.ten : c.ten + ' · Khu Thi Đấu') + '<br>Đồ chính <b class="num">' + fmt(dChinh) + '</b>' + (ts.length ? ' + Trang sức <b class="num">' + fmt(dTs) + '</b>' + (t.soTrangSuc > 3 ? ' × ' + String(t.heSoTrangSuc).replace('.', ',') : '') + ' · ' + t.soTrangSuc + ' trang sức' : '') + (t.tag ? '<br>Trong đó từ tag: <b class="num">+' + fmt(t.tag) + '</b>' : '') + '</div></div>' +
@@ -3944,11 +3951,35 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       /* Đầm hay Áo + Quần: web chọn bên điểm cao (✓ gợi ý), người chơi bấm để đổi (người chơi xin 30/11/2026) */
       '<div class="dqchon" role="group" aria-label="Đầm hay Áo và Quần">' + [['dam', 'Đầm'], ['aoquan', 'Áo + Quần']].map(function (x) {
         return '<button type="button" data-dq="' + x[0] + '" aria-pressed="' + (r.damQuan.chon === x[0]) + '">' + x[1] + ' <span class="num">' + fmt(r.damQuan[x[0]]) + '</span>' + (r.damQuan.tot === x[0] ? ' <small>gợi ý</small>' : '') + '</button>';
-      }).join('') + '</div><div class="ktgrid">' + chinh.concat(ts).map(oDo).join('') + '</div>' +
+      }).join('') + '</div><div class="ktgrid">' + chinh.map(oDo).join('') + (honDung ? oHon() : '') + ts.map(oDo).join('') + '</div>' +
       '<div class="pacts">' +
       (doi || PD.dq ? '<button type="button" class="btn ghost" id="pdReset">Về bộ gợi ý</button>' : '') +
       '<button type="button" class="btn primary" id="pdLuu">♡ Lưu bộ này</button></div>';
     $('pdKq').innerHTML = html;
+  }
+  var HON = null, honTai = false;
+  function moHon(xong) {
+    if (HON) { xong(); return; }
+    if (honTai) return; honTai = true;
+    fetch('hon.json?v=' + BAN).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { HON = (j.hon || []).map(function (h) { return { ma: h[0], ten: h[1], tim: h[2], chu: h[3] }; }); honTai = false; xong(); })
+      .catch(function () { honTai = false; HON = []; xong(); });
+  }
+  function timHon(n) { return '<span class="honTim" aria-label="' + n + ' tim">' + new Array(n + 1).join('♥') + '</span>'; }
+  function oHon() {
+    var k = PD.kq, x = k.hon, mo = PD.mo === 'hon', rk = k.xhHon.indexOf(x) + 1;
+    var s = '<button type="button" class="kslot hon' + (mo ? ' open' : '') + (PD.honChon ? ' changed' : '') + '" data-o="hon" aria-expanded="' + mo + '"><i class="rk' + (rk === 1 ? ' r1' : '') + '">#' + rk + '</i>' +
+      '<span class="kt"><span class="o">Hồn đom đóm</span><span class="pt num">+' + fmt(x.diem) + '</span></span>' +
+      '<span class="kb">' + hinh(x.hon.ma) + '<span class="kn"><span class="nm">' + esc(x.hon.ten) + '</span>' + timHon(x.hon.tim) +
+      (PD.honChon ? '' : '<span class="honNote">Mặc định hồn mạnh nhất · bấm để đổi hồn bạn có</span>') + '</span></span></button>';
+    if (mo) {
+      var ds = k.xhHon.slice(0, 12); if (ds.indexOf(x) < 0) ds.push(x);
+      s += '<div class="altbox">' + ds.map(function (y) {
+        var cur = y === x;
+        return '<div class="alt' + (cur ? ' cur' : '') + '">' + hinh(y.hon.ma) + '<span class="nm">' + esc(y.hon.ten) + ' ' + timHon(y.hon.tim) + '</span><span class="pt num">' + fmt(y.diem) + '</span>' +
+          (cur ? '<span class="small muted">Đang dùng</span>' : '<button type="button" class="btn" data-chonhon="' + y.hon.ma + '">Chọn</button>') + '</div>';
+      }).join('') + '</div>';
+    }
+    return s;
   }
   function pdTag(m) { return !!(PD.kq && PD.kq.c.tagMon && PD.kq.c.tagMon[m.ma]); }
   function oDo(o) {
@@ -3971,15 +4002,16 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     return s;
   }
   $('pdList').addEventListener('change', function () {
-    PD.cd = this.value; PD.ov = {}; PD.dq = ''; PD.mo = null; LS.set('cd', PD.cd); vePhoi(); track('bam', 'chu-de', PD.cd);
+    PD.cd = this.value; PD.ov = {}; PD.dq = ''; PD.mo = null; PD.honChon = 0; LS.set('cd', PD.cd); vePhoi(); track('bam', 'chu-de', PD.cd);
   });
   $('pdKq').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.chon) { PD.ov[b.dataset.o2] = +b.dataset.chon; PD.mo = null; vePhoi(); return; }
+    if (b.dataset.chonhon) { PD.honChon = +b.dataset.chonhon; PD.mo = null; vePhoi(); track('bam', 'doi-hon', null); return; }
     if (b.dataset.o) { PD.mo = PD.mo === b.dataset.o ? null : b.dataset.o; vePhoi(); return; }
     if (b.dataset.dq) { PD.dq = b.dataset.dq; PD.mo = null; vePhoi(); track('bam', 'dam-ao-quan', b.dataset.dq); return; }
     if (b.dataset.nguon) { PD.nguon = b.dataset.nguon; LS.set('nguon', PD.nguon); PD.ov = {}; PD.mo = null; vePhoi(); track('bam', 'phoi-nguon', PD.nguon === 'full' ? 'Toàn bộ đồ' : 'Tủ đồ của bạn'); return; }
-    if (b.id === 'pdReset') { PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); return; }
+    if (b.id === 'pdReset') { PD.ov = {}; PD.dq = ''; PD.mo = null; PD.honChon = 0; vePhoi(); return; }
     if (b.id === 'pdLuu') luuBo();
   });
   $('pdKq').addEventListener('toggle', function (e) { if (e.target.id === 'pdTs') PD.moTs = e.target.open; }, true);
