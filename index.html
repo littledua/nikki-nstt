@@ -1207,6 +1207,25 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   .bocard:not(.on) .boitems span:not(.khop) { display: none; }
 }
 .boitems span { font-size: .78rem; padding: 2px 9px; border-radius: 999px; }
+/* Kho đồ tách 2 tab Tìm món / Tìm theo bộ; danh sách dạng dòng to, bấm cả dòng để tích (người chơi báo khó bấm trên điện thoại, 01/12/2026) */
+.tdtab { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 10px; padding: 4px; border-radius: 999px; background: var(--sunk); }
+.tdtab button { min-height: 44px; border: 0; border-radius: 999px; font: 700 .95rem/1 inherit; font-family: inherit; background: transparent; color: var(--muted); cursor: pointer; }
+.tdtab button[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.dongds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.dong { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 4px 4px 4px 6px; min-height: 58px; }
+.dong.co { border-color: var(--own); background: color-mix(in srgb, var(--own) 9%, var(--surface)); }
+.dhinh { flex: none; width: 48px; height: 48px; border-radius: 10px; background: var(--sunk); display: grid; place-items: center; cursor: zoom-in; overflow: hidden; }
+.dhinh img { width: 90%; height: 90%; object-fit: contain; }
+.dmain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 4px; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 48px; }
+.dten { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dten b { font-weight: 700; font-size: .92rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dten small { color: var(--muted); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dtich { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line); background: var(--surface); font-weight: 800; font-size: 1.2rem; color: var(--ink); }
+.dong.co .dtich { background: var(--own); border-color: var(--own); color: var(--surface); }
+.bonut { display: flex; flex-wrap: wrap; gap: 6px; }
+.bocard .bonut .btn { min-height: 42px; padding: 6px 14px; font-size: .9rem; }
+.bocard .bonut .btn.du { color: var(--own); border-color: var(--own); }
+.bods { display: flex; flex-direction: column; gap: 6px; }
 .bocard .btn { align-self: flex-start; min-height: 34px; padding: 5px 12px; font-size: .85rem; }
 .bolink { border: 0; background: none; padding: 0; font: inherit; font-size: .76rem; color: var(--accent); font-weight: 700; cursor: pointer; text-align: center; text-decoration: underline dotted; }
 /* ---------- Bộ đã lưu ---------- */
@@ -1386,9 +1405,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     <div class="panel">
       <h2 class="sec" id="tdTitle">Đồ của bạn</h2>
       <p class="note" style="margin:0 0 10px">Hình ảnh món đồ đang được cập nhật, những món chưa có ảnh tạm thời để trống.</p>
+      <div class="tdtab" id="fChe" role="tablist" aria-label="Cách tìm"><button type="button" role="tab" data-che="mon" aria-selected="true">Tìm món</button><button type="button" role="tab" data-che="bo" aria-selected="false">Tìm theo bộ</button></div>
       <div class="filters">
         <label class="q"><input type="search" id="fQ" placeholder="Tìm tên món hoặc tên bộ…" aria-label="Tìm tên món hoặc tên bộ"></label>
-        <select id="fChe" aria-label="Cách xem"><option value="bo">Xem theo bộ</option><option value="le">Món lẻ (không thuộc bộ)</option></select>
         <select id="fO" aria-label="Lọc theo ô đồ"></select>
         <select id="fOwn" aria-label="Lọc theo đã có"><option value="all">Tất cả</option><option value="own">Đã có</option><option value="miss">Chưa có</option></select>
         <select id="fPc" aria-label="Lọc theo phong cách"></select>
@@ -3762,7 +3781,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261128d';
+  var BAN = '20261201a';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -4290,11 +4309,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     }
   });
 
-  var TD = { kho: false, q: '', o: '', own: 'all', pc: '', sort: 'game', page: 0, bo: -1, che: 'bo', tag: '' }, MOI_TRANG = 48, ganDay = null;
+  var TD = { kho: false, q: '', o: '', own: 'all', pc: '', sort: 'game', page: 0, bo: -1, che: 'mon', tag: '', mo: {} }, MOI_TRANG = 48, ganDay = null;
   function veTu(kho) {
     TD.kho = kho; TD.bo = -1;
     $('tdHead').innerHTML = kho
-      ? '<p class="eyebrow">Kho đồ chung</p><h2 class="h1">Tra cứu <span class="hl">các bộ đồ</span> trong game.</h2><p class="lede">Gõ tên bộ hoặc tên một món, web hiện bộ có món đó. Bấm "Xem cả bộ" để xem từng món và đánh dấu món đã có.</p>'
+      ? '<p class="eyebrow">Kho đồ chung</p><h2 class="h1">Tra cứu <span class="hl">các bộ đồ</span> trong game.</h2><p class="lede">Tab <b>Tìm món</b>: gõ tên món, bấm vào dòng để thêm vào tủ. Tab <b>Tìm theo bộ</b>: gõ tên bộ, bấm <b>+ Cả bộ</b> hoặc <b>Tích từng món</b>.</p>'
       : '<p class="eyebrow">Tủ đồ cá nhân</p><h2 class="h1">Tủ đồ <span class="hl">của bạn</span>.</h2><p class="lede">Nhập file tủ đồ để mục Phối đồ chỉ gợi ý món bạn có. File chỉ đọc trên máy bạn. Muốn đổi máy vẫn còn tủ đồ thì mở <button type="button" class="linkbtn" onclick="document.getElementById(\'stBtn\').click()">Sổ của tôi</button> (lưu danh sách món theo ID của bạn).</p>';
     $('tdNhap').hidden = kho; $('view-tu-do').classList.toggle('kho', kho);
     $('tdTitle').textContent = kho ? 'Các bộ đồ' : 'Đồ của bạn';
@@ -4302,7 +4321,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       $('fO').innerHTML = '<option value="">Mọi ô đồ</option>' + KHO.o.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('');
       $('fPc').innerHTML = '<option value="">Mọi phong cách</option>' + KHO.pc.map(function (p, k) { return '<option value="' + k + '">' + esc(p) + '</option>'; }).join('');
     }
-    if (TD_KHOI) { TD_KHOI = false; $('fQ').value = TD.q; [['fChe', 'che'], ['fO', 'o'], ['fOwn', 'own'], ['fPc', 'pc'], ['fSort', 'sort']].forEach(function (p) { if ($(p[0])) $(p[0]).value = TD[p[1]]; }); if (typeof veTagChon === 'function' && TAGM) veTagChon(); }
+    if (TD.che !== 'bo') TD.che = 'mon'; /* bản cũ còn lưu 'le' (món lẻ) */
+    if (TD_KHOI) { TD_KHOI = false; $('fQ').value = TD.q; [['fO', 'o'], ['fOwn', 'own'], ['fPc', 'pc'], ['fSort', 'sort']].forEach(function (p) { if ($(p[0])) $(p[0]).value = TD[p[1]]; }); if (typeof veTagChon === 'function' && TAGM) veTagChon(); }
     veTuInfo(); veThe();
   }
   function veTuInfo() {
@@ -4319,7 +4339,6 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     Object.keys(KHO.mon).forEach(function (k) {
       var m = KHO.mon[k], co = !!(TU && TU.has(m.ma));
       if (trongBo) { if (trongBo.has(m.ma)) ds.push(m); return; }
-      if (TD.kho && TD.che === 'le' && KHO.boCua[m.ma]) return;
       if (!TD.kho && !co) return;
       if (TD.kho && TD.own === 'own' && !co) return;
       if (TD.kho && TD.own === 'miss' && co) return;
@@ -4377,6 +4396,24 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       (TD.kho ? '<button type="button" class="nhanh" data-co="' + m.ma + '" data-mot="1" aria-pressed="' + co + '" aria-label="' + (co ? 'Bỏ ' : 'Lưu ') + esc(m.ten) + (co ? ' khỏi tủ' : ' vào tủ') + '">' + (co ? '✓' : '+') + '</button>' : '') + '</div>' +
       '<div class="body">' + chiTietMon(m, 3) + '</div></article>';
   }
+  /* Dòng món (Kho đồ trên điện thoại + danh sách tích trong thẻ bộ): bấm ảnh xem chi tiết, bấm phần còn lại để tích / bỏ tích */
+  function dongMon(m, anBo) {
+    var co = !!(TU && TU.has(m.ma)), bk = (KHO.boCua[m.ma] || [])[0];
+    return '<div class="dong' + (co ? ' co' : '') + '"><span class="dhinh" data-xem="' + m.ma + '"><img loading="lazy" decoding="async" alt="" src="img/' + m.ma + '.webp" onerror="this.remove()"></span>' +
+      '<button type="button" class="dmain" data-co="' + m.ma + '" data-mot="1" aria-pressed="' + co + '" aria-label="' + (co ? 'Bỏ ' : 'Lưu ') + esc(m.ten) + (co ? ' khỏi tủ' : ' vào tủ') + '"><span class="dten"><b>' + esc(m.ten) + '</b><small>' + esc(m.o) + (bk != null && !anBo ? ' · Bộ ' + esc(KHO.bo[bk][0]) : '') + '</small></span><span class="dtich" aria-hidden="true">' + (co ? '✓' : '+') + '</span></button></div>';
+  }
+  var DT_NHO = window.matchMedia ? window.matchMedia('(max-width: 480px)') : { matches: false };
+  if (DT_NHO.addEventListener) DT_NHO.addEventListener('change', function () { if (!$('view-tu-do').hidden && TD.kho) veThe(); });
+  function veCheTab() {
+    $('fChe').querySelectorAll('[data-che]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.che === TD.che)); });
+    $('fQ').placeholder = !TD.kho ? 'Tìm tên món hoặc tên bộ…' : TD.che === 'bo' ? 'Tìm tên bộ…' : 'Tìm tên món…';
+    $('fQ').setAttribute('aria-label', $('fQ').placeholder.replace('…', ''));
+    if (TD.kho) $('tdTitle').textContent = TD.che === 'bo' ? 'Các bộ đồ' : 'Các món đồ';
+  }
+  $('fChe').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-che]'); if (!b || b.dataset.che === TD.che) return;
+    TD.che = b.dataset.che; TD.page = 0; TD.bo = -1; TD.mo = {}; veThe(); track('bam', 'kho-tab', TD.che === 'bo' ? 'Tìm theo bộ' : 'Tìm món');
+  });
   /* Thanh trang: ô chọn trang để nhảy thẳng; nhớ bộ lọc + trang trong phiên (tải lại trang không phải lật lại từ đầu, người chơi xin 28/11/2026) */
   function vePager(so) {
     var o = ''; for (var i = 0; i < so; i++) o += '<option value="' + i + '"' + (i === TD.page ? ' selected' : '') + '>' + (i + 1) + '</option>';
@@ -4393,16 +4430,17 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   });
   function veThe() {
     if (!TD.kho && !TU) { $('tdCards').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Tủ đồ đang trống</b>Nhập file clothes_date (cách lấy file ở khung bên cạnh) để xem đồ của bạn.</div>'; $('fCount').textContent = ''; $('pInfo').textContent = ''; $('pPrev').disabled = $('pNext').disabled = true; return; }
-    var theoBo = TD.kho && TD.bo < 0 && TD.che === 'bo';
+    var theoBo = TD.kho && TD.bo < 0 && TD.che === 'bo', dong = TD.kho && DT_NHO.matches;
+    veCheTab();
     $('view-tu-do').classList.toggle('theobo', theoBo);
-    $('tdCards').className = theoBo ? 'boluoi' : 'cards';
+    $('tdCards').className = theoBo ? 'boluoi' : dong ? 'dongds' : 'cards';
     $('fOwn').options[1].text = theoBo ? 'Đã đủ bộ' : 'Đã có'; $('fOwn').options[2].text = theoBo ? 'Còn thiếu món' : 'Chưa có';
     if (theoBo) { $('tdBo').innerHTML = ''; veDsBo(); return; }
-    veBo();
+    if (TD.kho && TD.bo < 0) $('tdBo').innerHTML = ''; else veBo(); /* tab Tìm món: chỉ tìm tên món, không gợi ý bộ */
     var ds = locThe(), so = Math.max(1, Math.ceil(ds.length / MOI_TRANG));
     TD.page = Math.min(TD.page, so - 1);
     $('fCount').textContent = fmt(ds.length) + ' món';
-    $('tdCards').innerHTML = ds.length ? ds.slice(TD.page * MOI_TRANG, (TD.page + 1) * MOI_TRANG).map(theMon).join('') : '<div class="empty" style="grid-column:1/-1"><b>Không có món nào khớp</b>Bạn thử bỏ bớt bộ lọc nhé.</div>';
+    $('tdCards').innerHTML = ds.length ? ds.slice(TD.page * MOI_TRANG, (TD.page + 1) * MOI_TRANG).map(function (m) { return dong ? dongMon(m) : theMon(m); }).join('') : '<div class="empty" style="grid-column:1/-1"><b>Không có món nào khớp</b>Bạn thử bỏ bớt bộ lọc nhé.</div>';
     vePager(so);
   }
   /* Tag bộ (tag-mon.json: tag của từng món theo Love Nikki Wiki + BWIKI). Chỉ tải khi mở Kho đồ.
@@ -4442,8 +4480,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var b = KHO.bo[k], co = coBo(b);
     var tg = TAGM && TAGM.bo[k] && TAGM.bo[k].length ? '<div class="botags">' + TAGM.bo[k].map(function (c) { return '<button type="button" data-tag="' + c + '" title="Xem các bộ ' + esc(TAGM.ten[c]) + '">' + esc(TAGM.ten[c]) + '</button>'; }).join('') + '</div>' : '';
     return '<div class="bocard' + (dangXem ? ' on' : '') + '"><div class="bohead"><b>Bộ ' + esc(b[0]) + '</b><span class="muted small">' + b[1].length + ' món' + (TU ? ' · bạn có <b>' + co + '/' + b[1].length + '</b>' : '') + '</span></div>' + tg + anhBo(b) +
-      '<div class="boitems">' + b[1].map(function (i) { var m = KHO.mon[i]; if (!m) return ''; var kh = TD.q && khongDau(m.ten).indexOf(khongDau(TD.q)) >= 0; return '<span data-xem="' + i + '" class="' + (TU && TU.has(i) ? 'co' : 'chua') + (kh ? ' khop' : '') + '" title="' + esc(m.o) + '"><img loading="lazy" decoding="async" alt="" src="img/' + i + '.webp" onerror="iconLoi(this)">' + esc(m.ten) + '</span>'; }).join('') + '</div>' +
-      (dangXem ? '<button type="button" class="btn ghost" data-bo="-1">✕ Thôi xem bộ này</button>' : '<button type="button" class="btn" data-bo="' + k + '">Xem cả bộ</button>') + '</div>';
+      '<div class="boitems">' + b[1].map(function (i) { var m = KHO.mon[i]; if (!m) return ''; var kh = TD.q && !(TD.kho && TD.che === 'bo') && khongDau(m.ten).indexOf(khongDau(TD.q)) >= 0; return '<span data-xem="' + i + '" class="' + (TU && TU.has(i) ? 'co' : 'chua') + (kh ? ' khop' : '') + '" title="' + esc(m.o) + '"><img loading="lazy" decoding="async" alt="" src="img/' + i + '.webp" onerror="iconLoi(this)">' + esc(m.ten) + '</span>'; }).join('') + '</div>' +
+      (dangXem ? '<button type="button" class="btn ghost" data-bo="-1">✕ Thôi xem bộ này</button>'
+        : TD.kho ? '<div class="bonut">' + (co === b[1].length ? '<button type="button" class="btn du" data-cabo="' + k + '">✓ Đã đủ bộ</button>' : '<button type="button" class="btn primary" data-cabo="' + k + '">+ Cả bộ' + (co ? ' (thêm ' + (b[1].length - co) + ' món)' : '') + '</button>') +
+          '<button type="button" class="btn" data-mobo="' + k + '" aria-expanded="' + !!TD.mo[k] + '">' + (TD.mo[k] ? 'Thu gọn ▴' : 'Tích từng món ▾') + '</button></div>' +
+          (TD.mo[k] ? '<div class="bods">' + b[1].map(function (i) { return KHO.mon[i] ? dongMon(KHO.mon[i], true) : ''; }).join('') + '</div>' : '')
+        : '<button type="button" class="btn" data-bo="' + k + '">Xem cả bộ</button>') + '</div>';
   }
   function veBo() {
     var box = $('tdBo');
@@ -4462,15 +4504,15 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     moTag();
     KHO.bo.forEach(function (b, k) {
       if (TD.tag && !(TAGM && TAGM.bo[k] && TAGM.bo[k].indexOf(TD.tag) >= 0)) return;
-      if (q && b[2].indexOf(q) < 0 && !b[1].some(function (i) { var m = KHO.mon[i]; return m && khongDau(m.ten).indexOf(q) >= 0; })) return;
+      if (q && b[2].indexOf(q) < 0) return; /* tab Tìm theo bộ: chỉ khớp tên bộ */
       if (TD.own !== 'all') { var co = coBo(b), du = co === b[1].length; if (TD.own === 'own' ? !du : du) return; }
       kq.push(k);
     });
     kq.sort(function (a, b) { var x = KHO.bo[a], y = KHO.bo[b]; return (q ? (y[2].indexOf(q) >= 0) - (x[2].indexOf(q) >= 0) : 0) || x[0].replace(/^\[[^\]]*\]\s*/, '').localeCompare(y[0].replace(/^\[[^\]]*\]\s*/, ''), 'vi'); });
     var so = Math.max(1, Math.ceil(kq.length / MOI_TRANG_BO)); TD.page = Math.min(TD.page, so - 1);
-    $('fCount').textContent = fmt(kq.length) + ' bộ' + (TD.tag && TAGM ? ' ' + TAGM.ten[TD.tag] : '') + (q ? ' có tên bộ hoặc tên món khớp' : '');
+    $('fCount').textContent = fmt(kq.length) + ' bộ' + (TD.tag && TAGM ? ' ' + TAGM.ten[TD.tag] : '') + (q ? ' có tên khớp' : '');
     $('tdCards').innerHTML = kq.length ? kq.slice(TD.page * MOI_TRANG_BO, (TD.page + 1) * MOI_TRANG_BO).map(function (k) { return theBo(k, false); }).join('')
-      : '<div class="empty" style="grid-column:1/-1"><b>Không có bộ nào khớp</b>Món không thuộc bộ nào thì chọn "Món lẻ" ở ô cách xem nhé.</div>';
+      : '<div class="empty" style="grid-column:1/-1"><b>Không có bộ nào khớp</b>Muốn tìm theo tên món thì chọn tab <b>Tìm món</b> ở trên nhé.</div>';
     vePager(so);
   }
   /* Vào xem 1 bộ: nhớ trang + vị trí cuộn của danh sách; thoát ra thì quay lại đúng chỗ cũ (người chơi báo bị lướt lại từ đầu, 20/11/2026) */
@@ -4500,15 +4542,23 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (TD.tag && TAGM) track('bam', 'loc-tag', TAGM.ten[TD.tag]);
   }
   $('fTag').addEventListener('click', function (e) { var b = e.target.closest('[data-tag]'); if (b) chonTag(b.dataset.tag); });
-  [['fChe', 'che'], ['fO', 'o'], ['fOwn', 'own'], ['fPc', 'pc'], ['fSort', 'sort']].forEach(function (p) { $(p[0]).addEventListener('change', function () { TD[p[1]] = this.value; TD.page = 0; veThe(); }); });
+  [['fO', 'o'], ['fOwn', 'own'], ['fPc', 'pc'], ['fSort', 'sort']].forEach(function (p) { $(p[0]).addEventListener('change', function () { TD[p[1]] = this.value; TD.page = 0; veThe(); }); });
   $('pPrev').addEventListener('click', function () { TD.page--; veThe(); window.scrollTo(0, $('tdCards').getBoundingClientRect().top + window.scrollY - 120); });
   $('pNext').addEventListener('click', function () { TD.page++; veThe(); window.scrollTo(0, $('tdCards').getBoundingClientRect().top + window.scrollY - 120); });
   $('tdCards').addEventListener('click', function (e) {
     var tg = e.target.closest('[data-tag]'); if (tg) { chonTag(tg.dataset.tag); window.scrollTo(0, $('fCount').getBoundingClientRect().top + window.scrollY - 120); return; }
     var b = e.target.closest('[data-co]'); if (b) { bamTu(b); return; }
+    var mb = e.target.closest('[data-mobo]'); if (mb) { var kk = +mb.dataset.mobo; if (TD.mo[kk]) delete TD.mo[kk]; else TD.mo[kk] = 1; veThe(); return; }
+    var cb = e.target.closest('[data-cabo]'); if (cb) { themCaBo(+cb.dataset.cabo); return; }
     var xa = e.target.closest('[data-xem]'); if (xa) { xemAnh(+xa.dataset.xem); return; }
     var bl = e.target.closest('[data-bo]'); if (bl) { chonBo(+bl.dataset.bo); return; }
   });
+  function themCaBo(k) {
+    var bo = KHO.bo[k], s = new Set(TU ? Array.from(TU) : []), n = 0;
+    bo[1].forEach(function (i) { if (!s.has(i)) { s.add(i); n++; } });
+    if (!n) { toast('Bạn đã có đủ bộ ' + bo[0]); return; } /* đủ bộ rồi thì không bỏ cả bộ, tránh bấm nhầm mất hết */
+    datTu(Array.from(s), true); veChip(); veThe(); toast('Đã lưu cả bộ ' + bo[0] + ' (' + n + ' món) vào tủ'); track('bam', 'them-ca-bo', bo[0]);
+  }
   function bamTu(b) {
     var ma = +b.dataset.co, s = new Set(TU ? Array.from(TU) : []), bk = (KHO.boCua[ma] || [])[0], bo = bk != null ? KHO.bo[bk] : null;
     if (s.has(ma)) { s.delete(ma); datTu(Array.from(s), true); veChip(); veThe(); return; } /* bỏ: chỉ món này */
