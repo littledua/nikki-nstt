@@ -1302,6 +1302,29 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   .ctitem > summary > span:last-child, .ctrow > span:last-child { grid-column: 2; justify-self: start; }
   .ctcook { margin-left: 10px; }
 }
+
+/* Điện thoại: menu thành thanh tab dưới đáy (bà chốt 01/12/2026), đủ mục không phải vuốt; Chat gộp vào nút nổi góc phải cùng Góp ý */
+@media (max-width: 860px) {
+  :root { --mark-w: 0px; --day-h: 64px; }
+  .book { padding: 0 14px calc(var(--day-h) + 10px) !important; } .book::before { display: none; }
+  nav.marks { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; flex-direction: row; gap: 0; z-index: 25;
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -2px 10px rgba(60,80,110,.10); }
+  nav.marks a { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 6px 0; border-radius: 12px; font-size: .68rem; transform: none; box-shadow: none; background: transparent; color: var(--muted); }
+  nav.marks a[data-view="chat"] { display: none; }
+  body.dang-chat nav.marks a[data-view="chat"] { display: flex; } /* đang ở phòng chat thì hiện tab Chat để biết mình đang ở đâu */
+  nav.marks a span { writing-mode: horizontal-tb; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  nav.marks a svg { width: 22px; height: 22px; display: block; opacity: 1; }
+  nav.marks a[aria-current="page"] { transform: none; color: var(--accent); background: var(--accent-soft); outline: none; box-shadow: none; }
+  button.gyfab { right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(var(--day-h) + 14px + env(safe-area-inset-bottom, 0px)); }
+  .totop { bottom: calc(var(--day-h) + 14px + env(safe-area-inset-bottom, 0px)) !important; }
+  .toast { bottom: calc(var(--day-h) + 14px + env(safe-area-inset-bottom, 0px)); }
+  .gymenu { bottom: calc(var(--day-h) + 74px + env(safe-area-inset-bottom, 0px)); right: calc(14px + env(safe-area-inset-right, 0px)); }
+}
+.gymenu { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(80px + env(safe-area-inset-bottom, 0px)); z-index: 26; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.gymenu[hidden] { display: none; }
+.gymenu button { display: flex; align-items: center; gap: 10px; min-height: 46px; min-width: 170px; padding: 8px 14px; border: 0; border-radius: 12px; background: var(--sunk); color: var(--ink); font: 700 .95rem/1.2 inherit; font-family: inherit; cursor: pointer; text-align: left; }
+.gymenu button:hover { background: var(--accent-soft); }
+.gymenu svg { width: 20px; height: 20px; flex: none; color: var(--accent); }
 </style>
 </head>
 <body>
@@ -1521,7 +1544,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 <button type="button" class="totop" id="toTop" aria-label="Lên đầu trang" title="Lên đầu trang" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
   <!-- GÓP Ý: nút tròn nhỏ ở góc, bấm mở khung -->
   <button type="button" class="totop" id="toTop" aria-label="Lên đầu trang" title="Lên đầu trang" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-  <button type="button" class="gyfab" id="gyOpen" aria-label="Góp ý" title="Góp ý"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg></button>
+  <div class="gymenu" id="gyMenu" role="menu" hidden><button type="button" role="menuitem" data-gy="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>Phòng chat</button><button type="button" role="menuitem" data-gy="gopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Góp ý cho web</button></div>
+  <button type="button" class="gyfab" id="gyOpen" aria-label="Chat và góp ý" title="Chat và góp ý" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg></button>
   <dialog class="gydlg" id="stDlg" aria-labelledby="stTitle">
     <div class="gyhead"><h2 class="sec" id="stTitle" style="margin:0">Sổ của tôi</h2><button type="button" class="btn" id="stClose" aria-label="Đóng">✕</button></div>
     <div id="stBody"></div>
@@ -1688,7 +1712,15 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   setTimeout(gyKiemTra, 1500);
   function gyShow() { var d = $('gyDlg'); if (!d.open) { $('gyNote').textContent = ''; d.showModal(); if (!matchMedia('(pointer: coarse)').matches) $('gyMsg').focus(); } } /* điện thoại: không tự bật bàn phím */ 
-  $('gyOpen').addEventListener('click', gyShow);
+  /* Nút nổi góc phải: bấm hiện 2 lựa chọn Phòng chat / Góp ý (bà dặn 01/12/2026) */
+  function gyMenu(mo) { $('gyMenu').hidden = !mo; $('gyOpen').setAttribute('aria-expanded', String(!!mo)); }
+  $('gyOpen').addEventListener('click', function (e) { e.stopPropagation(); gyMenu($('gyMenu').hidden); });
+  $('gyMenu').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-gy]'); if (!b) return; gyMenu(false);
+    if (b.dataset.gy === 'chat') location.hash = '#chat'; else gyShow();
+  });
+  document.addEventListener('click', function (e) { if (!$('gyMenu').hidden && !e.target.closest('#gyMenu')) gyMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('gyMenu').hidden) { gyMenu(false); $('gyOpen').focus(); } });
   $('gyClose').addEventListener('click', function () { $('gyDlg').close(); });
   $('gyDlg').addEventListener('click', function (e) { if (e.target === this) this.close(); }); /* bấm ra ngoài để đóng */
   var GOPY_KEY = 'b20d8c78-eade-4bac-a747-c321eada10ed';
