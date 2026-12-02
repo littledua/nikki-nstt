@@ -955,7 +955,8 @@ html[data-mode="toi"] .evcard.now { border-color: var(--accent); }
 @media (min-width: 861px) {
 #pdGrid.rong > .panel:first-child { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 6px 28px; align-items: start; }
 #pdGrid.rong > .panel:first-child > .lbl:first-child, #pdGrid.rong > .panel:first-child > #pdLoai { grid-column: 1; }
-#pdGrid.rong #pdKtd, #pdGrid.rong #pdHoi { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+#pdGrid.rong #pdHoi { grid-column: 1 / -1; } #pdGrid.rong #pdHoi .aicho .wbars { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); column-gap: 24px; }
+#pdGrid.rong #pdKtd { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 0 28px; align-items: start; }
 #pdGrid.rong #pdKtd[hidden], #pdGrid.rong #pdHoi[hidden] { display: none; }
 #pdGrid.rong #pdKtd > #pdW { grid-column: 2; grid-row: 1 / span 3; }
 #pdGrid.rong #pdKtd > #pdW .wbars { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); column-gap: 24px; }
@@ -3857,7 +3858,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261201b';
+  var BAN = '20261202a';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -3919,7 +3920,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (ct) { veCotTruyen(); return; }
     if (hoi && !HOI) { $('pdKq').innerHTML = '<p class="muted">Đang tải dữ liệu ải hội…</p>'; moHoi(vePhoi); return; }
     if (hoi) veHoiChon(); else veDsChuDe();
-    if (!hoi && !HON) { $('pdKq').innerHTML = '<p class="muted">Đang tải dữ liệu hồn…</p>'; moHon(vePhoi); return; }
+    if (!HON) { /* hồn dùng cho cả Khu Thi Đấu và Ải hội (kiểm ải 1-1: Kho báu chân thành tính 2.402, game 2.403) */ $('pdKq').innerHTML = '<p class="muted">Đang tải dữ liệu hồn…</p>'; moHon(vePhoi); return; }
     if (!hoi && !TAG_RAW && (chuDe().tag || []).length) { $('pdKq').innerHTML = '<p class="muted">Đang tải tag món…</p>'; moTagRaw(vePhoi); return; }
     var c = chuDeHienTai();
     $('pdW').innerHTML = '<div class="wbars">' + c.w.map(function (x, k) { return x ? [x, k] : null; }).filter(Boolean)
@@ -3934,8 +3935,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var laDam = r.damQuan.chon === 'dam';
     Object.keys(PD.ov).forEach(function (o) { var m = KHO.mon[PD.ov[o]]; if (!m) return; if (laDam ? (o === 'Áo' || o === 'Quần') : o === 'Đầm') return; bo[o] = m; });
     var t = TinhDiem.chamBo(c.w, bo);
-    /* Hồn đom đóm (chỉ Khu Thi Đấu): file tủ đồ không có hồn nên mặc định hồn mạnh nhất, người chơi bấm để đổi (bà chốt 01/12/2026) */
-    var xhHon = !hoi && HON && HON.length ? HON.map(function (h) { return { hon: h, diem: TinhDiem.diemHon(h, c.w) }; }).sort(function (a, b) { return b.diem - a.diem; }) : [];
+    /* Hồn đom đóm (Khu Thi Đấu + Ải hội): file tủ đồ không có hồn nên mặc định hồn mạnh nhất, người chơi bấm để đổi (bà chốt 01/12/2026) */
+    var xhHon = HON && HON.length ? HON.map(function (h) { return { hon: h, diem: TinhDiem.diemHon(h, c.w) }; }).sort(function (a, b) { return b.diem - a.diem; }) : [];
     var honDung = xhHon.length ? (xhHon.filter(function (x) { return x.hon.ma === PD.honChon; })[0] || xhHon[0]) : null;
     if (honDung) t = { tong: t.tong + honDung.diem, tag: t.tag, soTrangSuc: t.soTrangSuc, heSoTrangSuc: t.heSoTrangSuc };
     /* hạng #n: thứ hạng món trong toàn bộ đồ của game (như trang mẫu bà gửi), không phải trong tủ */
@@ -4036,10 +4037,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function chuDeHienTai() {
     if (PD.loai === 'ai-hoi') {
       var a = aiHoi(); if (!a) return null;
-      var w = wTuPc(a.pc), tm = {}; w.tagDiem = TAG_DIEM;
-      a.tag.forEach(function (t) { ((HOI_TAG[t] || {}).mon || []).forEach(function (m) { tm[m] = (tm[m] || 0) + 1; }); });
+      /* trọng số + tag theo bản VN (bà gửi 02/12/2026): món có tag được cộng (điểm tag ÷ 2) × hệ số ô, đo khớp 140 ải */
+      var w = a.w ? a.w.slice() : wTuPc(a.pc || []), tm = {}; w.tagDiem = 1;
+      (a.tag || []).forEach(function (t) { var ma = t[0] || t, v = t[1] || TAG_DIEM * 2; ((HOI_TAG[ma] || {}).mon || []).forEach(function (m) { tm[m] = (tm[m] || 0) + v / 2; }); });
       w.tagMon = tm;
-      return { ten: 'Ải hội ' + a.ma, w: w, loai: 'Ải hội', tag: a.tag.map(tagTen), tagMon: tm, uocTinh: true };
+      return { ten: 'Ải hội ' + a.ma + (a.ten ? ' · ' + a.ten : ''), w: w, loai: 'Ải hội', tag: (a.tag || []).map(function (t) { return tagTen(t[0] || t) + (t[1] ? ' +' + fmt(t[1]) : ''); }), tagMon: tm, uocTinh: !a.w };
     }
     var c = chuDe();
     if (!(c.tag && c.tag.length)) return { ten: c.ten, w: c.w, loai: 'Khu Thi Đấu', tag: [] };
@@ -4059,11 +4061,15 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function veHoiChon() {
     var ds = (HOI || []).filter(function (a) { return +a.ma.split('-')[0] === +PD.hoiCh; }), a = aiHoi();
-    var ch = ''; for (var i = 1; i <= 19; i++) ch += '<option value="' + i + '"' + (i === +PD.hoiCh ? ' selected' : '') + '>Chặng ' + i + '</option>';
+    var soCh = (HOI || []).reduce(function (n, x) { return Math.max(n, +x.ma.split('-')[0]); }, 1);
+    var ch = ''; for (var i = 1; i <= soCh; i++) ch += '<option value="' + i + '"' + (i === +PD.hoiCh ? ' selected' : '') + '>Chặng ' + i + '</option>';
     $('pdHoi').innerHTML = '<p class="lbl" style="margin-top:14px">Chặng</p><select id="hoiCh" aria-label="Chặng ải hội" style="width:100%">' + ch + '</select>' +
-      '<p class="lbl" style="margin-top:12px">Ải</p><div class="themes-list" role="group" aria-label="Ải">' + ds.map(function (x) { return '<button type="button" data-hoiai="' + x.ma + '" aria-pressed="' + (a && x.ma === a.ma) + '">' + x.ma + '</button>'; }).join('') + '</div>' +
-      (a ? '<div class="aicho"><p class="lbl" style="margin:12px 0 6px">Ải ' + a.ma + ' cần</p><div class="aipc">' + a.pc.map(function (k) { return '<span class="pctag pc' + k + '">' + esc(KHO.pc[k]) + '</span>'; }).join('') + '</div>' +
-        (a.tag.length ? '<p class="small" style="margin:8px 0 0">🏷 Tag: <b>' + a.tag.map(function (t) { return esc(tagTen(t)); }).join(', ') + '</b> <span class="muted">(đã cộng điểm cho món có tag)</span></p>' : '') + '</div>' : '');
+      '<p class="lbl" style="margin-top:12px">Ải</p><div class="themes-list" role="group" aria-label="Ải">' + ds.map(function (x) { return '<button type="button" data-hoiai="' + x.ma + '" aria-pressed="' + (a && x.ma === a.ma) + '"' + (x.ten ? ' title="' + esc(x.ten) + '"' : '') + '>' + x.ma + '</button>'; }).join('') + '</div>' +
+      (a ? '<div class="aicho"><p class="lbl" style="margin:12px 0 6px">Ải ' + a.ma + (a.ten ? ' · <b>' + esc(a.ten) + '</b>' : '') + '</p>' +
+        (a.w ? '<div class="wbars">' + a.w.map(function (x, k) { return x ? [x, k] : null; }).filter(Boolean).sort(function (p, q) { return q[0] - p[0]; }).map(function (p) {
+          return '<div class="wbar pc' + p[1] + '"><span>' + esc(KHO.pc[p[1]]) + '</span><span class="tr"><i style="width:' + Math.round(p[0] / Math.max.apply(null, a.w) * 100) + '%"></i></span><b>×' + p[0] + '</b></div>'; }).join('') + '</div>'
+          : '<div class="aipc">' + (a.pc || []).map(function (k) { return '<span class="pctag pc' + k + '">' + esc(KHO.pc[k]) + '</span>'; }).join('') + '</div>') +
+        ((a.tag || []).length ? '<p class="small" style="margin:8px 0 0">🏷 Tag: <b>' + a.tag.map(function (t) { return esc(tagTen(t[0] || t)) + (t[1] ? ' +' + fmt(t[1]) : ''); }).join(', ') + '</b> <span class="muted">(đã cộng điểm cho món có tag)</span></p>' : '') + '</div>' : '');
   }
   $('pdHoi').addEventListener('change', function (e) { if (e.target.id !== 'hoiCh') return; PD.hoiCh = +e.target.value; PD.hoiAi = PD.hoiCh + '-1'; LS.set('hoiCh', PD.hoiCh); LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); });
   $('pdHoi').addEventListener('click', function (e) { var b = e.target.closest('[data-hoiai]'); if (!b) return; PD.hoiAi = b.dataset.hoiai; LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); track('bam', 'ai-hoi', PD.hoiAi); });
