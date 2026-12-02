@@ -34,6 +34,7 @@
       var o = duLieu.o[r[2]];
       var diem = [];
       for (var k = 0; k < 10; k++) diem.push(BAC[r[3].charAt(k)] || 0);
+      if (r[4]) for (var j = 0; j < 10; j++) diem[j] *= r[4]; /* hệ số riêng của món (cột 5): chỉnh theo điểm đo trong game khi bậc chữ không đủ chính xác */
       var m = { ma: r[0], ten: r[1], o: o, trangSuc: r[2] >= duLieu.so_do_chinh, diem: diem, chu: r[3] };
       kho.mon[m.ma] = m;
       (kho.theoO[o] = kho.theoO[o] || []).push(m);
