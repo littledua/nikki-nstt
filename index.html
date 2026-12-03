@@ -1128,6 +1128,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .kckq { font-weight: 800; font-size: .92rem; }
 .kcrow.du .kckq { color: var(--own); }
 .kcrow.thieu .kckq { color: var(--hot, #B4500F); }
+.kcrow.gan { border-left-color: var(--warn, #C98A00); }
+.kcrow .kckq.ok { color: var(--own); } .kcrow .kckq.no { color: var(--hot, #B4500F); }
 .kcadd > summary { cursor: pointer; font-weight: 700; color: var(--accent); }
 .ddlist { display: grid; gap: 6px; }
 @media (min-width: 861px) { .ddlist { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -2045,19 +2047,23 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function kcLuc(now, toi) { /* KC một lần nhận vào ngày từ hôm nay tới ngày "toi" */
     return KC.nguon.reduce(function (t, n) { var d = n.bat && n.ky === 'luc' ? evDate(n.d) : null; return t + (d && d >= now && d <= toi ? +n.so || 0 : 0); }, 0);
   }
+  function kcMin(t) { var m = String(t || '').match(/\d{1,3}(?:[.,]\d{3})+|\d+/g); if (!m || m.length < 2) return 0; var v = m.map(function (x) { return +x.replace(/[.,]/g, ''); }).filter(Boolean); var a = Math.min.apply(null, v); return a < Math.max.apply(null, v) ? a : 0; } /* giá ngày cuối (bà dặn 03/12/2026: hiện 2 mức ngày đầu – ngày cuối) */
   function kcSo(t) { var m = String(t || '').match(/\d{1,3}(?:[.,]\d{3})+|\d+/g); return m ? Math.max.apply(null, m.map(function (x) { return +x.replace(/[.,]/g, ''); })) : 0; }
   function kcSapToi(now) {
     var byName = {}; (EV.list || []).forEach(function (e) { if (e.cost) byName[e.name] = e.cost; });
-    return (EV.list || []).filter(function (e) { return !e.an && !evPerm(e) && e.start && e.start > now; }).sort(function (a, b) { return a.start - b.start; })
-      .map(function (e) { return { ten: e.name, ngay: evFmt(e.start), kc: kcSo(e.cost || byName[e.name]) }; });
+    /* gồm cả sự kiện đang mở (hạn = ngày đóng), người chơi xin 03/12/2026 */
+    return (EV.list || []).filter(function (e) { return !e.an && !evPerm(e) && e.start && (e.start > now || (e.end && e.end >= now)); }).sort(function (a, b) { return (a.start > now ? a.start : a.end) - (b.start > now ? b.start : b.end); })
+      .map(function (e) { var mo = e.start <= now, c = e.cost || byName[e.name]; return { ten: e.name, ngay: evFmt(mo ? e.end : e.start), mo: mo, kc: kcSo(c), kc2: kcMin(c) }; });
   }
   function kcHtml(now) {
     var ngay = kcMoiNgay(), sap = kcSapToi(now);
-    var muc = KC.muc.map(function (m, i) { return { i: i, ten: m.ten, d: evDate(m.ngay), ngay: m.ngay, kc: +m.kc || 0 }; }).filter(function (m) { return m.d; }).sort(function (a, b) { return a.d - b.d; });
-    var daChi = 0, kq = muc.map(function (m) {
-      var conLai = (+KC.co || 0) + kcSan() + ngay * Math.max(0, Math.round((m.d - now) / DAY)) + kcLuc(now, m.d) - daChi;
-      var du = conLai >= m.kc, thieu = m.kc - conLai, r = { m: m, coLuc: Math.floor(conLai), du: du, thieu: Math.ceil(thieu), them: ngay > 0 && !du ? Math.ceil(thieu / ngay) : 0 };
-      if (du) daChi += m.kc; return r;
+    var muc = KC.muc.map(function (m, i) { var a = +m.kc || 0, b = +m.kc2 || 0; return { i: i, ten: m.ten, d: evDate(m.ngay), ngay: m.ngay, kc: a, kc2: b && b < a ? b : a }; }).filter(function (m) { return m.d; }).sort(function (a, b) { return a.d - b.d; });
+    /* tính song song 2 mức: ngày đầu (kc) và ngày cuối (kc2) */
+    var daChi = 0, daChi2 = 0, kq = muc.map(function (m) {
+      var co = (+KC.co || 0) + kcSan() + ngay * Math.max(0, Math.round((m.d - now) / DAY)) + kcLuc(now, m.d), conLai = co - daChi, conLai2 = co - daChi2;
+      var du = conLai >= m.kc, du2 = conLai2 >= m.kc2, thieu = m.kc - conLai, thieu2 = m.kc2 - conLai2;
+      var r = { m: m, coLuc: Math.floor(conLai), coLuc2: Math.floor(conLai2), du: du, du2: du2, thieu: Math.ceil(thieu), thieu2: Math.ceil(thieu2), them: ngay > 0 && !du ? Math.ceil(thieu / ngay) : 0, them2: ngay > 0 && !du2 ? Math.ceil(thieu2 / ngay) : 0 };
+      if (du) daChi += m.kc; if (du2) daChi2 += m.kc2; return r;
     });
     var nguon = KC.nguon.map(function (n, i) {
       return '<div class="kcng"><label class="check"><input type="checkbox" data-kcbat="' + i + '"' + (n.bat ? ' checked' : '') + '></label>' +
@@ -2079,16 +2085,18 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       '<div class="panel kccol"><h2 class="sec">2. Sự kiện muốn để dành</h2>' +
         (muc.length ? '' : '<p class="muted small" style="margin:0 0 10px">Thêm sự kiện bạn muốn lấy, web tính xem tới ngày đó bạn có đủ KC không.</p>') +
         '<div class="kcmuc">' + kq.map(function (r) {
-          return '<div class="kcrow ' + (r.du ? 'du' : 'thieu') + '"><div class="kcinfo"><b>' + esc(r.m.ten || 'Sự kiện') + '</b><span class="muted small">' + esc(r.m.ngay) + ' · cần <b class="num">' + fmt(r.m.kc) + '</b> KC · lúc đó có khoảng <b class="num">' + fmt(Math.max(0, r.coLuc)) + '</b></span>' +
-            '<span class="kckq">' + (r.du ? '✓ Đủ' + (r.coLuc - r.m.kc > 0 ? ', dư khoảng ' + fmt(r.coLuc - r.m.kc) + ' KC' : '') : '✗ Thiếu khoảng ' + fmt(r.thieu) + ' KC' + (r.them ? ' · cần tích thêm khoảng ' + r.them + ' ngày' : '')) + '</span></div>' +
+          var hai = r.m.kc2 < r.m.kc, kqMot = function (du, co, can, thieu, them) { return du ? '✓ Đủ' + (co - can > 0 ? ', dư khoảng ' + fmt(co - can) + ' KC' : '') : '✗ Thiếu khoảng ' + fmt(thieu) + ' KC' + (them ? ' · cần tích thêm khoảng ' + them + ' ngày' : ''); };
+          if (!r.m.kc) return '<div class="kcrow"><div class="kcinfo"><b>' + esc(r.m.ten || 'Sự kiện') + '</b><span class="muted small">' + esc(r.m.ngay) + ' · lịch chưa ghi số KC cần, bạn bỏ dòng này rồi tự nhập số KC ở dưới nhé</span></div><button type="button" class="kcx" data-kcxoa="' + r.m.i + '" aria-label="Bỏ sự kiện này">✕</button></div>';
+          return '<div class="kcrow ' + (r.du ? 'du' : r.du2 ? 'gan' : 'thieu') + '"><div class="kcinfo"><b>' + esc(r.m.ten || 'Sự kiện') + '</b><span class="muted small">' + esc(r.m.ngay) + ' · cần <b class="num">' + (hai ? fmt(r.m.kc) + '</b> (ngày đầu) – <b class="num">' + fmt(r.m.kc2) + '</b> (ngày cuối)' : fmt(r.m.kc) + '</b>') + ' KC · lúc đó có khoảng <b class="num">' + fmt(Math.max(0, r.coLuc)) + '</b></span>' +
+            (hai ? '<span class="kckq ' + (r.du ? 'ok' : 'no') + '">Ngày đầu: ' + kqMot(r.du, r.coLuc, r.m.kc, r.thieu, r.them) + '</span><span class="kckq ' + (r.du2 ? 'ok' : 'no') + '">Ngày cuối: ' + kqMot(r.du2, r.coLuc2, r.m.kc2, r.thieu2, r.them2) + '</span>' : '<span class="kckq">' + kqMot(r.du, r.coLuc, r.m.kc, r.thieu, r.them) + '</span>') + '</div>' +
             '<button type="button" class="kcx" data-kcxoa="' + r.m.i + '" aria-label="Bỏ sự kiện này">✕</button></div>';
         }).join('') + '</div>' +
         '<details class="kcadd"' + (muc.length ? '' : ' open') + '><summary>＋ Thêm sự kiện để dành</summary>' +
-          (sap.length ? '<p class="lbl" style="margin:10px 0 6px">Sắp mở trong lịch</p><div class="evyears">' + sap.map(function (e, i) { return '<button type="button" data-kcsap="' + i + '">' + esc(e.ten) + ' · ' + esc(e.ngay) + (e.kc ? ' · khoảng ' + fmt(e.kc) + ' KC' : '') + '</button>'; }).join('') + '</div>' : '') +
+          (sap.length ? '<p class="lbl" style="margin:10px 0 6px">Đang mở và sắp mở trong lịch</p><div class="evyears">' + sap.map(function (e, i) { return '<button type="button" data-kcsap="' + i + '">' + esc(e.ten) + ' · ' + (e.mo ? 'đang mở, đóng ' : '') + esc(e.ngay) + (e.kc ? ' · khoảng ' + (e.kc2 ? fmt(e.kc) + '–' + fmt(e.kc2) : fmt(e.kc)) + ' KC' : '') + '</button>'; }).join('') + '</div>' : '') +
           '<p class="lbl" style="margin:10px 0 6px">Dự đoán theo bản Trung (ra ở VN sau khoảng 1 năm)</p><p class="muted small" style="margin:0 0 6px">Tên, chi phí và gói nạp (nếu có) lấy theo bản Trung. Khi về bản Việt, tên và số tiền có thể chênh một chút, ngày ra mắt cũng có thể lệch vài ngày.</p>' + ddHtml(now) +
-          '<p class="lbl" style="margin:12px 0 6px">Hoặc tự nhập</p><div class="kcnhap"><input type="text" id="kcTen" placeholder="Tên sự kiện"><input type="text" id="kcNgay" inputmode="numeric" data-ngay maxlength="10" placeholder="Ngày mở, vd 15/01/2027"><input type="number" min="0" inputmode="numeric" id="kcCan" placeholder="KC cần"><button type="button" class="btn primary" id="kcThem">Thêm</button></div><p class="small" id="kcLoi" style="color:var(--warn);margin:6px 0 0"></p>' +
+          '<p class="lbl" style="margin:12px 0 6px">Hoặc tự nhập</p><div class="kcnhap"><input type="text" id="kcTen" placeholder="Tên sự kiện"><input type="text" id="kcNgay" inputmode="numeric" data-ngay maxlength="10" placeholder="Ngày mở, vd 15/01/2027"><input type="number" min="0" inputmode="numeric" id="kcCan" placeholder="KC ngày đầu"><input type="number" min="0" inputmode="numeric" id="kcCan2" placeholder="KC ngày cuối (nếu có)"><button type="button" class="btn primary" id="kcThem">Thêm</button></div><p class="small" id="kcLoi" style="color:var(--warn);margin:6px 0 0"></p>' +
         '</details>' +
-        '<p class="basenote" style="margin-top:12px">Số KC là ước tính: lấy mức cao của chi phí sự kiện và giả sử bạn tích đều mỗi ngày. Sự kiện xếp theo ngày, KC dùng cho sự kiện trước sẽ trừ đi trước khi tính sự kiện sau. Dữ liệu chỉ lưu trên máy bạn.</p></div></div>';
+        '<p class="basenote" style="margin-top:12px">Số KC là ước tính: sự kiện có 2 mức thì tính cả ngày đầu (giá cao) và ngày cuối (giá thấp); giả sử bạn tích đều mỗi ngày. Sự kiện xếp theo ngày, KC dùng cho sự kiện trước sẽ trừ đi trước khi tính sự kiện sau. Dữ liệu chỉ lưu trên máy bạn.</p></div></div>';
   }
   /* Dự đoán theo bản Trung: file du-doan.txt (Tên | Loại | Ngày mở dự kiến VN | Bộ đồ | Tổng KC | mốc=số; …) */
   var DD = null, ddTai = false, DD_TXT = null;
@@ -2168,10 +2176,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         var z = ev.target.closest('[data-ddzoom]'); if (z) { ddZoom(z.dataset.ddzoom); return; }
         var b = ev.target.closest('[data-ddthem]'); if (!b) return;
         var de = DD[+b.dataset.ddthem], sel = dg.querySelector('select');
-        if (de && sel) { KC.muc.push({ ten: de.ten + ' (' + sel.options[sel.selectedIndex].text.split(' · ')[0] + ')', ngay: de.nam ? '31/12/' + de.nam : efISO(de.d), kc: +sel.value }); kcLuu(); dg.close(); kcVe(); toast('Đã thêm vào 💎 Tích KC'); track('bam', 'de-danh', ddMa(de)); }
+        if (de && sel) { KC.muc.push({ ten: de.ten + ' (' + sel.options[sel.selectedIndex].text.split(' · ')[0] + ')', ngay: de.nam ? '31/12/' + de.nam : efISO(de.d), kc: +sel.value, kc2: +sel.options[sel.selectedIndex].dataset.kc2 || 0 }); kcLuu(); dg.close(); kcVe(); toast('Đã thêm vào 💎 Tích KC'); track('bam', 'de-danh', ddMa(de)); }
       });
     }
-    var opts = !e.d || ddTim(e) ? [] : (e.tong ? [{ ten: 'Trọn bộ', kc: e.tong }] : []).concat(e.moc.filter(function (m) { return m.kc !== e.tong; }));
+    var opts = !e.d || ddTim(e) ? [] : (e.tong ? [{ ten: 'Trọn bộ', kc: e.tong, kc2: e.tu }] : []).concat(e.moc.filter(function (m) { return m.kc !== e.tong; }));
     var timMoc = ddTim(e) ? (e.tong ? [{ ten: 'Trọn bộ', kc: e.tong }] : []).concat(e.moc.filter(function (m) { return m.kc !== e.tong; })) : [];
     var dai = EV_DAI[e.loai];
     var NHOM = [['Chính', 'Bộ chính'], ['Chế màu', 'Bộ chính chế màu (tiêu tim ở Vô Cùng Quý Giá để gom nguyên liệu đổi)']].concat([['Phúc lợi', 'Bộ phúc lợi'], ['Nạp', 'Bộ nạp'], ['Phụ', 'Bộ phụ'], ['Khung top', 'Khung avatar đua top 200'], ['Khung full', 'Khung avatar khi full event'], ['Khung', 'Khung avatar'], ['Thu thập', 'Bộ thu thập theo yêu cầu'], ['Món lẻ', 'Món lẻ thu thập']]);
@@ -2190,7 +2198,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       (bo || '<p class="muted small">Chưa có danh sách bộ.</p>') +
       (e.link ? '<p style="margin:12px 0 0"><a class="ddlink" href="' + esc(e.link) + '" target="_blank" rel="noopener">Xem bài đăng gốc ↗</a></p>' : '') +
       (lich ? '' : '<p class="muted small" style="margin:10px 0 0">Theo bản Trung: tên, giá và ngày ở VN có thể chênh một chút. Giá tiền Việt quy đổi khoảng 1¥ ≈ ' + fmt(TY_GIA) + 'đ.</p>') + '</div>' +
-      (lich ? '<div class="ddfoot"><button type="button" class="btn" data-ddong="1">Đóng</button></div>' : '') + (lich ? '' : '<div class="ddfoot">' + (opts.length ? (e.nam ? '<span class="muted small" style="flex-basis:100%">Chưa rõ tháng, tạm tính cuối năm ' + e.nam + '.</span>' : e.thang ? 'Chưa rõ ngày cụ thể, tạm tính hạn chót là cuối tháng (' + esc(efISO(e.d)) + ').</span>' : '') + '<select aria-label="Mốc muốn lấy">' + opts.map(function (o) { return '<option value="' + o.kc + '">' + esc(o.ten) + ' · khoảng ' + fmt(o.kc) + ' KC</option>'; }).join('') + '</select><button type="button" class="btn primary" data-ddthem="' + i + '">Để dành</button>' : (!e.d ? '<span class="muted small">Chưa rõ ngày ra nên chưa tính KC để dành được.</span>' : (ddTim(e) ? '<span class="muted small">Sự kiện tiêu Tim, không cần để dành KC.</span>' : '<span class="muted small">Chưa rõ số KC của sự kiện này.</span>'))) + '</div>');
+      (lich ? '<div class="ddfoot"><button type="button" class="btn" data-ddong="1">Đóng</button></div>' : '') + (lich ? '' : '<div class="ddfoot">' + (opts.length ? (e.nam ? '<span class="muted small" style="flex-basis:100%">Chưa rõ tháng, tạm tính cuối năm ' + e.nam + '.</span>' : e.thang ? 'Chưa rõ ngày cụ thể, tạm tính hạn chót là cuối tháng (' + esc(efISO(e.d)) + ').</span>' : '') + '<select aria-label="Mốc muốn lấy">' + opts.map(function (o) { return '<option value="' + o.kc + '" data-kc2="' + (o.kc2 || 0) + '">' + esc(o.ten) + ' · khoảng ' + (o.kc2 ? fmt(o.kc) + '–' + fmt(o.kc2) : fmt(o.kc)) + ' KC</option>'; }).join('') + '</select><button type="button" class="btn primary" data-ddthem="' + i + '">Để dành</button>' : (!e.d ? '<span class="muted small">Chưa rõ ngày ra nên chưa tính KC để dành được.</span>' : (ddTim(e) ? '<span class="muted small">Sự kiện tiêu Tim, không cần để dành KC.</span>' : '<span class="muted small">Chưa rõ số KC của sự kiện này.</span>'))) + '</div>');
     dg.showModal(); dg.scrollTop = 0;
   }
   /* Khung chi tiết cho thẻ Đang diễn ra / Lịch sử (thẻ có dữ liệu Sắp ra mắt thì đã mở khung riêng) */
@@ -2203,7 +2211,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       dg.addEventListener('click', function (ev) {
         if (ev.target === dg || ev.target.closest('[data-ddong]')) { dg.close(); return; }
         var z = ev.target.closest('[data-ddzoom]'); if (z) { ddZoom(z.dataset.ddzoom); return; }
-        if (ev.target.closest('[data-evkc]') && dg._ev) { KC.muc.push({ ten: dg._ev.ten, ngay: dg._ev.ngay, kc: dg._ev.kc }); kcLuu(); dg.close(); kcVe(); toast('Đã thêm vào 💎 Tích KC'); return; }
+        if (ev.target.closest('[data-evkc]') && dg._ev) { KC.muc.push({ ten: dg._ev.ten, ngay: dg._ev.ngay, kc: dg._ev.kc, kc2: dg._ev.kc2 }); kcLuu(); dg.close(); kcVe(); toast('Đã thêm vào 💎 Tích KC'); return; }
         var k = ev.target.closest('[data-evkho]'); if (!k) return;
         var ten = k.dataset.evkho; dg.close(); location.hash = '#kho-do';
         setTimeout(function () { var q = $('fQ'); if (q) { q.value = ten; q.dispatchEvent(new Event('input', { bubbles: true })); window.scrollTo(0, 0); } }, 350);
@@ -2232,8 +2240,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       (x.cost && x.isCb ? '<p class="muted small">Chi phí ước tính nếu chưa chơi lần nào. Đã chơi lần trước thì giữ mốc, comeback chơi tiếp.</p>' : '') +
       lich + '<div class="evcb evxcb">' + x.cb + '</div>' +
       (/^https?:\/\//.test(e.link) ? '<p style="margin:12px 0 0"><a class="ddlink" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + (/facebook\.com/.test(e.link) ? 'Xem bài đăng gốc ↗' : 'Xem cách chơi ↗') + '</a></p>' : '') +
-      '</div><div class="ddfoot">' + (e.start && e.start > today() && kcSo(x.cost) ? '<span class="small" style="flex:1">Để dành khoảng <b>' + fmt(kcSo(x.cost)) + ' KC</b> trước ' + evFmt(e.start) + '</span><button type="button" class="btn primary" data-evkc="1">💎 Thêm vào Tích KC</button>' : '') + '<button type="button" class="btn" data-ddong="1">Đóng</button></div>';
-    dg._ev = { ten: e.name, ngay: e.start ? efISO(e.start) : '', kc: kcSo(x.cost) };
+      '</div><div class="ddfoot">' + (e.start && (e.start > today() || (e.end && e.end >= today())) && kcSo(x.cost) ? '<span class="small" style="flex:1">' + (e.start > today() ? 'Để dành' : 'Cần') + ' khoảng <b>' + (kcMin(x.cost) ? fmt(kcSo(x.cost)) + '–' + fmt(kcMin(x.cost)) : fmt(kcSo(x.cost))) + ' KC</b> trước ' + evFmt(e.start > today() ? e.start : e.end) + '</span><button type="button" class="btn primary" data-evkc="1">💎 Thêm vào Tích KC</button>' : '') + '<button type="button" class="btn" data-ddong="1">Đóng</button></div>';
+    dg._ev = { ten: e.name, ngay: e.start ? efISO(e.start > today() || !e.end ? e.start : e.end) : '', kc: kcSo(x.cost), kc2: kcMin(x.cost) };
     dg.showModal(); dg.scrollTop = 0;
     /* ảnh từng bộ: lấy ảnh đầm/áo của bộ trong Kho đồ (tải dữ liệu món khi cần) */
     moDuLieu(function () {
@@ -2287,12 +2295,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (b.id === 'kcThemNguon') KC.nguon.push({ ten: 'Nguồn mới', so: 0, ky: 'ngay', bat: true });
     else if (b.hasAttribute('data-kcxoang')) KC.nguon.splice(+b.dataset.kcxoang, 1);
     else if (b.hasAttribute('data-kcxoa')) KC.muc.splice(+b.dataset.kcxoa, 1);
-    else if (b.hasAttribute('data-kcsap')) { var x = kcSapToi(today())[+b.dataset.kcsap]; if (x) { KC.muc.push({ ten: x.ten, ngay: x.ngay, kc: x.kc }); track('bam', 'de-danh', x.ten); } }
+    else if (b.hasAttribute('data-kcsap')) { var x = kcSapToi(today())[+b.dataset.kcsap]; if (x) { KC.muc.push({ ten: x.ten, ngay: x.ngay, kc: x.kc, kc2: x.kc2 }); track('bam', 'de-danh', x.ten); } }
     else if (b.id === 'kcThem') {
       var ngay = evDMY($('kcNgay').value), kc = +$('kcCan').value || 0;
       if (!ngay) { $('kcLoi').textContent = 'Ngày nhập dạng ngày/tháng/năm, vd 15/01/2027.'; return; }
       if (!kc) { $('kcLoi').textContent = 'Bạn nhập số KC cần nhé.'; return; }
-      KC.muc.push({ ten: $('kcTen').value.trim() || 'Sự kiện', ngay: ngay, kc: kc });
+      KC.muc.push({ ten: $('kcTen').value.trim() || 'Sự kiện', ngay: ngay, kc: kc, kc2: +$('kcCan2').value || 0 });
     }
     kcLuu(); kcVe();
   });
@@ -3858,7 +3866,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261202a';
+  var BAN = '20261203a';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
