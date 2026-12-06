@@ -34,7 +34,9 @@
       var o = duLieu.o[r[2]];
       var diem = [];
       for (var k = 0; k < 10; k++) diem.push(BAC[r[3].charAt(k)] || 0);
-      if (r[4]) for (var j = 0; j < 10; j++) diem[j] *= r[4]; /* hệ số riêng của món (cột 5): chỉnh theo điểm đo trong game khi bậc chữ không đủ chính xác */
+      /* cột 5: số thật từng thuộc tính (tools/cap-nhat-so-that.py giải từ điểm đo), theo thứ tự các thuộc tính có bậc; có thì dùng thay cho bậc */
+      if (Array.isArray(r[4])) { var q = 0; for (var j = 0; j < 10; j++) if (r[3].charAt(j) !== '.') diem[j] = r[4][q++] || diem[j]; }
+      else if (r[4]) for (var j2 = 0; j2 < 10; j2++) diem[j2] *= r[4];
       var m = { ma: r[0], ten: r[1], o: o, trangSuc: r[2] >= duLieu.so_do_chinh, diem: diem, chu: r[3] };
       kho.mon[m.ma] = m;
       (kho.theoO[o] = kho.theoO[o] || []).push(m);
@@ -165,8 +167,9 @@
   var THUONG_TIM = { 1: 50, 2: 450, 3: 850, 4: 1225, 5: 1500 }; /* 1 tim chưa đo được, tạm ước */
   function diemHon(hon, trongSo) {
     var g = 0;
-    for (var k = 0; k < 10; k++) g += (BAC[hon.chu.charAt(k)] || 0) * (trongSo[k] || 0);
-    return Math.round(0.4 * g * HE_SO_HIEN_THI + (THUONG_TIM[hon.tim] || 0));
+    var q = 0; /* hon.so: số thật từng thuộc tính, hon.thuong: thưởng riêng (giải từ điểm đo); không có thì dùng bậc + thưởng theo tim */
+    for (var k = 0; k < 10; k++) { if (hon.chu.charAt(k) === '.') continue; g += ((hon.so && hon.so[q]) || BAC[hon.chu.charAt(k)] || 0) * (trongSo[k] || 0); q++; }
+    return Math.round(0.4 * g * HE_SO_HIEN_THI + (hon.thuong != null ? hon.thuong : (THUONG_TIM[hon.tim] || 0)));
   }
   var TinhDiem = { diemHon: diemHon, taoKho: taoKho, chamMon: chamMon, chamBo: chamBo, diemHienThi: diemHienThi, phoiBo: phoiBo, heSoTrangSuc: heSoTrangSuc, docTuDo: docTuDo };
   if (typeof module !== 'undefined' && module.exports) module.exports = TinhDiem;
