@@ -11,6 +11,11 @@ Khi được nhờ làm tính năng mới (hoặc thay đổi lớn về giao di
 
 Sửa lỗi nhỏ, sửa chữ, chỉnh dữ liệu theo yêu cầu rõ ràng thì làm luôn, không cần qua các bước trên.
 
+## Ghi chú đã chốt
+
+- Mọi kết quả, quyết định chủ web đã chốt, số liệu đo/kiểm và việc đang chờ: **luôn tự cập nhật vào `GHI-CHU-DA-CHOT.md`** mỗi khi làm xong một việc hoặc có điều mới được chốt (không đợi nhắc).
+- Đầu mỗi phiên làm việc: đọc `GHI-CHU-DA-CHOT.md` trước.
+
 ## Khác
 
 - Trả lời bằng tiếng Việt, xưng "tui", gọi chủ web là "bà".

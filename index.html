@@ -296,8 +296,7 @@ button.crchip { border: 0; background: none; padding: 0; font: inherit; color: v
 /* Cùng một khung cho 2 trang: Tủ đồ (chỉ đồ đã có, kèm chỗ nhập file) và Kho đồ (toàn bộ đồ) */
 #view-tu-do.kho .grid { grid-template-columns: minmax(0, 1fr); }
 #view-tu-do.kho .import-col { display: none; }
-#view-tu-do:not(.kho) #fOwn, #view-tu-do:not(.kho) #fChe [data-che="hon"] { display: none; }
-#view-tu-do:not(.kho) .tdtab { grid-template-columns: 1fr 1fr; }
+#view-tu-do:not(.kho) #fOwn { display: none; }
 #view-tu-do.theobo #fO, #view-tu-do.theobo #fPc, #view-tu-do.theobo #fSort { display: none; }
 #view-tu-do:not(.theobo) #fTag { display: none; }
 .tagbar { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px 4px; margin: 0 -2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -3958,7 +3957,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     Object.keys(PD.ov).forEach(function (o) { var m = KHO.mon[PD.ov[o]]; if (!m) return; if (laDam ? (o === 'Áo' || o === 'Quần') : o === 'Đầm') return; bo[o] = m; });
     var t = TinhDiem.chamBo(c.w, bo);
     /* Hồn đom đóm (Khu Thi Đấu + Ải hội): file tủ đồ không có hồn nên mặc định hồn mạnh nhất, người chơi bấm để đổi (bà chốt 01/12/2026) */
-    var xhHon = HON && HON.length ? HON.map(function (h) { return { hon: h, diem: TinhDiem.diemHon(h, c.w) }; }).sort(function (a, b) { return b.diem - a.diem; }) : [];
+    /* file tủ đồ có cả hồn (mã 880xxx): phối từ tủ thì chỉ lấy hồn bạn có */
+    var honCo = HON ? HON.filter(function (h) { return !dungTu || TU.has(h.ma); }) : [];
+    var xhHon = honCo.length ? honCo.map(function (h) { return { hon: h, diem: TinhDiem.diemHon(h, c.w) }; }).sort(function (a, b) { return b.diem - a.diem; }) : [];
     var honDung = xhHon.length ? (xhHon.filter(function (x) { return x.hon.ma === PD.honChon; })[0] || xhHon[0]) : null;
     if (honDung) t = { tong: t.tong + honDung.diem, tag: t.tag, soTrangSuc: t.soTrangSuc, heSoTrangSuc: t.heSoTrangSuc };
     /* hạng #n: thứ hạng món trong toàn bộ đồ của game (như trang mẫu bà gửi), không phải trong tủ */
@@ -3993,7 +3994,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var s = '<button type="button" class="kslot hon' + (mo ? ' open' : '') + (PD.honChon ? ' changed' : '') + '" data-o="hon" aria-expanded="' + mo + '"><i class="rk' + (rk === 1 ? ' r1' : '') + '">#' + rk + '</i>' +
       '<span class="kt"><span class="o">Hồn đom đóm</span><span class="pt num">+' + fmt(x.diem) + '</span></span>' +
       '<span class="kb">' + hinh(x.hon.ma) + '<span class="kn"><span class="nm">' + esc(x.hon.ten) + '</span>' + timHon(x.hon.tim) +
-      (PD.honChon ? '' : '<span class="honNote">Mặc định hồn mạnh nhất · bấm để đổi hồn bạn có</span>') + '</span></span></button>';
+      (PD.honChon ? '' : '<span class="honNote">' + (PD.nguon !== 'full' && TU ? 'Hồn mạnh nhất trong tủ của bạn · bấm để đổi' : 'Mặc định hồn mạnh nhất · bấm để đổi hồn bạn có') + '</span>') + '</span></span></button>';
     if (mo) {
       var ds = k.xhHon.slice(0, 12); if (ds.indexOf(x) < 0) ds.push(x);
       s += '<div class="altbox">' + ds.map(function (y) {
@@ -4470,9 +4471,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function veTuInfo() {
     if (!TU) { $('tdInfo').innerHTML = '<p class="muted" style="margin:0">Chưa nhập tủ đồ. Mục Phối đồ đang gợi ý từ toàn bộ đồ.</p>'; return; }
     var dem = {}, la = 0;
-    TU.forEach(function (ma) { var m = KHO.mon[ma]; if (!m) { la++; return; } var g = m.trangSuc ? 'Trang sức' : m.o; dem[g] = (dem[g] || 0) + 1; });
+    var soHon = 0;
+    TU.forEach(function (ma) { var m = KHO.mon[ma]; if (!m) { if (ma >= 880000 && ma < 890000) soHon++; else la++; return; } var g = m.trangSuc ? 'Trang sức' : m.o; dem[g] = (dem[g] || 0) + 1; });
     $('tdInfo').innerHTML = '<p style="margin:0"><b class="stat num">' + fmt(TU.size) + '</b> món trong tủ' + (la ? ' <span class="muted small">(' + fmt(la) + ' món chưa có trong dữ liệu)</span>' : '') + '</p>' +
-      '<div class="counts">' + KHO.o.slice(0, 9).concat(['Trang sức']).filter(function (g) { return dem[g]; }).map(function (g) { return '<div>' + esc(g) + '<b class="num">' + fmt(dem[g]) + '</b></div>'; }).join('') + '</div>' +
+      '<div class="counts">' + KHO.o.slice(0, 9).concat(['Trang sức']).filter(function (g) { return dem[g]; }).map(function (g) { return '<div>' + esc(g) + '<b class="num">' + fmt(dem[g]) + '</b></div>'; }).join('') + (soHon ? '<div>Hồn đom đóm<b class="num">' + fmt(soHon) + '</b></div>' : '') + '</div>' +
       '<div class="row" style="margin-top:10px"><button type="button" class="btn ghost danger" id="tdXoa">Xóa tủ đồ khỏi máy này</button></div>';
   }
   function locThe() {
@@ -4548,11 +4550,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   if (DT_NHO.addEventListener) DT_NHO.addEventListener('change', function () { if (!$('view-tu-do').hidden) veThe(); });
   function veCheTab() {
     $('fChe').querySelectorAll('[data-che]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.che === TD.che)); });
-    if (!TD.kho && TD.che === 'hon') TD.che = 'mon';
     $('fQ').placeholder = TD.che === 'bo' ? 'Tìm tên bộ…' : TD.che === 'hon' ? 'Tìm tên hồn…' : 'Tìm tên món…';
     $('fQ').setAttribute('aria-label', $('fQ').placeholder.replace('…', ''));
     $('tdTitle').textContent = TD.che === 'bo' ? (TD.kho ? 'Các bộ đồ' : 'Bộ đồ của bạn') : TD.che === 'hon' ? 'Hồn đom đóm' : (TD.kho ? 'Các món đồ' : 'Đồ của bạn');
-    $('view-tu-do').classList.toggle('dshon', TD.kho && TD.che === 'hon');
+    $('view-tu-do').classList.toggle('dshon', TD.che === 'hon');
   }
   $('fChe').addEventListener('click', function (e) {
     var b = e.target.closest('[data-che]'); if (!b || b.dataset.che === TD.che) return;
@@ -4581,7 +4582,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     $('tdCards').className = theoBo ? 'boluoi' : dong ? 'dongds' : 'cards';
     $('fOwn').options[1].text = theoBo ? 'Đã đủ bộ' : 'Đã có'; $('fOwn').options[2].text = theoBo ? 'Còn thiếu món' : 'Chưa có';
     if (theoBo) { $('tdBo').innerHTML = ''; veDsBo(); return; }
-    if (TD.kho && TD.che === 'hon') { $('tdBo').innerHTML = ''; veDsHon(); return; }
+    if (TD.che === 'hon') { $('tdBo').innerHTML = ''; veDsHon(); return; }
     if (TD.bo < 0) $('tdBo').innerHTML = ''; else veBo(); /* tab Tìm món: chỉ tìm tên món, không gợi ý bộ */
     var ds = locThe(), so = Math.max(1, Math.ceil(ds.length / MOI_TRANG));
     TD.page = Math.min(TD.page, so - 1);
@@ -4593,10 +4594,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function veDsHon() {
     if (!HON) { $('tdCards').innerHTML = '<p class="muted">Đang tải dữ liệu hồn…</p>'; moHon(veThe); return; }
     var q = khongDau(TD.q), pc = TD.pc === '' ? -1 : +TD.pc;
-    var ds = HON.filter(function (h) { return (!q || khongDau(h.ten).indexOf(q) >= 0) && (pc < 0 || h.chu.charAt(pc) !== '.'); })
+    var ds = HON.filter(function (h) { return (TD.kho || (TU && TU.has(h.ma))) && (!q || khongDau(h.ten).indexOf(q) >= 0) && (pc < 0 || h.chu.charAt(pc) !== '.'); })
       .sort(function (a, b) { return pc >= 0 ? 'ZXSABC'.indexOf(a.chu.charAt(pc)) - 'ZXSABC'.indexOf(b.chu.charAt(pc)) || b.tim - a.tim || a.ma - b.ma : b.tim - a.tim || a.ma - b.ma; });
     $('tdCards').className = 'cards honcards';
-    $('fCount').textContent = fmt(ds.length) + ' hồn';
+    $('fCount').textContent = fmt(ds.length) + ' hồn' + (TD.kho ? '' : ' trong tủ');
     $('tdCards').innerHTML = ds.length ? ds.map(function (h) {
       return '<article class="icard"><div class="bigpic" data-honxem="' + h.ma + '"><img loading="lazy" decoding="async" alt="" src="img/' + h.ma + '.webp" onerror="this.remove()"></div>' +
         '<div class="body"><div class="nm">' + esc(h.ten) + '</div>' + timHon(h.tim) + '<div class="grades">' + honCap(h).map(function (x, i) { return '<span class="pc' + x[1] + (i < 2 ? ' top' : '') + '">' + esc(KHO.pc[x[1]]) + ' ' + CHU[x[0]] + '</span>'; }).join('') + '</div></div></article>';

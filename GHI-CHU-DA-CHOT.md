@@ -1,0 +1,56 @@
+# Ghi chú đã chốt — Nikki Diary
+
+File này ghi lại những gì chủ web đã chốt, kết quả đo / kiểm và việc đang chờ.
+Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới thì cập nhật ở đây (mới nhất ở trên mỗi mục).
+
+## Quy ước làm việc
+- Tính năng mới / đổi giao diện lớn: rà soát → kế hoạch → minh họa → chờ duyệt rồi mới code (xem `CLAUDE.md`).
+- Làm trên nhánh thử trước, chủ web nói **"đẩy"** mới đưa lên web (nhánh `main`). Sửa lỗi nhỏ, sửa dữ liệu rõ ràng thì làm và đẩy luôn.
+- Đổi công thức / hệ số tính điểm: **luôn hỏi trước**, không tự đổi.
+- Sai số chủ web chấp nhận: **1%** so với điểm trong game.
+- Ảnh món đồ: chụp từ game, không ghi nguồn Drive. Không ghi tên trang tham khảo bên ngoài lên web.
+- Che ID tài khoản / tên người dùng trong ảnh đăng lên web.
+
+## Giao diện (đã lên web)
+- **06/12/2026 — Tủ đồ, Kho đồ:**
+  - Tủ đồ dùng chung tab với Kho đồ: **Tìm món / Tìm theo bộ / Hồn đom đóm**. Tủ đồ chỉ hiện món, bộ (có ≥1 món) và hồn mình có.
+  - File tủ đồ `clothes_date` **có cả hồn** (mã 880xxx): khung Nhập tủ đồ đếm số hồn; Phối đồ từ tủ thì chọn hồn mạnh nhất **trong tủ**.
+  - Hướng dẫn lấy file tủ đồ tách thành **trang riêng** (`#huong-dan`), có nút quay lại.
+- **06/12/2026 — Kho đồ:** tab **Hồn đom đóm** tra cứu 164 hồn (ảnh, số tim, thuộc tính). Chưa hiện điểm hồn.
+- **06/12/2026 — Phối đồ:** món tên tiếng Trung (đồ chưa về bản Việt) **tạm ẩn khỏi xếp hạng / gợi ý**, món tiếng Việt lên thay. Về VN có tên Việt thì tự xếp lại.
+- **01/12/2026 — Kho đồ:** Tìm món (dòng to, bấm cả dòng để thêm/bỏ) · Tìm theo bộ (chỉ nút **+ Cả bộ**, bấm bộ mở trang riêng có nút quay lại).
+- **01/12/2026 — Điện thoại:** menu thành **thanh tab dưới đáy**; nút nổi góc phải gộp **Phòng chat + Góp ý**.
+- **01/12/2026 — Phối đồ:** kết quả dạng **thẻ lưới** (máy tính 4 cột, điện thoại 2 cột), nút **Tủ đồ của bạn / Toàn bộ đồ**, nền ảnh trơn, ô điểm ghi "Đồ chính + Trang sức × hệ số".
+- **Khu Thi Đấu:** đang **đóng** với người chơi, chỉ Sổ của tôi ID `dua` thấy. Mở lại: đổi `KTD_DONG = false`.
+
+## Tính điểm
+### Công thức đang chạy trên web
+- Điểm món = Σ (điểm bậc × hệ số chủ đề) × hệ số ô × 0,332 (+ tag). Thuộc tính ngược phía = 0.
+- Điểm bậc: C 94 · B 131,5 · A 165 · S 210 · SS 270 · SSS 330.
+- Hệ số ô: Tóc 1 · Đầm 4 · Áo khoác 0,4 · Áo 2 · Quần 2 · **Vớ 0,6 · Phụ kiện chân 0,59 · Giày 0,81** (chốt 02/12) · Trang điểm 0,2 · Trang sức 0,4.
+- Trang sức: tổng điểm trang sức × hệ số theo số món (23 món → ×0,4).
+- **Hồn:** 0,4 × điểm thuộc tính theo chủ đề + thưởng theo tim (2 tim 450 · 3 tim 850 · 4 tim 1.225 · 5 tim 1.500); tính vào đồ chính, không bị trừ như trang sức. Kiểm 7 khu + Chuyến Du Xuân: lệch TB ~2%.
+- Tag Khu Thi Đấu: +5.000 × hệ số ô mỗi tag.
+- **Ải hội:** 140 ải theo bản VN (20 chặng × 7), trọng số và điểm tag thật từng ải; món có tag được cộng (điểm tag ÷ 2) × hệ số ô.
+
+### Số thật thuộc tính (ĐANG Ở NHÁNH THỬ, chủ web dặn chưa đẩy)
+- Bậc chữ chỉ là khoảng → không thể đạt 1% bằng công thức chung (đã thử bảng hạng riêng từng loại đồ: vẫn ~4%).
+- `tools/cap-nhat-so-that.py`: đọc file điểm đo top 20 (ải hội + khu thi đấu), giải ngược **số thật từng thuộc tính** của món và tag của món, ghi vào cột 5 của món trong `du-lieu.json`.
+  - Chạy: `python3 tools/cap-nhat-so-that.py <file top20 ải hội> <file top20 khu thi đấu> --ghi`
+- Kết quả 06/12/2026: **16.171 món** có số thật, **16.135 món khớp mọi điểm đo trong 1%**. 97 hồn có số thật (khớp 0,1%).
+- Kiểm chéo bằng ảnh KTĐ: lệch TB 3,3% → **0,3%**. Tổng tủ đồ chủ web: Tiệc Ven Biển +0,1%, Phòng Hòa Nhạc +0,5%.
+- File chặng chính (419 ải) chưa dùng được vì thiếu hệ số từng ải.
+
+## Dữ liệu
+- 03/12/2026: dự đoán theo bản Trung ghi rõ "Thời gian (bản Trung)". NVĐB về VN trước mà không gắn bộ nào thì chuyển thành event thường đúng loại.
+- 03/12/2026: Tích KC hiện 2 mức **ngày đầu – ngày cuối**, thêm được sự kiện đang mở.
+- 02/12/2026: khôi phục ảnh bộ / khung / bộ phụ của Big Mùa Đông 2026 - Mộng Ảnh Ngát Hương.
+- 01/12/2026: cập nhật đánh giá 3.547 món + 136 món chuyển ô Vớ ↔ Phụ kiện chân theo file thuộc tính; thêm 250 món mới.
+
+## Đang chờ
+- **Đẩy phần số thật tính điểm** khi chủ web duyệt ("đẩy điểm").
+- **Đồ chưa về bản Việt (12 bộ):** Ước Nguyện Hư Không, Tiếng Vọng Hư Vô, Ánh Sáng Pha Lê, Lưu Ly Huy Hoàng, Hồi Kết Huyết Nguyệt, Khế Ước Đỏ Thẫm, Tiệc Trà Thỏ Đen, Bình Minh Sương Giá, Lông Vũ Đuổi Gió, Nhà Hát Kỳ Ảo, Kỳ Ngộ Ngày Xuân, Thanh Âm Sóng Biển → chờ file thuộc tính mới.
+- Món lệch nhiều cần kiểm bậc trong game: Bài Ca Tình Bạn (−7%).
+- 16 hồn chưa có trong file hồn (Gửi Gắm Nỗi Nhớ, Bức Màn Truy Tầm, Tim Đèn Sáng Mãi…).
+- SP / kỹ năng Ải hội chưa tính.
+- Mở lại Khu Thi Đấu khi chủ web nói "mở KTĐ".
