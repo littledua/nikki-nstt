@@ -5,7 +5,7 @@ Tool giải ngược con số đó từ điểm từng món ở nhiều ải (m�
 (cột thứ 5 của món: danh sách số theo đúng thứ tự các thuộc tính có bậc). Web dùng số này thay cho bậc.
 
 Chạy (cần python3 + numpy + scipy):
-    python3 tools/cap-nhat-so-that.py <file top20> [--ghi]
+    python3 tools/cap-nhat-so-that.py <file top20 ải hội> [<file top20 khu thi đấu> …] [--ghi]
 File top20: định dạng "=== ẢI 1-1 | tên | id | hệ số: … ===" rồi các dòng
     Ô | Nhóm phụ kiện | Hạng | Tên món | Loại | Số tim | Thuộc tính | Điểm gốc
 Không có --ghi thì chỉ báo cáo, không sửa file.
@@ -31,21 +31,39 @@ def main():
     M = collections.defaultdict(list)
     for m in d['mon']: M[(m[1], m[2])].append(m)
     MON = {m[0]: m for m in d['mon']}
-    diem = collections.defaultdict(list); bo_qua = collections.Counter(); ma = None
-    for l in open(sys.argv[1], encoding='utf-8'):
-        if l.startswith('=== ẢI'):
-            ma = l.split('|')[0].split()[-1]; w = [0] * 10
-            for x in re.search(r'hệ số: ([^|]*)', l).group(1).split(','):
-                n, v = x.strip().rsplit(' x', 1); n = TEN_PC.get(n.strip(), n.strip()); w[PC.index(n)] = int(v)
-            tags = [(t[0], t[1]) for t in TAG_AI.get(ma, [])]
-            continue
-        c = [x.strip() for x in l.split('|')]
-        if len(c) < 8 or not ma: continue
-        loai = TEN_O.get(c[4], c[4])
-        if loai not in O: bo_qua['không phải món đồ (' + loai + ')'] += 1; continue
-        cand = M.get((c[3], O.index(loai)), [])
-        if len(cand) != 1: bo_qua['web chưa có món' if not cand else 'trùng tên'] += 1; continue
-        diem[cand[0][0]].append((w, tags, float(c[7].replace('.', '').replace(',', '.'))))
+    diem = collections.defaultdict(list); bo_qua = collections.Counter()
+    KTD = {c['ten']: c for c in d['khu_thi_dau']}
+
+    def them(ten, loai, w, tags, s):
+        loai = TEN_O.get(loai, loai)
+        if loai not in O: bo_qua['không phải món đồ (' + loai + ')'] += 1; return
+        cand = M.get((ten, O.index(loai)), [])
+        if len(cand) != 1: bo_qua['web chưa có món' if not cand else 'trùng tên'] += 1; return
+        diem[cand[0][0]].append((w, tags, s))
+
+    for f in [x for x in sys.argv[1:] if not x.startswith('--')]:
+        ma = w = None; tags = []; loai = None
+        for l in open(f, encoding='utf-8-sig'):
+            if l.startswith('=== ẢI'):  # file ải hội: "=== ẢI 1-1 | … | hệ số: … ==="
+                ma = l.split('|')[0].split()[-1]; w = [0] * 10
+                for x in re.search(r'hệ số: ([^|]*)', l).group(1).split(','):
+                    n, v = x.strip().rsplit(' x', 1); n = TEN_PC.get(n.strip(), n.strip()); w[PC.index(n)] = int(v)
+                tags = [(t[0], t[1]) for t in TAG_AI.get(ma, [])]
+                continue
+            if l.startswith('=== Khu thi đấu'):  # file khu thi đấu: "=== Khu thi đấu > Chặng 1 > Ải 1: Tên ===" rồi "[Ô]" và "#1 Tên +điểm"
+                ten = re.search(r'Ải \d+: (.*?) ===', l).group(1).strip(); c = KTD.get(ten)
+                w = c['w'] if c else None; tags = [(t, 10000) for t in (c or {}).get('tag', [])]  # tag KTĐ: +5.000 × hệ số ô
+                if not c: bo_qua['khu chưa có: ' + ten] += 1
+                continue
+            if l.startswith('==='): w = None; continue  # khu / ải chưa có hệ số (vd chặng chính) thì bỏ qua
+            if w is None: continue
+            m1 = re.match(r'\[(.+?)\]', l.strip())
+            if m1: loai = m1.group(1).strip(); continue
+            m2 = re.match(r'#\d+ (.+) \+([\d.,]+)$', l.strip())
+            if m2 and loai:
+                them(m2.group(1).strip(), loai, w, tags, float(m2.group(2).replace('.', '').replace(',', '.'))); continue
+            c = [x.strip() for x in l.split('|')]
+            if len(c) >= 8: them(c[3], c[4], w, tags, float(c[7].replace('.', '').replace(',', '.')))
     kq, tag_them = {}, collections.defaultdict(set)
     for mid, L in diem.items():
         m = MON[mid]; co = CO.get(O[m[2]], CO_TS) if m[2] < d['so_do_chinh'] else CO_TS
@@ -73,6 +91,11 @@ def main():
                 if loi2 < loi * 0.5 and loi > 0.01:
                     co_tag, v, off, loi, doi = tap, v2, off2, loi2, True
             if not doi: break
+        if loi > 0.01 and len(cac_tag) <= 8:  # vẫn lệch: thử mọi tổ hợp tag (đổi 2 tag một lúc, vd danh sách cũ ghi nhầm tag)
+            for r in range(len(cac_tag) + 1):
+                for tap in itertools.combinations(cac_tag, r):
+                    v2, off2, loi2 = giai(set(tap))
+                    if loi2 < loi: co_tag, v, off, loi = set(tap), v2, off2, loi2
         e = np.abs(X @ v + off - y) / y
         kq[mid] = (v, len(L), float(e.max()))
         if e.max() <= 0.01:

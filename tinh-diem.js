@@ -38,6 +38,7 @@
       if (Array.isArray(r[4])) { var q = 0; for (var j = 0; j < 10; j++) if (r[3].charAt(j) !== '.') diem[j] = r[4][q++] || diem[j]; }
       else if (r[4]) for (var j2 = 0; j2 < 10; j2++) diem[j2] *= r[4];
       var m = { ma: r[0], ten: r[1], o: o, trangSuc: r[2] >= duLieu.so_do_chinh, diem: diem, chu: r[3] };
+      if (/[\u3400-\u9fff]/.test(r[1])) m.tamAn = true; /* tên tiếng Trung = đồ chưa về bản Việt: tạm không xếp hạng / gợi ý (bà dặn 06/12/2026), về VN có tên Việt thì tự xếp lại */
       kho.mon[m.ma] = m;
       (kho.theoO[o] = kho.theoO[o] || []).push(m);
     });
@@ -73,7 +74,7 @@
     Object.keys(kho.theoO).forEach(function (o) {
       var ds = [];
       kho.theoO[o].forEach(function (m) {
-        if (duocDung && !duocDung[m.ma]) return;
+        if (m.tamAn || (duocDung && !duocDung[m.ma])) return;
         var d = chamMon(m, trongSo);
         if (d > 0) ds.push({ mon: m, diem: d });
       });
