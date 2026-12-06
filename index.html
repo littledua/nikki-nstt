@@ -296,7 +296,8 @@ button.crchip { border: 0; background: none; padding: 0; font: inherit; color: v
 /* Cùng một khung cho 2 trang: Tủ đồ (chỉ đồ đã có, kèm chỗ nhập file) và Kho đồ (toàn bộ đồ) */
 #view-tu-do.kho .grid { grid-template-columns: minmax(0, 1fr); }
 #view-tu-do.kho .import-col { display: none; }
-#view-tu-do:not(.kho) #fOwn, #view-tu-do:not(.kho) #fChe { display: none; }
+#view-tu-do:not(.kho) #fOwn, #view-tu-do:not(.kho) #fChe [data-che="hon"] { display: none; }
+#view-tu-do:not(.kho) .tdtab { grid-template-columns: 1fr 1fr; }
 #view-tu-do.theobo #fO, #view-tu-do.theobo #fPc, #view-tu-do.theobo #fSort { display: none; }
 #view-tu-do:not(.theobo) #fTag { display: none; }
 .tagbar { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px 4px; margin: 0 -2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -1274,6 +1275,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .bocard .boback { align-self: flex-start; min-height: 42px; font-size: .92rem; }
 #view-tu-do.dshon #fO, #view-tu-do.dshon #fOwn, #view-tu-do.dshon #fSort, #view-tu-do.dshon #fTag, #view-tu-do.dshon .pager { display: none; }
 .honcards .icard .honTim { display: block; text-align: center; }
+#tdNhap { grid-template-columns: minmax(0, 1fr); }
+.hdmo { display: flex; justify-content: center; margin: 0 0 10px; }
+#view-huong-dan > .panel { max-width: 860px; }
+#view-huong-dan > .panel > h2.sec:first-child { display: none; }
 .bomo { display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
 .bomo u { text-decoration: underline dotted; color: var(--accent); font-weight: 700; }
 .bocard .btn { align-self: flex-start; min-height: 34px; padding: 5px 12px; font-size: .85rem; }
@@ -1443,11 +1448,35 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       <div class="panel pin">
         <h2 class="sec">Nhập tủ đồ</h2>
         <div id="tdInfo"></div>
+        <a class="btn ghost hdmo" href="#huong-dan">📖 Cách lấy file tủ đồ (có ảnh từng bước)</a>
         <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn file clothes_date">
           <span><b>Kéo thả file clothes_date vào đây</b><span class="muted small">hoặc bấm để chọn. File chỉ đọc trên máy bạn, không gửi đi đâu.</span></span>
         </div>
         <input type="file" id="fileIn" hidden>
       </div>
+    </div>
+    <div class="panel">
+      <h2 class="sec" id="tdTitle">Đồ của bạn</h2>
+      <p class="note" style="margin:0 0 10px">Hình ảnh món đồ đang được cập nhật, những món chưa có ảnh tạm thời để trống.</p>
+      <div class="tdtab" id="fChe" role="tablist" aria-label="Cách tìm"><button type="button" role="tab" data-che="mon" aria-selected="true">Tìm món</button><button type="button" role="tab" data-che="bo" aria-selected="false">Tìm theo bộ</button><button type="button" role="tab" data-che="hon" aria-selected="false">Hồn đom đóm</button></div>
+      <div class="filters">
+        <label class="q"><input type="search" id="fQ" placeholder="Tìm tên món hoặc tên bộ…" aria-label="Tìm tên món hoặc tên bộ"></label>
+        <select id="fO" aria-label="Lọc theo ô đồ"></select>
+        <select id="fOwn" aria-label="Lọc theo đã có"><option value="all">Tất cả</option><option value="own">Đã có</option><option value="miss">Chưa có</option></select>
+        <select id="fPc" aria-label="Lọc theo phong cách"></select>
+        <select id="fSort" aria-label="Sắp xếp"><option value="game">Xếp theo thứ tự trong game</option><option value="ten">Xếp theo tên</option><option value="pc">Xếp theo phong cách đang lọc</option></select>
+      </div>
+      <div id="tdBo"></div>
+      <p class="muted small" id="fCount" style="margin:0"></p>
+      <div class="tagbar" id="fTag" role="group" aria-label="Lọc bộ theo tag"></div>
+      <div class="cards" id="tdCards"></div>
+      <div class="pager"><button class="btn" id="pPrev" aria-label="Trang trước">←<span class="pchu"> Trang trước</span></button><span class="muted small num" id="pInfo"></span><button class="btn" id="pNext" aria-label="Trang sau"><span class="pchu">Trang sau </span>→</button></div>
+    </div>
+  </section>
+
+  <!-- HƯỚNG DẪN LẤY FILE TỦ ĐỒ (tách khỏi trang Tủ đồ cho đỡ phải kéo, bà dặn 06/12/2026) -->
+  <section class="view" id="view-huong-dan" hidden>
+    <div class="phead"><a class="btn ghost" href="#tu-do">← Quay lại Tủ đồ</a><h2 class="h1" style="margin-top:12px">Cách lấy <span class="hl">file tủ đồ</span>.</h2></div>
       <div class="panel">
         <h2 class="sec">Cách lấy file tủ đồ</h2>
         <div class="note huongdan-luuy"><b>Cần máy tính có giả lập Android</b> (Nox, LDPlayer hoặc BlueStacks). Điện thoại thật không lấy được, vì file nằm trong thư mục hệ thống của game, phải bật <b>Root</b> mới mở được.</div>
@@ -1469,29 +1498,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
           <li><b>Quay lại trang này</b>, kéo thả file vào ô <b>Nhập tủ đồ</b> (hoặc bấm vào ô để chọn file). Xong!</li>
         </ol>
         <p class="muted small" style="margin:8px 0 0">Có đồ mới thì làm lại bước 2, 4, 5, 6 để cập nhật. File chỉ đọc trên máy bạn, web không gửi đi đâu.</p>
-        <details class="hdnox"><summary>📷 Xem hướng dẫn có ảnh (giả lập Nox, từng bước)</summary>
+        <details class="hdnox" open><summary>📷 Xem hướng dẫn có ảnh (giả lập Nox, từng bước)</summary>
           <ol class="steps buoc"><li>Ở màn hình chính của Nox, mở thư mục <b>Tools</b>.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-01.webp" data-hdzoom="1"></div></li><li>Trong Tools, mở app <b>Amaze</b> (quản lý file).<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-02.webp" data-hdzoom="1"></div></li><li>Trong Amaze, mở menu bên trái, chọn <b>Root</b>.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-03.webp" data-hdzoom="1"></div></li><li>Lần lượt mở các thư mục <b>data</b> → <b>data</b> → <b>com.vng.ngoisaothoitrang</b> → <b>files</b> → <b>usrdat</b>.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-04.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-05.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-06.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-07.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-08.webp" data-hdzoom="1"></div></li><li>Trong thư mục <b>usrdat</b>, bấm dấu <b>⋮</b> ở <b>file clothes_date…</b> (không phải thư mục usrdat) rồi chọn <b>Sao chép</b>. <span class="muted">Không lấy file furniture_date.</span><div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-09.webp" data-hdzoom="1"></div></li><li>Mở menu bên trái, bấm <b>Root</b> lần nữa, rồi lần lượt mở <b>mnt</b> → <b>shared</b> → <b>Other</b>.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-10.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-11.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-12.webp" data-hdzoom="1"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-13.webp" data-hdzoom="1"></div></li><li>Lăn chuột lên đầu trang, bấm <b>DÁN</b>. Chờ dán xong sẽ thấy file <b>clothes_date…</b> trong thư mục.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-14.webp" data-hdzoom="1"></div></li><li>Trên máy tính, mở <b>This PC</b> và gõ vào thanh địa chỉ:<br><code>C:\Users\<i>tên-user-máy-bạn</i>\Nox_share\Download</code><div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-15.webp" data-hdzoom="1"></div></li><li>Thấy file <b>clothes_date…</b> là xong. Kéo thả file đó vào ô <b>Nhập tủ đồ</b> ở trên.<div class="hdanh"><img loading="lazy" decoding="async" alt="" src="huong-dan/nox-16.webp" data-hdzoom="1"></div></li></ol>
           <p class="muted small" style="margin:8px 0 0">Ảnh do chủ web chụp, đã che ID tài khoản. Bấm vào ảnh để xem to.</p>
         </details>
       </div>
-    </div>
-    <div class="panel">
-      <h2 class="sec" id="tdTitle">Đồ của bạn</h2>
-      <p class="note" style="margin:0 0 10px">Hình ảnh món đồ đang được cập nhật, những món chưa có ảnh tạm thời để trống.</p>
-      <div class="tdtab" id="fChe" role="tablist" aria-label="Cách tìm"><button type="button" role="tab" data-che="mon" aria-selected="true">Tìm món</button><button type="button" role="tab" data-che="bo" aria-selected="false">Tìm theo bộ</button><button type="button" role="tab" data-che="hon" aria-selected="false">Hồn đom đóm</button></div>
-      <div class="filters">
-        <label class="q"><input type="search" id="fQ" placeholder="Tìm tên món hoặc tên bộ…" aria-label="Tìm tên món hoặc tên bộ"></label>
-        <select id="fO" aria-label="Lọc theo ô đồ"></select>
-        <select id="fOwn" aria-label="Lọc theo đã có"><option value="all">Tất cả</option><option value="own">Đã có</option><option value="miss">Chưa có</option></select>
-        <select id="fPc" aria-label="Lọc theo phong cách"></select>
-        <select id="fSort" aria-label="Sắp xếp"><option value="game">Xếp theo thứ tự trong game</option><option value="ten">Xếp theo tên</option><option value="pc">Xếp theo phong cách đang lọc</option></select>
-      </div>
-      <div id="tdBo"></div>
-      <p class="muted small" id="fCount" style="margin:0"></p>
-      <div class="tagbar" id="fTag" role="group" aria-label="Lọc bộ theo tag"></div>
-      <div class="cards" id="tdCards"></div>
-      <div class="pager"><button class="btn" id="pPrev" aria-label="Trang trước">←<span class="pchu"> Trang trước</span></button><span class="muted small num" id="pInfo"></span><button class="btn" id="pNext" aria-label="Trang sau"><span class="pchu">Trang sau </span>→</button></div>
-    </div>
   </section>
 
   <!-- BỘ ĐÃ LƯU -->
@@ -1618,16 +1629,16 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   };
 
   /* ---------- Điều hướng: mỗi mục là một thẻ kẹp ở mép phải cuốn sổ ---------- */
-  var VIEWS = ['chao', 'su-kien', 'phoi-do', 'tu-do', 'kho-do', 'bo-da-luu', 'chat', 'nguon', 'admin'];
+  var VIEWS = ['chao', 'su-kien', 'phoi-do', 'tu-do', 'kho-do', 'huong-dan', 'bo-da-luu', 'chat', 'nguon', 'admin'];
   var KHUNG = { 'kho-do': 'tu-do' }; /* Kho đồ dùng chung khung với Tủ đồ */
   var CAN_DU_LIEU = { 'phoi-do': 1, 'tu-do': 1, 'kho-do': 1, 'bo-da-luu': 1 };
   function route() {
     var v = (location.hash || '').slice(1);
     if (v === 'gop-y') { gyShow(); history.replaceState(null, '', location.pathname + location.search); v = ''; }
     if (VIEWS.indexOf(v) < 0) v = 'chao';
-    ['chao', 'su-kien', 'phoi-do', 'tu-do', 'bo-da-luu', 'chat', 'nguon', 'admin'].forEach(function (x) { $('view-' + x).hidden = x !== (KHUNG[v] || v); });
+    ['chao', 'su-kien', 'phoi-do', 'tu-do', 'huong-dan', 'bo-da-luu', 'chat', 'nguon', 'admin'].forEach(function (x) { $('view-' + x).hidden = x !== (KHUNG[v] || v); });
     document.querySelectorAll('.marks a').forEach(function (a) {
-      if (a.getAttribute('data-view') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (a.getAttribute('data-view') === (v === 'huong-dan' ? 'tu-do' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     document.body.classList.toggle('admin-mode', v === 'admin');
     if (v === 'su-kien') loadEvents();
@@ -3583,7 +3594,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* ---------- Thống kê truy cập (bảng page_views + hàm thong_ke trong Supabase, xem supabase/02-thong-ke.sql) ----------
      Mỗi lần mở một tab, web ghi 1 dòng: mã máy ngẫu nhiên (lưu ở trình duyệt, không phải thông tin cá nhân) + tên tab.
      Không ghi khi chạy thử trên máy (localhost) và khi ở trang admin. */
-  var ST_TAB = { 'chao': 1, 'chat': 1, 'phoi-do': 1, 'tu-do': 1, 'kho-do': 1, 'bo-da-luu': 1, 'su-kien': 1, 'nguon': 1 };
+  var ST_TAB = { 'huong-dan': 1, 'chao': 1, 'chat': 1, 'phoi-do': 1, 'tu-do': 1, 'kho-do': 1, 'bo-da-luu': 1, 'su-kien': 1, 'nguon': 1 };
   var EV_TAB_PATH = { sap: 'sap', now: 'dang-mo', hist: 'lich-su', kc: 'tich-kc' };
   var stGan = {};
   /* Thiết bị (theo bề ngang màn hình) và nguồn vào (lấy 1 lần mỗi phiên từ trang trước đó) — không phải thông tin cá nhân */
@@ -3621,7 +3632,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     else if (v === 'phoi-do') { var lp = (typeof PD !== 'undefined' && PD ? PD.loai : LS.get('loai', '')); v += '/' + (lp === 'cot-truyen' || lp === 'ai-hoi' ? lp : 'khu-thi-dau'); }
     track('xem', v, null);
   }
-  var ST_TEN = { 'chao': 'Trang chủ', 'chat': 'Phòng chat', 'su-kien/sap': 'Sự kiện · Sắp ra mắt', 'su-kien/dang-mo': 'Sự kiện · Đang mở', 'su-kien/lich-su': 'Sự kiện · Lịch sử', 'su-kien/tich-kc': 'Sự kiện · Tích KC',
+  var ST_TEN = { 'huong-dan': 'Hướng dẫn lấy file tủ đồ', 'chao': 'Trang chủ', 'chat': 'Phòng chat', 'su-kien/sap': 'Sự kiện · Sắp ra mắt', 'su-kien/dang-mo': 'Sự kiện · Đang mở', 'su-kien/lich-su': 'Sự kiện · Lịch sử', 'su-kien/tich-kc': 'Sự kiện · Tích KC',
     'phoi-do/khu-thi-dau': 'Phối đồ · Khu Thi Đấu', 'phoi-do/cot-truyen': 'Phối đồ · Ải cốt truyện', 'phoi-do/ai-hoi': 'Phối đồ · Ải hội', 'tu-do': 'Tủ đồ', 'kho-do': 'Kho đồ', 'bo-da-luu': 'Đã lưu', 'nguon': 'Nguồn',
     'su-kien': 'Sự kiện (trước khi tách tab)', 'phoi-do': 'Phối đồ (trước khi tách loại)' };
   var ST_BAM = { 'chi-tiet-sap': 'Xem chi tiết sắp ra mắt', 'chi-tiet-su-kien': 'Xem chi tiết sự kiện', 'ai-hoi': 'Chọn ải hội', 'de-danh': 'Để dành KC', 'them-ca-bo': '+ Thêm cả bộ', 'them-vao-tu': '+ Thêm từng món', 'luu-bo': 'Lưu bộ phối', 'nhap-tu': 'Nhập tủ đồ', 'gop-y': 'Gửi góp ý', 'so-tao': 'Tạo sổ', 'so-dang-nhap': 'Đăng nhập sổ', 'chat-gui': 'Gửi tin chat', 'loc-tag': 'Lọc bộ theo tag', 'dam-ao-quan': 'Đổi Đầm / Áo + Quần' };
@@ -3869,7 +3880,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261206m';
+  var BAN = '20261206n';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -4534,12 +4545,13 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       '<button type="button" class="dmain" data-co="' + m.ma + '" data-mot="1" aria-pressed="' + co + '" aria-label="' + (co ? 'Bỏ ' : 'Lưu ') + esc(m.ten) + (co ? ' khỏi tủ' : ' vào tủ') + '"><span class="dten"><b>' + esc(m.ten) + '</b><small>' + esc(m.o) + (bk != null && !anBo ? ' · Bộ ' + esc(KHO.bo[bk][0]) : '') + '</small></span><span class="dtich" aria-hidden="true">' + (co ? '✓' : '+') + '</span></button></div>';
   }
   var DT_NHO = window.matchMedia ? window.matchMedia('(max-width: 480px)') : { matches: false };
-  if (DT_NHO.addEventListener) DT_NHO.addEventListener('change', function () { if (!$('view-tu-do').hidden && TD.kho) veThe(); });
+  if (DT_NHO.addEventListener) DT_NHO.addEventListener('change', function () { if (!$('view-tu-do').hidden) veThe(); });
   function veCheTab() {
     $('fChe').querySelectorAll('[data-che]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.che === TD.che)); });
-    $('fQ').placeholder = !TD.kho ? 'Tìm tên món hoặc tên bộ…' : TD.che === 'bo' ? 'Tìm tên bộ…' : TD.che === 'hon' ? 'Tìm tên hồn…' : 'Tìm tên món…';
+    if (!TD.kho && TD.che === 'hon') TD.che = 'mon';
+    $('fQ').placeholder = TD.che === 'bo' ? 'Tìm tên bộ…' : TD.che === 'hon' ? 'Tìm tên hồn…' : 'Tìm tên món…';
     $('fQ').setAttribute('aria-label', $('fQ').placeholder.replace('…', ''));
-    if (TD.kho) $('tdTitle').textContent = TD.che === 'bo' ? 'Các bộ đồ' : TD.che === 'hon' ? 'Hồn đom đóm' : 'Các món đồ';
+    $('tdTitle').textContent = TD.che === 'bo' ? (TD.kho ? 'Các bộ đồ' : 'Bộ đồ của bạn') : TD.che === 'hon' ? 'Hồn đom đóm' : (TD.kho ? 'Các món đồ' : 'Đồ của bạn');
     $('view-tu-do').classList.toggle('dshon', TD.kho && TD.che === 'hon');
   }
   $('fChe').addEventListener('click', function (e) {
@@ -4562,15 +4574,15 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   });
   function veThe() {
     if (!TD.kho && !TU) { $('tdCards').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Tủ đồ đang trống</b>Nhập file clothes_date (cách lấy file ở khung bên cạnh) để xem đồ của bạn.</div>'; $('fCount').textContent = ''; $('pInfo').textContent = ''; $('pPrev').disabled = $('pNext').disabled = true; return; }
-    var theoBo = TD.kho && TD.bo < 0 && TD.che === 'bo', dong = TD.kho && DT_NHO.matches;
+    var theoBo = TD.bo < 0 && TD.che === 'bo', dong = DT_NHO.matches; /* Tủ đồ dùng chung tab với Kho đồ (bà dặn 06/12/2026) */
     veCheTab();
     $('view-tu-do').classList.toggle('theobo', theoBo);
-    $('view-tu-do').classList.toggle('xembo', TD.kho && TD.bo >= 0);
+    $('view-tu-do').classList.toggle('xembo', TD.bo >= 0);
     $('tdCards').className = theoBo ? 'boluoi' : dong ? 'dongds' : 'cards';
     $('fOwn').options[1].text = theoBo ? 'Đã đủ bộ' : 'Đã có'; $('fOwn').options[2].text = theoBo ? 'Còn thiếu món' : 'Chưa có';
     if (theoBo) { $('tdBo').innerHTML = ''; veDsBo(); return; }
     if (TD.kho && TD.che === 'hon') { $('tdBo').innerHTML = ''; veDsHon(); return; }
-    if (TD.kho && TD.bo < 0) $('tdBo').innerHTML = ''; else veBo(); /* tab Tìm món: chỉ tìm tên món, không gợi ý bộ */
+    if (TD.bo < 0) $('tdBo').innerHTML = ''; else veBo(); /* tab Tìm món: chỉ tìm tên món, không gợi ý bộ */
     var ds = locThe(), so = Math.max(1, Math.ceil(ds.length / MOI_TRANG));
     TD.page = Math.min(TD.page, so - 1);
     $('fCount').textContent = fmt(ds.length) + ' món';
@@ -4637,11 +4649,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function theBo(k, dangXem) {
     var b = KHO.bo[k], co = coBo(b);
     var tg = TAGM && TAGM.bo[k] && TAGM.bo[k].length ? '<div class="botags">' + TAGM.bo[k].map(function (c) { return '<button type="button" data-tag="' + c + '" title="Xem các bộ ' + esc(TAGM.ten[c]) + '">' + esc(TAGM.ten[c]) + '</button>'; }).join('') + '</div>' : '';
-    var moBo = TD.kho && TD.che === 'bo' && !dangXem; /* tab Tìm theo bộ: bấm tên / ảnh bộ để mở xem bộ */
+    var moBo = TD.che === 'bo' && !dangXem; /* tab Tìm theo bộ: bấm tên / ảnh bộ để mở xem bộ */
     var nutCa = co === b[1].length ? '<button type="button" class="btn du" data-cabo="' + k + '">✓ Đã đủ bộ</button>' : '<button type="button" class="btn primary" data-cabo="' + k + '">+ Cả bộ' + (co ? ' (thêm ' + (b[1].length - co) + ' món)' : '') + '</button>';
-    var veLai = dangXem && TD.kho; /* Kho đồ: xem bộ như một trang riêng, có nút quay lại trang tra cứu */
+    var veLai = dangXem; /* Kho đồ: xem bộ như một trang riêng, có nút quay lại trang tra cứu */
     return '<div class="bocard' + (dangXem ? ' on' : '') + '">' + (veLai ? '<button type="button" class="btn ghost boback" data-bo="-1">← Quay lại trang tra cứu</button>' : '') + (moBo ? '<div class="bomo" data-bo="' + k + '" role="button" tabindex="0" aria-label="Xem bộ ' + esc(b[0]) + '">' : '') + '<div class="bohead"><b>Bộ ' + esc(b[0]) + '</b><span class="muted small">' + b[1].length + ' món' + (TU ? ' · bạn có <b>' + co + '/' + b[1].length + '</b>' : '') + (moBo ? ' · <u>xem bộ</u>' : '') + '</span></div>' + (moBo ? anhBo(b, true) + '</div>' + tg : tg + anhBo(b)) +
-      '<div class="boitems">' + b[1].map(function (i) { var m = KHO.mon[i]; if (!m) return ''; var kh = TD.q && !(TD.kho && TD.che === 'bo') && khongDau(m.ten).indexOf(khongDau(TD.q)) >= 0; return '<span data-xem="' + i + '" class="' + (TU && TU.has(i) ? 'co' : 'chua') + (kh ? ' khop' : '') + '" title="' + esc(m.o) + '"><img loading="lazy" decoding="async" alt="" src="img/' + i + '.webp" onerror="iconLoi(this)">' + esc(m.ten) + '</span>'; }).join('') + '</div>' +
+      '<div class="boitems">' + b[1].map(function (i) { var m = KHO.mon[i]; if (!m) return ''; var kh = TD.q && TD.che !== 'bo' && khongDau(m.ten).indexOf(khongDau(TD.q)) >= 0; return '<span data-xem="' + i + '" class="' + (TU && TU.has(i) ? 'co' : 'chua') + (kh ? ' khop' : '') + '" title="' + esc(m.o) + '"><img loading="lazy" decoding="async" alt="" src="img/' + i + '.webp" onerror="iconLoi(this)">' + esc(m.ten) + '</span>'; }).join('') + '</div>' +
       (veLai ? '<div class="bonut">' + nutCa + '</div>'
         : dangXem ? '<button type="button" class="btn ghost" data-bo="-1">✕ Thôi xem bộ này</button>'
         : moBo ? '<div class="bonut">' + nutCa + '</div>'
@@ -4665,6 +4677,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     KHO.bo.forEach(function (b, k) {
       if (TD.tag && !(TAGM && TAGM.bo[k] && TAGM.bo[k].indexOf(TD.tag) >= 0)) return;
       if (q && b[2].indexOf(q) < 0) return; /* tab Tìm theo bộ: chỉ khớp tên bộ */
+      if (!TD.kho && !coBo(b)) return; /* Tủ đồ: chỉ bộ bạn có ít nhất 1 món */
       if (TD.own !== 'all') { var co = coBo(b), du = co === b[1].length; if (TD.own === 'own' ? !du : du) return; }
       kq.push(k);
     });
@@ -4680,7 +4693,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function chonBo(k) {
     if (k >= 0) {
       if (TD.bo < 0) TD_CU = { page: TD.page, y: window.scrollY, k: k };
-      TD.bo = k; TD.page = 0; veThe(); if (TD.kho) window.scrollTo(0, $('tdBo').getBoundingClientRect().top + window.scrollY - 90); else $('tdBo').scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
+      TD.bo = k; TD.page = 0; veThe(); if (true) window.scrollTo(0, $('tdBo').getBoundingClientRect().top + window.scrollY - 90); else $('tdBo').scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
     }
     var cu = TD_CU; TD_CU = null; TD.bo = -1; TD.page = cu ? cu.page : 0; veThe();
     if (!cu) { $('tdBo').scrollIntoView({ block: 'start' }); return; }
