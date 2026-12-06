@@ -1250,8 +1250,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 }
 .boitems span { font-size: .78rem; padding: 2px 9px; border-radius: 999px; }
 /* Kho đồ tách 2 tab Tìm món / Tìm theo bộ; danh sách dạng dòng to, bấm cả dòng để tích (người chơi báo khó bấm trên điện thoại, 01/12/2026) */
-.tdtab { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 10px; padding: 4px; border-radius: 999px; background: var(--sunk); }
+.tdtab { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin: 0 0 10px; padding: 4px; border-radius: 999px; background: var(--sunk); }
 .tdtab button { min-height: 44px; border: 0; border-radius: 999px; font: 700 .95rem/1 inherit; font-family: inherit; background: transparent; color: var(--muted); cursor: pointer; }
+@media (max-width: 480px) { .tdtab button { font-size: .84rem; white-space: nowrap; } }
 .tdtab button[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
 .dongds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .dong { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 4px 4px 4px 6px; min-height: 58px; }
@@ -1271,6 +1272,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 /* Kho đồ đang xem 1 bộ: ẩn phần tra cứu, trông như trang riêng */
 #view-tu-do.xembo #tdHead, #view-tu-do.xembo #tdTitle, #view-tu-do.xembo #tdTitle + .note, #view-tu-do.xembo .tdtab, #view-tu-do.xembo .filters, #view-tu-do.xembo #fTag, #view-tu-do.xembo .pager { display: none; }
 .bocard .boback { align-self: flex-start; min-height: 42px; font-size: .92rem; }
+#view-tu-do.dshon #fO, #view-tu-do.dshon #fOwn, #view-tu-do.dshon #fSort, #view-tu-do.dshon #fTag, #view-tu-do.dshon .pager { display: none; }
+.honcards .icard .honTim { display: block; text-align: center; }
 .bomo { display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
 .bomo u { text-decoration: underline dotted; color: var(--accent); font-weight: 700; }
 .bocard .btn { align-self: flex-start; min-height: 34px; padding: 5px 12px; font-size: .85rem; }
@@ -1475,7 +1478,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     <div class="panel">
       <h2 class="sec" id="tdTitle">Đồ của bạn</h2>
       <p class="note" style="margin:0 0 10px">Hình ảnh món đồ đang được cập nhật, những món chưa có ảnh tạm thời để trống.</p>
-      <div class="tdtab" id="fChe" role="tablist" aria-label="Cách tìm"><button type="button" role="tab" data-che="mon" aria-selected="true">Tìm món</button><button type="button" role="tab" data-che="bo" aria-selected="false">Tìm theo bộ</button></div>
+      <div class="tdtab" id="fChe" role="tablist" aria-label="Cách tìm"><button type="button" role="tab" data-che="mon" aria-selected="true">Tìm món</button><button type="button" role="tab" data-che="bo" aria-selected="false">Tìm theo bộ</button><button type="button" role="tab" data-che="hon" aria-selected="false">Hồn đom đóm</button></div>
       <div class="filters">
         <label class="q"><input type="search" id="fQ" placeholder="Tìm tên món hoặc tên bộ…" aria-label="Tìm tên món hoặc tên bộ"></label>
         <select id="fO" aria-label="Lọc theo ô đồ"></select>
@@ -3866,7 +3869,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261203a';
+  var BAN = '20261206h';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -4449,7 +4452,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       $('fO').innerHTML = '<option value="">Mọi ô đồ</option>' + KHO.o.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('');
       $('fPc').innerHTML = '<option value="">Mọi phong cách</option>' + KHO.pc.map(function (p, k) { return '<option value="' + k + '">' + esc(p) + '</option>'; }).join('');
     }
-    if (TD.che !== 'bo') TD.che = 'mon'; /* bản cũ còn lưu 'le' (món lẻ) */
+    if (TD.che !== 'bo' && TD.che !== 'hon') TD.che = 'mon'; /* bản cũ còn lưu 'le' (món lẻ) */
     if (TD_KHOI) { TD_KHOI = false; $('fQ').value = TD.q; [['fO', 'o'], ['fOwn', 'own'], ['fPc', 'pc'], ['fSort', 'sort']].forEach(function (p) { if ($(p[0])) $(p[0]).value = TD[p[1]]; }); if (typeof veTagChon === 'function' && TAGM) veTagChon(); }
     veTuInfo(); veThe();
   }
@@ -4534,9 +4537,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   if (DT_NHO.addEventListener) DT_NHO.addEventListener('change', function () { if (!$('view-tu-do').hidden && TD.kho) veThe(); });
   function veCheTab() {
     $('fChe').querySelectorAll('[data-che]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.che === TD.che)); });
-    $('fQ').placeholder = !TD.kho ? 'Tìm tên món hoặc tên bộ…' : TD.che === 'bo' ? 'Tìm tên bộ…' : 'Tìm tên món…';
+    $('fQ').placeholder = !TD.kho ? 'Tìm tên món hoặc tên bộ…' : TD.che === 'bo' ? 'Tìm tên bộ…' : TD.che === 'hon' ? 'Tìm tên hồn…' : 'Tìm tên món…';
     $('fQ').setAttribute('aria-label', $('fQ').placeholder.replace('…', ''));
-    if (TD.kho) $('tdTitle').textContent = TD.che === 'bo' ? 'Các bộ đồ' : 'Các món đồ';
+    if (TD.kho) $('tdTitle').textContent = TD.che === 'bo' ? 'Các bộ đồ' : TD.che === 'hon' ? 'Hồn đom đóm' : 'Các món đồ';
+    $('view-tu-do').classList.toggle('dshon', TD.kho && TD.che === 'hon');
   }
   $('fChe').addEventListener('click', function (e) {
     var b = e.target.closest('[data-che]'); if (!b || b.dataset.che === TD.che) return;
@@ -4565,12 +4569,37 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     $('tdCards').className = theoBo ? 'boluoi' : dong ? 'dongds' : 'cards';
     $('fOwn').options[1].text = theoBo ? 'Đã đủ bộ' : 'Đã có'; $('fOwn').options[2].text = theoBo ? 'Còn thiếu món' : 'Chưa có';
     if (theoBo) { $('tdBo').innerHTML = ''; veDsBo(); return; }
+    if (TD.kho && TD.che === 'hon') { $('tdBo').innerHTML = ''; veDsHon(); return; }
     if (TD.kho && TD.bo < 0) $('tdBo').innerHTML = ''; else veBo(); /* tab Tìm món: chỉ tìm tên món, không gợi ý bộ */
     var ds = locThe(), so = Math.max(1, Math.ceil(ds.length / MOI_TRANG));
     TD.page = Math.min(TD.page, so - 1);
     $('fCount').textContent = fmt(ds.length) + ' món';
     $('tdCards').innerHTML = ds.length ? ds.slice(TD.page * MOI_TRANG, (TD.page + 1) * MOI_TRANG).map(function (m) { return dong ? dongMon(m, TD.bo >= 0) : theMon(m); }).join('') : '<div class="empty" style="grid-column:1/-1"><b>Không có món nào khớp</b>Bạn thử bỏ bớt bộ lọc nhé.</div>';
     vePager(so);
+  }
+  /* Tra cứu Hồn đom đóm (hon.json): ảnh, số tim, thuộc tính. Chưa hiện điểm (bà dặn 06/12/2026) */
+  function veDsHon() {
+    if (!HON) { $('tdCards').innerHTML = '<p class="muted">Đang tải dữ liệu hồn…</p>'; moHon(veThe); return; }
+    var q = khongDau(TD.q), pc = TD.pc === '' ? -1 : +TD.pc;
+    var ds = HON.filter(function (h) { return (!q || khongDau(h.ten).indexOf(q) >= 0) && (pc < 0 || h.chu.charAt(pc) !== '.'); })
+      .sort(function (a, b) { return pc >= 0 ? 'ZXSABC'.indexOf(a.chu.charAt(pc)) - 'ZXSABC'.indexOf(b.chu.charAt(pc)) || b.tim - a.tim || a.ma - b.ma : b.tim - a.tim || a.ma - b.ma; });
+    $('tdCards').className = 'cards honcards';
+    $('fCount').textContent = fmt(ds.length) + ' hồn';
+    $('tdCards').innerHTML = ds.length ? ds.map(function (h) {
+      return '<article class="icard"><div class="bigpic" data-honxem="' + h.ma + '"><img loading="lazy" decoding="async" alt="" src="img/' + h.ma + '.webp" onerror="this.remove()"></div>' +
+        '<div class="body"><div class="nm">' + esc(h.ten) + '</div>' + timHon(h.tim) + '<div class="grades">' + honCap(h).map(function (x, i) { return '<span class="pc' + x[1] + (i < 2 ? ' top' : '') + '">' + esc(KHO.pc[x[1]]) + ' ' + CHU[x[0]] + '</span>'; }).join('') + '</div></div></article>';
+    }).join('') : '<div class="empty" style="grid-column:1/-1"><b>Không có hồn nào khớp</b>Bạn thử gõ tên khác nhé.</div>';
+    $('pInfo').textContent = ''; $('pPrev').disabled = $('pNext').disabled = true;
+  }
+  function honCap(h) { return h.chu.split('').map(function (c, k) { return [c, k]; }).filter(function (x) { return x[0] !== '.'; }).sort(function (a, b) { return 'ZXSABC'.indexOf(a[0]) - 'ZXSABC'.indexOf(b[0]); }); }
+  function xemHon(ma) {
+    var h = (HON || []).filter(function (x) { return x.ma === ma; })[0]; if (!h) return;
+    var d = document.createElement('div'); d.className = 'anhto'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', h.ten);
+    d.innerHTML = '<figure><button type="button" class="anhdong" aria-label="Đóng">✕</button><div class="anhkhung icon"><img alt="' + esc(h.ten) + '" src="anh/' + ma + '.webp" onerror="this.onerror=function(){this.remove()};this.src=\'img/' + ma + '.webp\'"></div>' +
+      '<figcaption class="icard"><div class="nm">' + esc(h.ten) + '</div>' + timHon(h.tim) + '<div class="grades">' + honCap(h).map(function (x) { return '<span class="pc' + x[1] + '">' + esc(KHO.pc[x[1]]) + ' ' + CHU[x[0]] + '</span>'; }).join('') + '</div></figcaption></figure>';
+    var dong = function () { d.remove(); document.removeEventListener('keydown', phim); }, phim = function (e) { if (e.key === 'Escape') dong(); };
+    d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('.anhdong')) dong(); });
+    document.addEventListener('keydown', phim); document.body.appendChild(d); d.querySelector('.anhdong').focus();
   }
   /* Tag bộ (tag-mon.json: tag của từng món theo Love Nikki Wiki + BWIKI). Chỉ tải khi mở Kho đồ.
      Bộ được gắn tag khi ít nhất 30% số món (tối thiểu 2 món) có tag đó; tối đa 3 tag mỗi bộ. */
@@ -4679,6 +4708,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   $('pNext').addEventListener('click', function () { TD.page++; veThe(); window.scrollTo(0, $('tdCards').getBoundingClientRect().top + window.scrollY - 120); });
   $('tdCards').addEventListener('click', function (e) {
     var tg = e.target.closest('[data-tag]'); if (tg) { chonTag(tg.dataset.tag); window.scrollTo(0, $('fCount').getBoundingClientRect().top + window.scrollY - 120); return; }
+    var hx = e.target.closest('[data-honxem]'); if (hx) { xemHon(+hx.dataset.honxem); return; }
     var b = e.target.closest('[data-co]'); if (b) { bamTu(b); return; }
     var cb = e.target.closest('[data-cabo]'); if (cb) { themCaBo(+cb.dataset.cabo); return; }
     var xa = e.target.closest('[data-xem]'); if (xa) { xemAnh(+xa.dataset.xem); return; }
