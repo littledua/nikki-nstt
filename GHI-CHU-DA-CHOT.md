@@ -40,6 +40,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - Kết quả 06/12/2026: **16.171 món** có số thật, **16.135 món khớp mọi điểm đo trong 1%**. 97 hồn có số thật (khớp 0,1%).
 - Kiểm chéo bằng ảnh KTĐ: lệch TB 3,3% → **0,3%**. Tổng tủ đồ chủ web: Tiệc Ven Biển +0,1%, Phòng Hòa Nhạc +0,5%.
 - File chặng chính (419 ải) chưa dùng được vì thiếu hệ số từng ải.
+- **06/12/2026 — thử đọc thẳng file game (Nox, máy chủ web):** bảng đồ nằm trong `files/patch/1.0.0/lua/staticdata/clothes_data*.lua` nhưng bị mã hóa riêng của game (khóa ghép trong `libcocos2dcpp.so`). **Dừng, không phá lớp mã hóa của game.** Hướng cập nhật đồ mới: chạy lại `tools/cap-nhat-so-that.py` với file điểm đo top 20 mỗi patch.
 
 ## Dữ liệu
 - 03/12/2026: dự đoán theo bản Trung ghi rõ "Thời gian (bản Trung)". NVĐB về VN trước mà không gắn bộ nào thì chuyển thành event thường đúng loại.
