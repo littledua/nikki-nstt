@@ -2156,7 +2156,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* Sự kiện sắp ra mắt có ngày cụ thể đã tới ngày → hiện ở Đang mở / Lịch sử như 1 dòng lịch (bấm "Chuyển sang lịch" thì dòng này tự ẩn) */
   function ddVaoLich(now) {
     if (!DD) return [];
-    return DD.filter(function (e) { return !e.an && e.ngayCuThe && e.d && e.d <= now; }).filter(function (e) {
+    return DD.filter(function (e) { return ddHien(e) && e.ngayCuThe && e.d && e.d <= now; }).filter(function (e) {
       return !(EV.list || []).some(function (x) { return x.name.normalize('NFC') === e.ten.normalize('NFC') && x.start && Math.abs(x.start - e.d) < 15 * DAY; });
     }).map(function (e) {
       if (e.anh) EV.localImg['dd:' + e.anh] = 'dd/' + e.anh;
@@ -2165,7 +2165,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function evGop(now) { return (EV.list || []).concat(ddVaoLich(now)); }
   function ddSap(e, now) { return !e.d || e.d > now; }
-  function ddHien(e) { return !e.an; } /* dòng bị ẩn trong admin thì không hiện ra web */
+  /* dòng dự đoán đã được đưa vào Lịch (sự kiện Lịch mang mã của nó, kể cả khi đổi tên) thì không hiện nữa — áp dụng mọi sự kiện (bà dặn 08/12/2026) */
+  function ddDaLich(e) { return !!(e.ma && (EV.list || []).some(function (x) { return x.dd === e.ma; })); }
+  function ddHien(e) { return !e.an && !ddDaLich(e); } /* dòng bị ẩn trong admin thì không hiện ra web */
   function ddXep(a, b) { return (a.d ? +a.d : 9e15) - (b.d ? +b.d : 9e15); }
   function ddHtml(now) {
     if (!DD) { ddNap(); return '<p class="muted small" style="margin:0">Đang tải…</p>'; }
@@ -3880,7 +3882,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261208e';
+  var BAN = '20261208g';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
