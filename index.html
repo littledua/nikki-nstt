@@ -3245,8 +3245,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var coLoc = !!(q || FD.loai);
     var namCua = function (e) { return e.d ? e.d.getFullYear() : 0; };
     var years = []; loc.forEach(function (e) { var y = namCua(e); if (years.indexOf(y) < 0) years.push(y); }); years.sort(function (a, b) { return (a || 9999) - (b || 9999); });
-    if (FD.year == null || years.indexOf(FD.year) < 0) FD.year = years[0] || 0;
-    var trongNam = coLoc ? loc : loc.filter(function (e) { return namCua(e) === FD.year; });
+    var trongNam = loc; /* Sắp ra mắt: không lọc theo năm (bà dặn 08/12/2026), hiện hết theo tháng */
     var thangCua = function (e) { return e.d && !e.nam ? e.d.getMonth() + 1 : 0; };
     var thangs = []; trongNam.forEach(function (e) { var t = thangCua(e); if (thangs.indexOf(t) < 0) thangs.push(t); });
     if (FD.month > 0 && thangs.indexOf(FD.month) < 0) FD.month = 0;
@@ -3260,14 +3259,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       '<div class="dstop"><div class="evq"><input type="search" id="fdQ" placeholder="Tìm tên sự kiện hoặc bộ đồ…" value="' + esc(FD.q || '') + '" aria-label="Tìm sự kiện"></div>' +
       '<select id="fdLoai" aria-label="Loại sự kiện"><option value="">Mọi loại (' + all.length + ')</option>' + types.map(function (t) { return '<option value="' + esc(t) + '"' + (FD.loai === t ? ' selected' : '') + '>' + esc(t) + ' (' + dem[t] + ')</option>'; }).join('') + '</select>' +
       '<select id="fdAn" aria-label="Nhóm"><option value=""' + (!FD.an ? ' selected' : '') + '>Sắp ra mắt</option><option value="qua"' + (FD.an === 'qua' ? ' selected' : '') + '>Đã qua ngày dự kiến</option><option value="an"' + (FD.an === 'an' ? ' selected' : '') + '>Đang ẩn</option></select></div>';
-    if (!coLoc) h += '<div class="evgo"><span>Đi đến:</span><select id="fdYear" aria-label="Năm">' + years.map(function (y) { return '<option value="' + y + '"' + (y === FD.year ? ' selected' : '') + '>' + (y || 'Chưa rõ') + '</option>'; }).join('') + '</select>' +
-      '<select id="fdMonth" aria-label="Tháng"><option value="0"' + (!FD.month ? ' selected' : '') + '>Tháng gần nhất</option><option value="-1"' + (FD.month === -1 ? ' selected' : '') + '>Cả năm</option>' + thangs.map(function (t) { return t ? '<option value="' + t + '"' + (FD.month === t ? ' selected' : '') + '>Tháng ' + t + '</option>' : ''; }).join('') + '</select>' +
-      '<span class="muted small">' + trongNam.length + ' sự kiện</span></div>';
-    else h += '<div class="evcount" style="margin:0 0 10px">' + loc.length + ' sự kiện khớp · <button type="button" id="fdReset">Xóa bộ lọc</button></div>';
+    h += '<div class="evcount" style="margin:0 0 10px">' + loc.length + ' sự kiện' + (coLoc ? ' khớp · <button type="button" id="fdReset">Xóa bộ lọc</button>' : '') + '</div>';
     h += '<div class="dschon"><button type="button" class="btn primary" id="fdMoi">＋ Thêm' + ((LS.get('fdNhap', null) || {}).key === 'moi' ? ' (có bản nháp)' : '') + '</button><button type="button" class="btn ghost" id="fdNhieu" aria-pressed="' + !!FD.nhieu + '">☑ ' + (FD.nhieu ? 'Thôi chọn nhiều' : 'Chọn nhiều') + '</button></div>' + (FD.nhieu ? fdThanh(trongNam) : '');
     var nhom = [], theo = {};
     trongNam.forEach(function (e) { var t = thangCua(e), k = t ? 'Tháng ' + t + '/' + namCua(e) : (namCua(e) ? 'Chưa rõ tháng · ' + namCua(e) : 'Chưa rõ ngày'); if (!theo[k]) { theo[k] = { ten: k, t: t, ds: [] }; nhom.push(theo[k]); } theo[k].ds.push(e); });
-    var moHet = coLoc || FD.month === -1 || FD.an;
+    var moHet = true; /* không thu gọn tháng ở Sắp ra mắt */
     nhom.forEach(function (g, gi) {
       var mo = moHet || (FD.month ? g.t === FD.month : gi === 0) || FD.thangMo[g.ten];
       h += '<button type="button" class="evthu' + (mo ? ' evthumo' : '') + '" data-fdthang="' + esc(g.ten) + '" aria-expanded="' + !!mo + '">' + (mo ? '▾ ' : '▸ ') + g.ten + ' <small>· ' + g.ds.length + ' sự kiện</small></button>' + (mo ? '<div class="dslist">' + g.ds.map(row).join('') + '</div>' : '');
@@ -3993,7 +3989,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261208s';
+  var BAN = '20261208u';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
