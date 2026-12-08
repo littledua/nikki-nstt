@@ -43,6 +43,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - **06/12/2026 — thử đọc thẳng file game (Nox, máy chủ web):** bảng đồ nằm trong `files/patch/1.0.0/lua/staticdata/clothes_data*.lua` nhưng bị mã hóa riêng của game (khóa ghép trong `libcocos2dcpp.so`). **Dừng, không phá lớp mã hóa của game.** Hướng cập nhật đồ mới: chạy lại `tools/cap-nhat-so-that.py` với file điểm đo top 20 mỗi patch.
 
 ## Dữ liệu
+- 08/12/2026: **Sương Tuyết Biệt Ly** về bản VNG là event Đóng gói thường (12/12–18/12/2026, 7 ngày), không phải NVĐB → bỏ gắn "thuộc" Hành Trình Thời Gian, bỏ chữ NVĐB trong tên và mô tả.
 - 03/12/2026: dự đoán theo bản Trung ghi rõ "Thời gian (bản Trung)". NVĐB về VN trước mà không gắn bộ nào thì chuyển thành event thường đúng loại.
 - 03/12/2026: Tích KC hiện 2 mức **ngày đầu – ngày cuối**, thêm được sự kiện đang mở.
 - 02/12/2026: khôi phục ảnh bộ / khung / bộ phụ của Big Mùa Đông 2026 - Mộng Ảnh Ngát Hương.
