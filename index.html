@@ -1246,6 +1246,19 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .fdthanh .btn { min-height: 34px; padding: 5px 12px; }
 .dsrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .dsrow .btn { flex: none; min-height: 34px; padding: 5px 14px; }
+.dstop { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin: 0 0 10px; }
+@media (max-width: 640px) { .dstop { grid-template-columns: 1fr 1fr; } .dstop .evq { grid-column: 1 / -1; } }
+.dsanh { flex: none; width: 46px; height: 46px; border-radius: 10px; background: var(--sunk); overflow: hidden; display: grid; place-items: center; }
+.dsanh img { width: 100%; height: 100%; object-fit: cover; }
+.dsnow { font-size: .7rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--own) 18%, var(--surface)); color: var(--own); }
+.dsmore { position: relative; flex: none; }
+.dsmore > summary { list-style: none; cursor: pointer; font-size: 1.3rem; line-height: 1; padding: 4px 8px; color: var(--muted); border-radius: 8px; }
+.dsmore > summary::-webkit-details-marker { display: none; }
+.dsmore[open] > div { position: absolute; right: 0; top: 100%; z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+.evthumo { color: var(--ink); border-color: var(--accent); }
+.dslist + .evthu, .evthumo { margin-top: 10px; }
+.dsrow .fdchk { flex: none; }
+@media (max-width: 600px) { #adBody .dslist .dsrow { flex-wrap: nowrap; gap: 8px; padding: 8px 8px 8px 10px; } #adBody .dslist .dsrow > div { flex: 1 1 auto !important; } #adBody .dslist .dsrow .btn { padding: 4px 10px; min-height: 32px; font-size: .85rem; } #adBody .dsanh { width: 40px; height: 40px; } #adBody .dslist .dsrow .muted.small { font-size: .74rem; } }
 .dsthieu { color: var(--warn); font-weight: 700; }
 /* Tìm theo bộ */
 .bolist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin-bottom: 10px; }
@@ -3452,7 +3465,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   window.addEventListener('drop', function (e) { if (FD.mo && document.body.classList.contains('admin-mode') && !(e.target.closest && e.target.closest('.fdanh'))) e.preventDefault(); });
 
   /* ---------- Thống kê sự kiện (admin): đếm, tìm, lọc, bấm Sửa để chỉnh từng dòng của su-kien.txt ---------- */
-  var DS = { q: '', type: '', thieu: '', chon: {}, xoa: false, busy: false };
+  var DS = { q: '', type: '', thieu: '', chon: {}, xoa: false, busy: false, year: null, month: 0, thangMo: {}, nhieu: false };
   function dsLoc() {
     var q = DS.q.trim().toLowerCase();
     return (EV.list || []).filter(function (e) {
@@ -3464,26 +3477,52 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       return !q || (e.name + ' ' + e.sets).toLowerCase().indexOf(q) >= 0;
     }).sort(function (a, b) { return (b.start || 0) - (a.start || 0); });
   }
+  /* Quản trị lịch: gọn như trang người chơi (bà dặn 08/12/2026) — Đi đến Năm ▾ Tháng ▾, lọc loại / thiếu bằng ô xổ xuống, Chọn nhiều mới hiện ô tick */
   function dsHtml() {
     if (!EV.list) return '<p class="muted">Đang tải lịch sự kiện…</p>';
-    var all = EV.list, dem = {}, nam = {};
-    all.forEach(function (e) { dem[e.type] = (dem[e.type] || 0) + 1; var y = e.start ? e.start.getFullYear() : 'Chưa rõ'; nam[y] = (nam[y] || 0) + 1; });
+    var all = EV.list, dem = {};
+    all.forEach(function (e) { dem[e.type] = (dem[e.type] || 0) + 1; });
     var thieu = { anh: all.filter(function (e) { return !e.img; }).length, how: all.filter(function (e) { return !e.how; }).length,
       end: all.filter(function (e) { return !e.c[3] && !evPerm(e); }).length, run: all.filter(function (e) { return !e.run; }).length };
     var ds = dsLoc(), types = Object.keys(dem).sort(function (a, b) { return dem[b] - dem[a]; });
-    var tile = function (k, lbl, v, sub) { return '<button type="button" class="sttile dstile" data-dsloc="' + k + '" aria-pressed="' + (DS.thieu === k) + '"><span class="stlbl">' + lbl + '</span><b class="num">' + fmt(v) + '</b><span class="stsub">' + (sub || (DS.thieu === k ? 'Đang lọc · bấm để bỏ' : 'Bấm để lọc')) + '</span></button>'; };
-    return '<div class="sttiles">' + tile('', 'Tổng sự kiện', all.length, Object.keys(nam).length + ' năm · bấm để xem tất cả') + tile('anh', 'Thiếu ảnh', thieu.anh) + tile('how', 'Thiếu cách chơi', thieu.how) + '</div>' +
-      '<div class="evyears" style="margin-bottom:10px">' + types.map(function (t) { return '<button type="button" data-dstype="' + esc(t) + '" aria-pressed="' + (DS.type === t) + '">' + esc(t) + ' (' + dem[t] + ')</button>'; }).join('') + '</div>' +
-      '<div class="evbar"><div class="evq"><input type="search" id="dsQ" placeholder="Tìm tên sự kiện hoặc bộ đồ…" value="' + esc(DS.q) + '" aria-label="Tìm sự kiện"></div>' +
-      '<select id="dsThieu" aria-label="Lọc dòng thiếu thông tin"><option value="">Mọi dòng</option>' +
-      [['anh', 'Thiếu ảnh', thieu.anh], ['how', 'Thiếu cách chơi', thieu.how], ['end', 'Thiếu ngày đóng', thieu.end], ['run', 'Chưa ghi Ra mắt/Comeback', thieu.run]].map(function (o) { return '<option value="' + o[0] + '"' + (DS.thieu === o[0] ? ' selected' : '') + '>' + o[1] + ' (' + o[2] + ')</option>'; }).join('') + '</select>' +
-      '<div class="evcount">' + ds.length + ' sự kiện' + ((DS.q || DS.type || DS.thieu) ? ' · <button type="button" id="dsReset">Xóa bộ lọc</button>' : '') + '</div></div>' +
-      dsThanh(ds.slice(0, 200)) +
-      '<div class="dslist">' + ds.slice(0, 200).map(function (e) {
-        var i = all.indexOf(e), thieuGi = [!e.img && 'ảnh', !e.how && 'cách chơi', !e.c[3] && !evPerm(e) && 'ngày đóng'].filter(Boolean);
-        return '<div class="dsrow' + (e.an ? ' fdan' : '') + '"><input type="checkbox" class="fdchk" data-dschon="' + i + '"' + (DS.chon[e.raw] ? ' checked' : '') + ' aria-label="Chọn ' + esc(e.name) + '"><div style="flex:1;min-width:0"><b>' + esc(e.name) + '</b>' + (e.an ? ' <span class="fdtag">Đang ẩn</span>' : '') + '<div class="muted small">' + esc(e.type) + ' · ' + evFmt(e.start) + (e.c[3] ? ' – ' + esc(e.c[3]) : '') + (e.run ? ' · ' + (e.run.indexOf('comeback') === 0 ? 'Comeback' : 'Ra mắt') : '') +
-          (thieuGi.length ? ' · <span class="dsthieu">thiếu ' + thieuGi.join(', ') + '</span>' : '') + '</div></div><button type="button" class="btn ghost" data-dsnhan="' + i + '" title="Tạo sự kiện mới chép từ dòng này (dùng cho lần Comeback)">Nhân bản</button><button type="button" class="btn" data-dssua="' + i + '">Sửa</button></div>';
-      }).join('') + '</div>' + (ds.length > 200 ? '<p class="muted small">Đang hiện 200 dòng đầu, gõ tìm để thu hẹp.</p>' : '');
+    var loc = !!(DS.q.trim() || DS.type || DS.thieu);
+    var years = []; all.forEach(function (e) { var y = e.start ? e.start.getFullYear() : 0; if (years.indexOf(y) < 0) years.push(y); });
+    years.sort(function (a, b) { return (b || -1) - (a || -1); });
+    if (DS.year == null || years.indexOf(DS.year) < 0) DS.year = years[0] || 0;
+    var trongNam = loc ? ds : ds.filter(function (e) { return (e.start ? e.start.getFullYear() : 0) === DS.year; });
+    var thangs = []; trongNam.forEach(function (e) { var t = e.start ? e.start.getMonth() + 1 : 0; if (thangs.indexOf(t) < 0) thangs.push(t); });
+    if (DS.month > 0 && thangs.indexOf(DS.month) < 0) DS.month = 0;
+    var h = '<div class="dstop"><div class="evq"><input type="search" id="dsQ" placeholder="Tìm tên sự kiện hoặc bộ đồ…" value="' + esc(DS.q) + '" aria-label="Tìm sự kiện"></div>' +
+      '<select id="dsType" aria-label="Loại sự kiện"><option value="">Mọi loại (' + all.length + ')</option>' + types.map(function (t) { return '<option value="' + esc(t) + '"' + (DS.type === t ? ' selected' : '') + '>' + esc(t) + ' (' + dem[t] + ')</option>'; }).join('') + '</select>' +
+      '<select id="dsThieu" aria-label="Lọc dòng thiếu thông tin"><option value="">Đủ / thiếu: tất cả</option>' +
+      [['anh', 'Thiếu ảnh', thieu.anh], ['how', 'Thiếu cách chơi', thieu.how], ['end', 'Thiếu ngày đóng', thieu.end], ['run', 'Chưa ghi Ra mắt/Comeback', thieu.run]].map(function (o) { return '<option value="' + o[0] + '"' + (DS.thieu === o[0] ? ' selected' : '') + '>' + o[1] + ' (' + o[2] + ')</option>'; }).join('') + '</select></div>';
+    if (!loc) h += '<div class="evgo"><span>Đi đến:</span><select id="dsYear" aria-label="Năm">' + years.map(function (y) { return '<option value="' + y + '"' + (y === DS.year ? ' selected' : '') + '>' + (y || 'Chưa rõ') + '</option>'; }).join('') + '</select>' +
+      '<select id="dsMonth" aria-label="Tháng"><option value="0"' + (!DS.month ? ' selected' : '') + '>Tháng mới nhất</option><option value="-1"' + (DS.month === -1 ? ' selected' : '') + '>Cả năm</option>' + thangs.map(function (t) { return t ? '<option value="' + t + '"' + (DS.month === t ? ' selected' : '') + '>Tháng ' + t + '</option>' : ''; }).join('') + '</select>' +
+      '<span class="muted small">' + trongNam.length + ' sự kiện trong năm</span></div>';
+    else h += '<div class="evcount" style="margin:0 0 10px">' + ds.length + ' sự kiện khớp (mọi năm) · <button type="button" id="dsReset">Xóa bộ lọc</button></div>';
+    h += '<div class="dschon"><button type="button" class="btn ghost" id="dsNhieu" aria-pressed="' + !!DS.nhieu + '">☑ ' + (DS.nhieu ? 'Thôi chọn nhiều' : 'Chọn nhiều') + '</button></div>' + (DS.nhieu ? dsThanh(trongNam.slice(0, 300)) : '');
+    var nhom = [], theo = {};
+    trongNam.forEach(function (e) {
+      var m = e.start ? 'Tháng ' + (e.start.getMonth() + 1) + '/' + e.start.getFullYear() : 'Chưa rõ ngày';
+      if (!theo[m]) { theo[m] = { ten: m, t: e.start ? e.start.getMonth() + 1 : 0, ds: [] }; nhom.push(theo[m]); }
+      theo[m].ds.push(e);
+    });
+    var moHet = loc || DS.month === -1;
+    nhom.forEach(function (g, gi) {
+      var mo = moHet || (DS.month ? g.t === DS.month : gi === 0) || DS.thangMo[g.ten];
+      if (!mo) { h += '<button type="button" class="evthu" data-dsthang="' + esc(g.ten) + '" aria-expanded="false">▸ ' + g.ten + ' <small>· ' + g.ds.length + ' sự kiện</small></button>'; return; }
+      h += '<button type="button" class="evthu evthumo" data-dsthang="' + esc(g.ten) + '" aria-expanded="true">▾ ' + g.ten + ' <small>· ' + g.ds.length + ' sự kiện</small></button><div class="dslist">' + g.ds.map(function (e) {
+        var i = all.indexOf(e), thieuGi = [!e.img && 'ảnh', !e.how && 'cách chơi', !e.c[3] && !evPerm(e) && 'ngày đóng'].filter(Boolean), st = evState(e, today());
+        return '<div class="dsrow' + (e.an ? ' fdan' : '') + '">' + (DS.nhieu ? '<input type="checkbox" class="fdchk" data-dschon="' + i + '"' + (DS.chon[e.raw] ? ' checked' : '') + ' aria-label="Chọn ' + esc(e.name) + '">' : '') +
+          '<span class="dsanh">' + (e.img ? '<img loading="lazy" decoding="async" alt="" src="' + esc(EV.localImg[e.img] || 'ev/' + e.img) + '" onerror="this.remove()">' : '') + '</span>' +
+          '<div style="flex:1;min-width:0"><b>' + esc(e.name) + '</b>' + (st && st.live ? ' <span class="dsnow">đang mở</span>' : '') + (e.an ? ' <span class="fdtag">Đang ẩn</span>' : '') +
+          '<div class="muted small">' + esc(e.type) + (e.run ? ' · ' + (e.run.indexOf('comeback') === 0 ? 'Comeback' : 'Ra mắt') : '') + '<br>' + (e.start ? evFmt(e.start).slice(0, 5) : '?') + (e.c[3] ? ' – ' + esc(String(e.c[3]).slice(0, 5)) : '') +
+          (thieuGi.length ? ' · <span class="dsthieu">thiếu ' + thieuGi.join(', ') + '</span>' : '') + '</div></div>' +
+          '<button type="button" class="btn" data-dssua="' + i + '">Sửa</button><details class="dsmore"><summary aria-label="Thêm">⋯</summary><div><button type="button" class="btn ghost" data-dsnhan="' + i + '" title="Tạo sự kiện mới chép từ dòng này (dùng cho lần Comeback)">Nhân bản</button></div></details></div>';
+      }).join('') + '</div>';
+    });
+    if (!nhom.length) h += '<div class="empty"><b>Không có sự kiện nào khớp</b>Bạn thử bỏ bớt bộ lọc nhé.</div>';
+    return h;
   }
   /* Chọn nhiều dòng lịch: ẩn / hiện / xóa trong 1 lần lưu (giống tab Sắp ra mắt) */
   function dsThanh(hien) {
@@ -3587,6 +3626,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (!khongVe) adRender();
   }
   $('adBody').addEventListener('click', function (e) {
+    var tb = e.target.closest('[data-dsthang],#dsNhieu');
+    if (tb && tb.id === 'dsNhieu') { DS.nhieu = !DS.nhieu; if (!DS.nhieu) { DS.chon = {}; DS.xoa = false; } adRender(); return; }
+    if (tb) { var tk = tb.dataset.dsthang; DS.thangMo[tk] = tb.getAttribute('aria-expanded') !== 'true'; if (!DS.thangMo[tk] && DS.month > 0) DS.month = 0; adRender(); return; }
     var b = e.target.closest('[data-dssua],[data-dstype],[data-dsloc],#dsReset'); if (!b) return;
     if (b.hasAttribute('data-dsloc')) { var k = b.dataset.dsloc; if (!k) { DS.q = ''; DS.type = ''; DS.thieu = ''; } else { DS.thieu = DS.thieu !== k ? k : ''; DS.type = ''; } adRender(); return; } /* trước đây gán xong lại xóa DS.thieu nên bấm Thiếu ảnh / Thiếu cách chơi không lọc (bà báo 08/12/2026) */
     if (b.hasAttribute('data-dssua')) { dsSua(+b.dataset.dssua); return; }
@@ -3596,6 +3638,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   $('adBody').addEventListener('change', function (e) {
     var t = e.target;
     if (t.id === 'dsThieu') { DS.thieu = t.value; adRender(); return; }
+    if (t.id === 'dsType') { DS.type = t.value; adRender(); return; }
+    if (t.id === 'dsYear') { DS.year = +t.value; DS.month = 0; DS.thangMo = {}; adRender(); return; }
+    if (t.id === 'dsMonth') { DS.month = +t.value; DS.thangMo = {}; adRender(); return; }
     if (t.hasAttribute('data-dschon')) { var ev = EV.list[+t.dataset.dschon]; if (ev) DS.chon[ev.raw] = t.checked; DS.xoa = false; adRender(); return; }
     if (t.hasAttribute('data-tvchon')) { TV.chon[t.dataset.tvchon] = t.checked; TV.xoa = false; adRender(); return; }
     if (t.hasAttribute('data-tvtatca')) { (TV.ds || []).forEach(function (f) { if (!tvDung(f)) TV.chon[f.path] = t.checked; }); TV.xoa = false; adRender(); return; }
