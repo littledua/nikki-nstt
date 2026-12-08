@@ -3233,28 +3233,52 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (v !== t.value) t.value = v;
   });
   /* ---------- Sắp ra mắt (admin): tự điền / sửa / xóa dòng trong du-doan.txt (bản chính ở repo web) ---------- */
-  var FD = { chon: {}, xoaLoat: false, mo: false, edit: null, bos: [], ban: null, xoa: false, busy: false };
+  var FD = { chon: {}, xoaLoat: false, mo: false, edit: null, bos: [], ban: null, xoa: false, busy: false, q: '', loai: '', an: '', year: null, month: 0, thangMo: {}, nhieu: false };
   function fdHtml() {
     if (!DD) { ddNap(); return '<p class="muted">Đang tải danh sách…</p>'; }
     if (FD.mo) return fdForm();
-    var now = today(), ds = DD.map(function (e, i) { e.i = i; return e; }).sort(function (a, b) { return a.d - b.d; });
-    ds.sort(ddXep);
-    var sap = ds.filter(function (e) { return ddSap(e, now); }), qua = ds.filter(function (e) { return !ddSap(e, now); }).reverse();
+    /* Sắp ra mắt: cùng kiểu với tab Lịch (bà dặn 08/12/2026) — tìm, lọc loại, Đi đến Năm ▾ Tháng ▾, Chọn nhiều, Sửa + ⋯ */
+    var now = today(), all = DD.map(function (e, i) { e.i = i; return e; }), q = khongDau(FD.q || ''), dem = {};
+    all.forEach(function (e) { dem[e.loai] = (dem[e.loai] || 0) + 1; });
+    var types = Object.keys(dem).sort(function (a, b) { return dem[b] - dem[a]; });
+    var loc = all.filter(function (e) { return (!FD.loai || e.loai === FD.loai) && (!q || khongDau(e.ten + ' ' + e.bo).indexOf(q) >= 0) && (FD.an === 'an' ? e.an : FD.an === 'qua' ? !ddSap(e, now) : !e.an && ddSap(e, now)); }).sort(ddXep);
+    var coLoc = !!(q || FD.loai);
+    var namCua = function (e) { return e.d ? e.d.getFullYear() : 0; };
+    var years = []; loc.forEach(function (e) { var y = namCua(e); if (years.indexOf(y) < 0) years.push(y); }); years.sort(function (a, b) { return (a || 9999) - (b || 9999); });
+    if (FD.year == null || years.indexOf(FD.year) < 0) FD.year = years[0] || 0;
+    var trongNam = coLoc ? loc : loc.filter(function (e) { return namCua(e) === FD.year; });
+    var thangCua = function (e) { return e.d && !e.nam ? e.d.getMonth() + 1 : 0; };
+    var thangs = []; trongNam.forEach(function (e) { var t = thangCua(e); if (thangs.indexOf(t) < 0) thangs.push(t); });
+    if (FD.month > 0 && thangs.indexOf(FD.month) < 0) FD.month = 0;
     var row = function (e) {
-      return '<div class="dsrow' + (e.an ? ' fdan' : '') + '"><input type="checkbox" class="fdchk" data-fdchon="' + esc(e.raw) + '"' + (FD.chon[e.raw] ? ' checked' : '') + ' aria-label="Chọn ' + esc(e.ten) + '">' + (e.anh ? '<span class="ddanh"><img loading="lazy" alt="" src="dd/' + e.anh + '" onerror="this.parentNode.remove()"></span>' : '') +
+      return '<div class="dsrow' + (e.an ? ' fdan' : '') + '">' + (FD.nhieu ? '<input type="checkbox" class="fdchk" data-fdchon="' + esc(e.raw) + '"' + (FD.chon[e.raw] ? ' checked' : '') + ' aria-label="Chọn ' + esc(e.ten) + '">' : '') +
+        '<span class="dsanh">' + (e.anh ? '<img loading="lazy" alt="" src="dd/' + e.anh + '" onerror="this.remove()">' : '') + '</span>' +
         '<div style="flex:1;min-width:0"><b>' + esc(e.ten) + '</b>' + (e.an ? ' <span class="fdtag">Đang ẩn</span>' : '') + '<div class="muted small">' + esc(e.loai) + ' · ' + esc(ddNgay(e)) + (e.tong ? ' · ' + ddKC(e) : '') + (e.bos.length ? ' · ' + e.bos.length + ' bộ' : '') + (e.link ? '' : ' · <span class="dsthieu">chưa có link</span>') + '</div></div>' +
-        '<button type="button" class="btn ghost" data-fdchuyen="' + e.i + '" title="Sự kiện đã mở ở VN: tạo dòng trong lịch từ dự đoán này">Chuyển sang lịch</button><button type="button" class="btn" data-fdsua="' + e.i + '">Sửa</button></div>';
+        '<button type="button" class="btn" data-fdsua="' + e.i + '">Sửa</button><details class="dsmore"><summary aria-label="Thêm">⋯</summary><div><button type="button" class="btn ghost" data-fdchuyen="' + e.i + '" title="Sự kiện đã mở ở VN: tạo dòng trong lịch từ dự đoán này">Chuyển sang lịch</button></div></details></div>';
     };
-    return '<div class="note" style="margin-bottom:10px">Các sự kiện này hiện ở trang Sự kiện → tab <b>Sắp ra mắt</b> (và trong 💎 Tích KC). Bấm <b>Sửa</b> để đổi hoặc xóa dòng sai.' + (LS.get('ghtok', '') ? '' : ' <b>Cần kết nối GitHub trước</b> (ở mục <button type="button" class="linkbtn" data-adtab="cai-dat">Cài đặt</button>).') + '</div>' +
-      '<button type="button" class="btn primary" id="fdMoi" style="margin-bottom:10px">＋ Thêm sự kiện sắp ra mắt' + ((LS.get('fdNhap', null) || {}).key === 'moi' ? ' (có bản nháp chưa lưu)' : '') + '</button>' +
-      fdThanh(ds) +
-      '<p class="lbl"><label class="fdtatca"><input type="checkbox" data-fdtatca="sap"' + (sap.length && sap.every(function (e) { return FD.chon[e.raw]; }) ? ' checked' : '') + '> Sắp ra mắt (' + sap.length + ')</label></p><div class="dslist">' + (sap.map(row).join('') || '<p class="muted small">Chưa có.</p>') + '</div>' +
-      (qua.length ? '<details style="margin-top:12px"' + (qua.some(function (e) { return FD.chon[e.raw]; }) ? ' open' : '') + '><summary class="lbl" style="cursor:pointer">Đã qua ngày dự kiến (' + qua.length + ')</summary><label class="fdtatca" style="margin:8px 0 0"><input type="checkbox" data-fdtatca="qua"' + (qua.every(function (e) { return FD.chon[e.raw]; }) ? ' checked' : '') + '> Chọn tất cả mục đã qua</label><div class="dslist" style="margin-top:8px">' + qua.map(row).join('') + '</div></details>' : '');
+    var h = (LS.get('ghtok', '') ? '' : '<div class="note" style="margin-bottom:10px"><b>Cần kết nối GitHub trước</b> (ở mục <button type="button" class="linkbtn" data-adtab="cai-dat">Cài đặt</button>).</div>') +
+      '<div class="dstop"><div class="evq"><input type="search" id="fdQ" placeholder="Tìm tên sự kiện hoặc bộ đồ…" value="' + esc(FD.q || '') + '" aria-label="Tìm sự kiện"></div>' +
+      '<select id="fdLoai" aria-label="Loại sự kiện"><option value="">Mọi loại (' + all.length + ')</option>' + types.map(function (t) { return '<option value="' + esc(t) + '"' + (FD.loai === t ? ' selected' : '') + '>' + esc(t) + ' (' + dem[t] + ')</option>'; }).join('') + '</select>' +
+      '<select id="fdAn" aria-label="Nhóm"><option value=""' + (!FD.an ? ' selected' : '') + '>Sắp ra mắt</option><option value="qua"' + (FD.an === 'qua' ? ' selected' : '') + '>Đã qua ngày dự kiến</option><option value="an"' + (FD.an === 'an' ? ' selected' : '') + '>Đang ẩn</option></select></div>';
+    if (!coLoc) h += '<div class="evgo"><span>Đi đến:</span><select id="fdYear" aria-label="Năm">' + years.map(function (y) { return '<option value="' + y + '"' + (y === FD.year ? ' selected' : '') + '>' + (y || 'Chưa rõ') + '</option>'; }).join('') + '</select>' +
+      '<select id="fdMonth" aria-label="Tháng"><option value="0"' + (!FD.month ? ' selected' : '') + '>Tháng gần nhất</option><option value="-1"' + (FD.month === -1 ? ' selected' : '') + '>Cả năm</option>' + thangs.map(function (t) { return t ? '<option value="' + t + '"' + (FD.month === t ? ' selected' : '') + '>Tháng ' + t + '</option>' : ''; }).join('') + '</select>' +
+      '<span class="muted small">' + trongNam.length + ' sự kiện</span></div>';
+    else h += '<div class="evcount" style="margin:0 0 10px">' + loc.length + ' sự kiện khớp · <button type="button" id="fdReset">Xóa bộ lọc</button></div>';
+    h += '<div class="dschon"><button type="button" class="btn primary" id="fdMoi">＋ Thêm' + ((LS.get('fdNhap', null) || {}).key === 'moi' ? ' (có bản nháp)' : '') + '</button><button type="button" class="btn ghost" id="fdNhieu" aria-pressed="' + !!FD.nhieu + '">☑ ' + (FD.nhieu ? 'Thôi chọn nhiều' : 'Chọn nhiều') + '</button></div>' + (FD.nhieu ? fdThanh(trongNam) : '');
+    var nhom = [], theo = {};
+    trongNam.forEach(function (e) { var t = thangCua(e), k = t ? 'Tháng ' + t + '/' + namCua(e) : (namCua(e) ? 'Chưa rõ tháng · ' + namCua(e) : 'Chưa rõ ngày'); if (!theo[k]) { theo[k] = { ten: k, t: t, ds: [] }; nhom.push(theo[k]); } theo[k].ds.push(e); });
+    var moHet = coLoc || FD.month === -1 || FD.an;
+    nhom.forEach(function (g, gi) {
+      var mo = moHet || (FD.month ? g.t === FD.month : gi === 0) || FD.thangMo[g.ten];
+      h += '<button type="button" class="evthu' + (mo ? ' evthumo' : '') + '" data-fdthang="' + esc(g.ten) + '" aria-expanded="' + !!mo + '">' + (mo ? '▾ ' : '▸ ') + g.ten + ' <small>· ' + g.ds.length + ' sự kiện</small></button>' + (mo ? '<div class="dslist">' + g.ds.map(row).join('') + '</div>' : '');
+    });
+    if (!nhom.length) h += '<div class="empty"><b>Không có sự kiện nào</b>Bạn thử đổi bộ lọc nhé.</div>';
+    return h;
   }
   /* Thanh thao tác khi đã tick: hiện / ẩn / xóa hàng loạt (1 lần lưu) */
   function fdThanh(ds) {
     var co = ds.filter(function (e) { return FD.chon[e.raw]; }), n = co.length;
-    if (!n) return '<p class="muted small" style="margin:0 0 8px">Tick ô vuông cạnh sự kiện để ẩn, hiện lại, hoặc xóa nhiều mục một lúc. Mục bị ẩn vẫn nằm ở đây nhưng không hiện ra web.</p>';
+    if (!n) return '<p class="muted small" style="margin:0 0 8px">Tick ô vuông để ẩn, hiện lại hoặc xóa nhiều mục một lúc.</p>';
     var an = co.filter(function (e) { return e.an; }).length;
     return '<div class="fdthanh"><b>Đã chọn ' + n + '</b>' +
       (an < n ? '<button type="button" class="btn" data-fdlam="an">Ẩn khỏi web</button>' : '') +
@@ -3424,6 +3448,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var t = e.target, b;
     if ((b = t.closest('[data-fdlam]'))) { var l = b.dataset.fdlam; if (l === 'bo') { FD.chon = {}; FD.xoaLoat = false; adRender(); } else fdLoat(l); return; }
     if (t.id === 'fdMoi') return fdMo(null);
+    if (t.id === 'fdNhieu') { FD.nhieu = !FD.nhieu; if (!FD.nhieu) { FD.chon = {}; FD.xoaLoat = false; } adRender(); return; }
+    if (t.id === 'fdReset') { FD.q = ''; FD.loai = ''; adRender(); return; }
+    if ((b = t.closest('[data-fdthang]'))) { var tk = b.dataset.fdthang; FD.thangMo[tk] = b.getAttribute('aria-expanded') !== 'true'; if (!FD.thangMo[tk] && FD.month > 0) FD.month = 0; adRender(); return; }
     if ((b = t.closest('[data-fdsua]'))) return fdMo(DD[+b.dataset.fdsua]);
     if (t.id === 'fdThoi') { FD.mo = false; FD.edit = null; adRender(); return; }
     if (t.id === 'fdBoNhap') { LS.set('fdNhap', null); fdMo(FD.edit); return; }
@@ -3445,6 +3472,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   $('adBody').addEventListener('change', function (e) {
     var d = e.target.dataset || {};
     if (d.fdb === 'loai' && FD.mo) { fdVe(); fdNhapSau(); return; }
+    if (e.target.id === 'fdLoai') { FD.loai = e.target.value; adRender(); return; }
+    if (e.target.id === 'fdAn') { FD.an = e.target.value; FD.year = null; FD.month = 0; FD.thangMo = {}; adRender(); return; }
+    if (e.target.id === 'fdYear') { FD.year = +e.target.value; FD.month = 0; FD.thangMo = {}; adRender(); return; }
+    if (e.target.id === 'fdMonth') { FD.month = +e.target.value; FD.thangMo = {}; adRender(); return; }
     if (d.fdchon !== undefined) { FD.chon[d.fdchon] = e.target.checked; FD.xoaLoat = false; adRender(); return; }
     if (d.fdtatca) { var now = today(); (DD || []).filter(function (x) { return (d.fdtatca === 'sap') === ddSap(x, now); }).forEach(function (x) { FD.chon[x.raw] = e.target.checked; }); FD.xoaLoat = false; adRender(); return; }
   });
@@ -3653,8 +3684,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   $('adBody').addEventListener('click', function (e) { var b = e.target.closest('[data-fdchuyen]'); if (b) fdChuyen(+b.dataset.fdchuyen); });
   var dsHen;
   $('adBody').addEventListener('input', function (e) {
-    if (e.target.id !== 'dsQ') return;
-    clearTimeout(dsHen); dsHen = setTimeout(function () { DS.q = e.target.value; adRender(); var i = $('dsQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250);
+    var id = e.target.id; if (id !== 'dsQ' && id !== 'fdQ') return;
+    clearTimeout(dsHen); dsHen = setTimeout(function () { if (id === 'fdQ') FD.q = e.target.value; else DS.q = e.target.value; adRender(); var i = $(id); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250);
   });
   function fbHtml(unseen) {
     var list = AD.fbAll ? AD.fb : AD.fb.filter(function (f) { return !f.seen; });
