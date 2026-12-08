@@ -1943,7 +1943,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var date = isLc ? (e.type === 'Vô Cùng Quý Giá' ? 'Mở ở Vô Cùng Quý Giá từ ' + (e.start ? evFmt(e.start) : '(chưa rõ ngày)') : (e.start ? 'Vào Linh Cảm Không Gian từ ' + evFmt(e.start) : 'Đã vào Linh Cảm Không Gian (chưa rõ ngày)'))
       : evFmt(e.start) + ' – ' + (e.end ? evFmt(e.end) + (e.endGuess ? ' (dự kiến)' : '') : 'chưa rõ ngày đóng');
     var lan = evLan(e, runs);
-    var kd = evDD(e, runs); if (kd >= 0) return evSapThe(Object.assign({}, e, { _lan: lan }, e.img ? {} : { img: (runs.filter(function (x) { return x.img; })[0] || e).img }), DD[kd], kd, st, isCb, date);
+    /* sự kiện đã sửa trong Lịch (có bộ riêng) thì dùng thông tin của Lịch, không lấy mô tả bản Trung của dòng dự đoán (bà báo 08/12/2026) */
+    var kd = (e.bos && e.bos.length) || e.how ? -1 : evDD(e, runs); if (kd >= 0) return evSapThe(Object.assign({}, e, { _lan: lan }, e.img ? {} : { img: (runs.filter(function (x) { return x.img; })[0] || e).img }), DD[kd], kd, st, isCb, date);
     var key = e.name + '|' + (e.start ? e.start.getTime() : ''), open = EV.more[key], long = how.length > 140;
     if (!e.img) { var imgCu = (runs.filter(function (x) { return x.img; })[0] || {}).img; if (imgCu) e = Object.assign({}, e, { img: imgCu }); }
     var ci = (EV.ct = EV.ct || []).push({ e: e, runs: runs, st: st, lan: lan, cb: cb, date: date, how: how, cost: cost, sets: sets, dai: dai, isCb: isCb }) - 1;
@@ -3879,7 +3880,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261208c';
+  var BAN = '20261208e';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
