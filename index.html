@@ -1167,7 +1167,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .ddboanh[data-boanh]:empty::after { content: 'Chưa có ảnh'; font-size: .72rem; color: var(--muted); }
 .ddboanh img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ddfoot { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px dashed var(--line); background: var(--surface); }
-.ddfoot select { flex: 1; min-width: 0; min-height: 40px; padding: 4px 8px; }
+.ddfoot select { flex: 1 1 220px; min-width: 200px; min-height: 40px; padding: 4px 8px; } /* máy tính: ô chọn mốc bị ép còn 1 chấm, không chọn được bộ (bà báo 08/12/2026) */
+.ddfoot > span { flex: 1 1 100%; }
 .ddfoot .btn { min-height: 40px; flex: none; }
 @media (max-width: 860px) {
   .ddsheet { width: 100vw; max-width: 100vw; max-height: 88vh; max-height: 88dvh; margin: auto 0 0; border-radius: 18px 18px 0 0; }
@@ -2195,7 +2196,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         if (de && sel) { KC.muc.push({ ten: de.ten + ' (' + sel.options[sel.selectedIndex].text.split(' · ')[0] + ')', ngay: de.nam ? '31/12/' + de.nam : efISO(de.d), kc: +sel.value, kc2: +sel.options[sel.selectedIndex].dataset.kc2 || 0 }); kcLuu(); dg.close(); kcVe(); toast('Đã thêm vào 💎 Tích KC'); track('bam', 'de-danh', ddMa(de)); }
       });
     }
-    var opts = !e.d || ddTim(e) ? [] : (e.tong ? [{ ten: 'Trọn bộ', kc: e.tong, kc2: e.tu }] : []).concat(e.moc.filter(function (m) { return m.kc !== e.tong; }));
+    var tuLaMoc = e.moc.some(function (m) { return m.kc === e.tu; }); /* vd 15900-29500 = Bộ cuối – Siêu hiếm, không phải ngày đầu – ngày cuối */
+    var opts = !e.d || ddTim(e) ? [] : (e.tong ? [{ ten: ((e.moc.filter(function (m) { return m.kc === e.tong; })[0] || {}).ten || 'Trọn bộ') + (e.moc.some(function (m) { return m.kc === e.tong; }) ? ' (trọn bộ)' : ''), kc: e.tong, kc2: tuLaMoc ? 0 : e.tu }] : []).concat(e.moc.filter(function (m) { return m.kc !== e.tong; }));
     var timMoc = ddTim(e) ? (e.tong ? [{ ten: 'Trọn bộ', kc: e.tong }] : []).concat(e.moc.filter(function (m) { return m.kc !== e.tong; })) : [];
     var dai = EV_DAI[e.loai];
     var NHOM = [['Chính', 'Bộ chính'], ['Chế màu', 'Bộ chính chế màu (tiêu tim ở Vô Cùng Quý Giá để gom nguyên liệu đổi)']].concat([['Phúc lợi', 'Bộ phúc lợi'], ['Nạp', 'Bộ nạp'], ['Phụ', 'Bộ phụ'], ['Khung top', 'Khung avatar đua top 200'], ['Khung full', 'Khung avatar khi full event'], ['Khung', 'Khung avatar'], ['Thu thập', 'Bộ thu thập theo yêu cầu'], ['Món lẻ', 'Món lẻ thu thập']]);
@@ -3882,7 +3884,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261208h';
+  var BAN = '20261208j';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
