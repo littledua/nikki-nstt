@@ -406,6 +406,16 @@ button.evmonth { border: 0; cursor: pointer; font: inherit; font-family: var(--f
 .evthu { display: block; width: 100%; text-align: left; margin: 8px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
 .evthu:hover { border-color: var(--accent); color: var(--accent); }
 .evthu small { font-weight: 600; }
+/* Điện thoại: thẻ sự kiện gọn (bà báo thẻ dài quá, 08/12/2026): nhãn nhỏ xếp 1 hàng, bỏ nhãn "Đã kết thúc" thừa, ngày 1 dòng */
+@media (max-width: 480px) {
+  .evcard { padding: 8px 9px 10px !important; gap: 4px !important; }
+  .evcard .t { font-size: .88rem !important; }
+  .evcard .meta { gap: 3px; }
+  .evcard .meta .evtype, .evcard .meta .evstate, .evcard .meta .evlan, .evcard .meta .evcost { font-size: .6rem !important; padding: 1px 6px !important; line-height: 1.45 !important; }
+  .evcard .meta .evstate.end { display: none !important; }
+  .evcard .d { font-size: .66rem !important; letter-spacing: -.01em; white-space: nowrap; }
+  .evcard .muted.small, .evcard .d + .small { font-size: .66rem !important; }
+}
 .rhythm { width: 100%; border-collapse: collapse; font-size: .88rem; }
 .rhythm th { text-align: left; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .rhythm td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
