@@ -12,7 +12,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - Che ID tài khoản / tên người dùng trong ảnh đăng lên web.
 
 ## Giao diện (đã lên web)
-- **08/12/2026 — Sự kiện:** Lịch sử chọn **Đi đến: Năm ▾ Tháng ▾** (kiểu bộ lọc Facebook), chỉ mở tháng đang chọn, tháng khác thu gọn bấm mới xổ ra. Điện thoại: thẻ sự kiện gọn (nhãn nhỏ 1 hàng, bỏ "Đã kết thúc", ngày 1 dòng). Trang quản trị Lịch làm cùng kiểu: 3 ô Tìm / Mọi loại ▾ / Đủ-thiếu ▾, Đi đến Năm ▾ Tháng ▾, Chọn nhiều mới hiện ô tick, mỗi dòng Sửa + ⋯.
+- **08/12/2026 — Sự kiện:** Lịch sử chọn **Đi đến: Năm ▾ Tháng ▾** (kiểu bộ lọc Facebook), chỉ mở tháng đang chọn, tháng khác thu gọn bấm mới xổ ra. Điện thoại: thẻ sự kiện gọn (nhãn nhỏ 1 hàng, bỏ "Đã kết thúc", ngày 1 dòng). Trang quản trị Lịch làm cùng kiểu: 3 ô Tìm / Mọi loại ▾ / Đủ-thiếu ▾, Đi đến Năm ▾ Tháng ▾, Chọn nhiều mới hiện ô tick, mỗi dòng Sửa + ⋯. Tab quản trị **Sắp ra mắt** đồng bộ cùng kiểu (ô nhóm: Sắp ra mắt / Đã qua ngày dự kiến / Đang ẩn; ⋯ = Chuyển sang lịch). **Quy tắc: các mục liên quan (người chơi + quản trị, Lịch + Sắp ra mắt) luôn làm đồng bộ cùng kiểu.**
 - **08/12/2026 — Tích KC:** ô chọn mốc để dành chọn được từng bộ trên máy tính.
 - **06/12/2026 — Tủ đồ, Kho đồ:**
   - Tủ đồ dùng chung tab với Kho đồ: **Tìm món / Tìm theo bộ / Hồn đom đóm**. Tủ đồ chỉ hiện món, bộ (có ≥1 món) và hồn mình có.
