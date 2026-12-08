@@ -3588,7 +3588,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   $('adBody').addEventListener('click', function (e) {
     var b = e.target.closest('[data-dssua],[data-dstype],[data-dsloc],#dsReset'); if (!b) return;
-    if (b.hasAttribute('data-dsloc')) { var k = b.dataset.dsloc; DS.thieu = k && DS.thieu !== k ? k : ''; if (!k) DS.q = ''; DS.type = ''; DS.thieu = ''; adRender(); return; }
+    if (b.hasAttribute('data-dsloc')) { var k = b.dataset.dsloc; if (!k) { DS.q = ''; DS.type = ''; DS.thieu = ''; } else { DS.thieu = DS.thieu !== k ? k : ''; DS.type = ''; } adRender(); return; } /* trước đây gán xong lại xóa DS.thieu nên bấm Thiếu ảnh / Thiếu cách chơi không lọc (bà báo 08/12/2026) */
     if (b.hasAttribute('data-dssua')) { dsSua(+b.dataset.dssua); return; }
     if (b.id === 'dsReset') { DS.q = ''; DS.type = ''; DS.thieu = ''; adRender(); return; }
     DS.type = DS.type === b.dataset.dstype ? '' : b.dataset.dstype; adRender();
@@ -3917,7 +3917,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261208k';
+  var BAN = '20261208m';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
