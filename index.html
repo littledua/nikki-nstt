@@ -398,6 +398,24 @@ button.crchip { border: 0; background: none; padding: 0; font: inherit; color: v
 .evcb b { color: var(--ink); }
 .evcard a { color: var(--accent); font-size: .85rem; }
 .evmonth { font-family: var(--f-display); font-weight: 700; font-size: 1.05rem; margin: 22px 0 10px; }
+.evgo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+.evgo > span { font-weight: 700; }
+.evgo select { width: auto; min-width: 120px; font-weight: 700; }
+button.evmonth { border: 0; cursor: pointer; font: inherit; font-family: var(--f-display); font-weight: 700; }
+.evmonth small { font-weight: 600; opacity: .7; }
+.evthu { display: block; width: 100%; text-align: left; margin: 8px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+.evthu:hover { border-color: var(--accent); color: var(--accent); }
+.evthu small { font-weight: 600; }
+/* Điện thoại: thẻ sự kiện gọn (bà báo thẻ dài quá, 08/12/2026): nhãn nhỏ xếp 1 hàng, bỏ nhãn "Đã kết thúc" thừa, ngày 1 dòng */
+@media (max-width: 480px) {
+  .evcard { padding: 8px 9px 10px !important; gap: 4px !important; }
+  .evcard .t { font-size: .88rem !important; }
+  .evcard .meta { gap: 3px; }
+  .evcard .meta .evtype, .evcard .meta .evstate, .evcard .meta .evlan, .evcard .meta .evcost { font-size: .6rem !important; padding: 1px 6px !important; line-height: 1.45 !important; }
+  .evcard .meta .evstate.end { display: none !important; }
+  .evcard .d { font-size: .66rem !important; letter-spacing: -.01em; white-space: nowrap; }
+  .evcard .muted.small, .evcard .d + .small { font-size: .66rem !important; }
+}
 .rhythm { width: 100%; border-collapse: collapse; font-size: .88rem; }
 .rhythm th { text-align: left; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .rhythm td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -1816,7 +1834,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* ---------- Trang Lịch sự kiện ----------
      Dữ liệu: file su-kien.txt (mỗi dòng: Tên | Loại | Ngày mở | Ngày đóng | Bộ đồ | Cách chơi | Bản tin | Link | Lần mở). Dòng # là ghi chú.
      Comeback tính theo đúng tên sự kiện (cột 9 "Lần mở": Ra mắt / Comeback, không bắt buộc). */
-  var EV = { list: null, type: '', q: '', lckg: {}, vcqg: {}, nvdb: {}, tab: 'now', year: null, more: {} };
+  var EV = { list: null, type: '', q: '', lckg: {}, vcqg: {}, nvdb: {}, tab: 'now', year: null, more: {}, month: 0, thangMo: {} };
   var EV_TYPES = ['Big Event', 'Túi Phúc', 'Event ngày lễ', 'Linh Cảm Không Gian', 'Sự kiện 100 ngày', 'Sự kiện 150 ngày', 'Vô Cùng Quý Giá', 'Gacha', 'Hồn Đom Đóm', '6 Bước Chọn', 'Đóng gói', 'Tiêu tim', 'Tiêu kim cương', 'Đồng Thoại Mộng Ảo', 'Bảo Tàng Kỳ Diệu', 'Event lẻ'];
   var DAY = 86400000;
   /* Event dài ngày: số ngày + số Nhiệm vụ đặc biệt (NVĐB) đi kèm lần ra mắt */
@@ -2027,8 +2045,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       years.sort(function (a, b) { return (b || -1) - (a || -1); });
       if (years.indexOf(EV.year) < 0) EV.year = years[0] || 0;
       var allYears = q && EV.qAll !== false;
-      if (!allYears) html += '<div class="evyears">' + years.map(function (y) { return '<button type="button" data-year="' + y + '" aria-pressed="' + (y === EV.year) + '">' + (y || 'Chưa rõ') + '</button>'; }).join('') + '</div>';
       shown = allYears ? list : list.filter(function (e) { return (e.start ? e.start.getFullYear() : 0) === EV.year; });
+      /* "Đi đến: Năm ▾ Tháng ▾" như bộ lọc bài viết (bà dặn 08/12/2026); tháng thu gọn, chỉ mở tháng đang chọn */
+      var thangs = []; shown.forEach(function (e) { var t = e.start ? e.start.getMonth() + 1 : 0; if (thangs.indexOf(t) < 0) thangs.push(t); });
+      if (EV.month > 0 && thangs.indexOf(EV.month) < 0) EV.month = 0;
+      if (!allYears) html += '<div class="evgo"><span>Đi đến:</span><select id="evYear" aria-label="Năm">' + years.map(function (y) { return '<option value="' + y + '"' + (y === EV.year ? ' selected' : '') + '>' + (y || 'Chưa rõ') + '</option>'; }).join('') + '</select>' +
+        '<select id="evMonth" aria-label="Tháng"><option value="0"' + (!EV.month ? ' selected' : '') + '>Tháng mới nhất</option><option value="-1"' + (EV.month === -1 ? ' selected' : '') + '>Cả năm</option>' + thangs.map(function (t) { return t ? '<option value="' + t + '"' + (EV.month === t ? ' selected' : '') + '>Tháng ' + t + '</option>' : ''; }).join('') + '</select></div>';
       var yTxt = EV.year ? 'năm ' + EV.year : 'mục chưa rõ ngày';
       countTxt = q ? shown.length + ' sự kiện khớp "' + esc(EV.q.trim()) + '" (' + (allYears ? 'mọi năm' : yTxt) + ')' : shown.length + ' sự kiện trong ' + yTxt;
       if (q) countTxt = '<span class="seg evscope" role="group" aria-label="Tìm trong"><button type="button" data-scope="year" aria-pressed="' + !allYears + '">Năm đang chọn</button><button type="button" data-scope="all" aria-pressed="' + allYears + '">Tất cả các năm</button></span> ' + countTxt;
@@ -2039,13 +2061,19 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       '<div class="evcount">' + countTxt + (function () { var nb = shown.filter(function (e) { return e.type === 'Big Event'; }).length; return nb && EV.type !== 'Big Event' ? ' · ' + nb + ' Big Event' : ''; })() + ((EV.q || EV.type) ? ' · <button type="button" id="evReset">Xóa bộ lọc</button>' : '') + '</div></div>';
     if (!hist) html += shown.length ? '<div class="evtop">' + shown.map(function (e) { return evCard(e, byName, now); }).join('') + '</div>' : '<div class="empty"><b>Hiện chưa có sự kiện nào đang mở</b>Bạn xem tab Lịch sử nhé.</div>';
     else {
-      var month = '';
+      var nhom = [], theo = {};
       shown.forEach(function (e) {
         var m = e.start ? 'Tháng ' + (e.start.getMonth() + 1) + '/' + e.start.getFullYear() : 'Chưa rõ ngày';
-        if (m !== month) { html += (month ? '</div>' : '') + '<div class="evmonth">' + m + '</div><div class="evtop">'; month = m; }
-        html += evCard(e, byName, now);
+        if (!theo[m]) { theo[m] = { ten: m, t: e.start ? e.start.getMonth() + 1 : 0, ds: [] }; nhom.push(theo[m]); }
+        theo[m].ds.push(e);
       });
-      html += month ? '</div>' : '<div class="empty"><b>Không có sự kiện nào khớp</b>Bạn thử bỏ bớt bộ lọc nhé.</div>';
+      var moHet = allYears || q || EV.type || EV.month === -1;
+      nhom.forEach(function (g, i) {
+        var mo = moHet || (EV.month ? g.t === EV.month : i === 0) || EV.thangMo[g.ten];
+        html += mo ? '<button type="button" class="evmonth evmo" data-thang="' + esc(g.ten) + '" aria-expanded="true">' + g.ten + ' <small>· ' + g.ds.length + '</small></button><div class="evtop">' + g.ds.map(function (e) { return evCard(e, byName, now); }).join('') + '</div>'
+          : '<button type="button" class="evthu" data-thang="' + esc(g.ten) + '" aria-expanded="false">▸ ' + g.ten + ' <small>· ' + g.ds.length + ' sự kiện</small></button>';
+      });
+      if (!nhom.length) html += '<div class="empty"><b>Không có sự kiện nào khớp</b>Bạn thử bỏ bớt bộ lọc nhé.</div>';
     }
     $('evBody').innerHTML = html;
     $('live').textContent = countTxt.replace(/<[^>]+>/g, '').replace(/^Năm đang chọnTất cả các năm /, '');
@@ -2323,6 +2351,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     kcLuu(); kcVe();
   });
   $('evBody').addEventListener('click', function (e) {
+    var th = e.target.closest('[data-thang]'); if (th) { var tk = th.dataset.thang; EV.thangMo[tk] = th.getAttribute('aria-expanded') !== 'true'; if (!EV.thangMo[tk] && EV.month > 0) EV.month = 0; renderEvents(); return; }
     var b = e.target.closest('[data-tab],[data-year],[data-more],[data-scope],#evQx,#evReset'); if (!b) return;
     if (b.dataset.tab) { EV.tab = b.dataset.tab; track('xem', 'su-kien/' + (EV_TAB_PATH[EV.tab] || EV.tab), null); }
     else if (b.dataset.scope) EV.qAll = b.dataset.scope === 'all';
@@ -2332,7 +2361,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     else if (b.id === 'evReset') { EV.q = ''; EV.type = ''; }
     renderEvents();
   });
-  $('evBody').addEventListener('change', function (e) { if (e.target.id === 'evType') { EV.type = e.target.value; renderEvents(); } });
+  $('evBody').addEventListener('change', function (e) {
+    if (e.target.id === 'evType') { EV.type = e.target.value; renderEvents(); }
+    if (e.target.id === 'evYear') { EV.year = +e.target.value; EV.month = 0; EV.thangMo = {}; EV.qAll = false; renderEvents(); }
+    if (e.target.id === 'evMonth') { EV.month = +e.target.value; EV.thangMo = {}; renderEvents(); var g = document.querySelector('.evmo'); if (g && EV.month > 0) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  });
   var evTimer;
   $('evBody').addEventListener('input', function (e) {
     if (e.target.id !== 'evQ') return;
@@ -3884,7 +3917,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261208i';
+  var BAN = '20261208k';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
