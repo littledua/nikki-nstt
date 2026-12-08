@@ -3263,9 +3263,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     h += '<div class="dschon"><button type="button" class="btn primary" id="fdMoi">＋ Thêm' + ((LS.get('fdNhap', null) || {}).key === 'moi' ? ' (có bản nháp)' : '') + '</button><button type="button" class="btn ghost" id="fdNhieu" aria-pressed="' + !!FD.nhieu + '">☑ ' + (FD.nhieu ? 'Thôi chọn nhiều' : 'Chọn nhiều') + '</button></div>' + (FD.nhieu ? fdThanh(trongNam) : '');
     var nhom = [], theo = {};
     trongNam.forEach(function (e) { var t = thangCua(e), k = t ? 'Tháng ' + t + '/' + namCua(e) : (namCua(e) ? 'Chưa rõ tháng · ' + namCua(e) : 'Chưa rõ ngày'); if (!theo[k]) { theo[k] = { ten: k, t: t, ds: [] }; nhom.push(theo[k]); } theo[k].ds.push(e); });
-    var moHet = true; /* không thu gọn tháng ở Sắp ra mắt */
+    var moHet = true; /* Sắp ra mắt: mặc định mở hết, bấm thanh tháng để thu gọn (bà dặn 08/12/2026) */
     nhom.forEach(function (g, gi) {
-      var mo = moHet || (FD.month ? g.t === FD.month : gi === 0) || FD.thangMo[g.ten];
+      var mo = FD.thangMo[g.ten] === false ? false : (moHet || (FD.month ? g.t === FD.month : gi === 0) || FD.thangMo[g.ten]);
       h += '<button type="button" class="evthu' + (mo ? ' evthumo' : '') + '" data-fdthang="' + esc(g.ten) + '" aria-expanded="' + !!mo + '">' + (mo ? '▾ ' : '▸ ') + g.ten + ' <small>· ' + g.ds.length + ' sự kiện</small></button>' + (mo ? '<div class="dslist">' + g.ds.map(row).join('') + '</div>' : '');
     });
     if (!nhom.length) h += '<div class="empty"><b>Không có sự kiện nào</b>Bạn thử đổi bộ lọc nhé.</div>';
@@ -3989,7 +3989,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261208u';
+  var BAN = '20261208w';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
