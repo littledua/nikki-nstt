@@ -3257,7 +3257,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     };
     var h = (LS.get('ghtok', '') ? '' : '<div class="note" style="margin-bottom:10px"><b>Cần kết nối GitHub trước</b> (ở mục <button type="button" class="linkbtn" data-adtab="cai-dat">Cài đặt</button>).</div>') +
       '<div class="dstop"><div class="evq"><input type="search" id="fdQ" placeholder="Tìm tên sự kiện hoặc bộ đồ…" value="' + esc(FD.q || '') + '" aria-label="Tìm sự kiện"></div>' +
-      '<select id="fdLoai" aria-label="Loại sự kiện"><option value="">Mọi loại (' + all.length + ')</option>' + types.map(function (t) { return '<option value="' + esc(t) + '"' + (FD.loai === t ? ' selected' : '') + '>' + esc(t) + ' (' + dem[t] + ')</option>'; }).join('') + '</select>' +
+      '<select id="fdLocLoai" aria-label="Loại sự kiện"><option value="">Mọi loại (' + all.length + ')</option>' + types.map(function (t) { return '<option value="' + esc(t) + '"' + (FD.loai === t ? ' selected' : '') + '>' + esc(t) + ' (' + dem[t] + ')</option>'; }).join('') + '</select>' +
       '<select id="fdAn" aria-label="Nhóm"><option value=""' + (!FD.an ? ' selected' : '') + '>Sắp ra mắt</option><option value="qua"' + (FD.an === 'qua' ? ' selected' : '') + '>Đã qua ngày dự kiến</option><option value="an"' + (FD.an === 'an' ? ' selected' : '') + '>Đang ẩn</option></select></div>';
     h += '<div class="evcount" style="margin:0 0 10px">' + loc.length + ' sự kiện' + (coLoc ? ' khớp · <button type="button" id="fdReset">Xóa bộ lọc</button>' : '') + '</div>';
     h += '<div class="dschon"><button type="button" class="btn primary" id="fdMoi">＋ Thêm' + ((LS.get('fdNhap', null) || {}).key === 'moi' ? ' (có bản nháp)' : '') + '</button><button type="button" class="btn ghost" id="fdNhieu" aria-pressed="' + !!FD.nhieu + '">☑ ' + (FD.nhieu ? 'Thôi chọn nhiều' : 'Chọn nhiều') + '</button></div>' + (FD.nhieu ? fdThanh(trongNam) : '');
@@ -3468,7 +3468,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   $('adBody').addEventListener('change', function (e) {
     var d = e.target.dataset || {};
     if (d.fdb === 'loai' && FD.mo) { fdVe(); fdNhapSau(); return; }
-    if (e.target.id === 'fdLoai') { FD.loai = e.target.value; adRender(); return; }
+    if (e.target.id === 'fdLocLoai') { FD.loai = e.target.value; adRender(); return; }
     if (e.target.id === 'fdAn') { FD.an = e.target.value; FD.year = null; FD.month = 0; FD.thangMo = {}; adRender(); return; }
     if (e.target.id === 'fdYear') { FD.year = +e.target.value; FD.month = 0; FD.thangMo = {}; adRender(); return; }
     if (e.target.id === 'fdMonth') { FD.month = +e.target.value; FD.thangMo = {}; adRender(); return; }
@@ -3989,7 +3989,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261208v';
+  var BAN = '20261210a';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
