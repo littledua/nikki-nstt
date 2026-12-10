@@ -14,6 +14,7 @@
 # Không ghi: Lầu, Shop Vạn Năng, Mở Bán Shop Thần Bí, cập nhật chặng mới, event nạp Kim Cương/Webshop chỉ có gói ưu đãi (không có bộ đồ).
 # Dòng bắt đầu bằng # là ghi chú, web bỏ qua.
 
+Thất Tịch | Event ngày lễ | 03/08/2016 | 09/08/2016 |  | vượt ải nhận Nơ Tâm Nguyện đổi trang phục |  | https://www.facebook.com/share/1CWvXnKpiX/ | Ra mắt | that-tich-2016.webp
 KHÚC CA SƯƠNG TUYẾT | Đóng gói | 08/12/2026 | 14/12/2026 | Ngọc Khúc Tan Sương | ◑ Tổng Lượt Free: 35 lượt. Giá mỗi lượt 24 💎 ◑ Đạo Cụ Yêu Cầu: 240 cái. ◑ Số Lượt Đóng Gói Yêu Cầu - Ngày Cuối: 120 lượt -> 2.040 💎 ☁️ Vân Đoan Đế Quốc - Trang phục 【Ngọc Khúc Tan Sương】 bao gồm: - 1 Trang Điểm. - 2 Tư thế áo. - 2 Trang Trí. | Kỳ 8 - 11.7.0 | https://www.facebook.com/share/p/152G9YNBF8u/ | Ra mắt | khuc-ca-suong-tuyet-2026.webp | khoảng 2.040 KC |  |  | Chính^Ngọc Khúc Tan Sương^120 lượt đóng gói^khuc-ca-suong-tuyet-2026-1.webp | skaparlk
 CÀ CHUA KỲ DIỆU | Tiêu tim | 01/12/2026 | 10/12/2026 | Cổ Tích Vườn Ươm | Cách chơi vẫn siêu đơn giản nè. |  | https://www.facebook.com/share/p/19mgRmeBy6/ | Ra mắt | ca-chua-ky-dieu-2026.webp |  |  |  | Chính^Cổ Tích Vườn Ươm^^
 ĐĂNG NHẬP NHẬN QUÀ - QUỐC TẾ THIẾU NHI | Event ngày lễ | 01/06/2026 | 05/06/2026 |  |  |  | https://www.facebook.com/share/p/1Cyq8NchyZ/ | Ra mắt | dang-nhap-nhan-qua-quoc-te-thieu-nhi-2026.webp
@@ -263,7 +264,6 @@ Tình Ca Mộng Mơ | Gacha | 24/08/2022 | 30/08/2022 |  |  |  | https://www.fac
 Đêm Kinh Hoàng | Gacha | 29/02/2020 | 06/03/2020 | Ám Ảnh Màn Đêm |  |  | https://www.facebook.com/2568229183443296 | Ra mắt | 2568229183443296.webp
 Ảo Cảnh Lưu Ly | Event lẻ | 20/10/2023 | 30/10/2023 |  |  |  | https://www.facebook.com/864621651696007 | Ra mắt | ao-canh-luu-ly-2023.webp
 Nụ Hôn Chim Lửa | Gacha | 04/04/2023 | 10/04/2023 |  |  |  | https://www.facebook.com/761436202014553 | Comeback | nu-hon-chim-lua-2023.webp
-Sự Trở Lại Của Nữ Hoàng Đêm | Event lẻ | 08/07/2016 |  | Nữ Hoàng Đêm, Mong Manh, Lộc Linh |  |  | https://www.facebook.com/1717074625225427 | Comeback
 Hồi Ức Khó Quên | Event lẻ | 08/07/2016 | 16/07/2016 | Sánh Duyên, Trong Sáng, Hoa Tử Đằng | Vượt ải Tuần Trăng Mật lấy Nhẫn Ước Nguyện đổi váy cưới. Lúc đầu tên "Hạnh Phúc". |  | https://www.facebook.com/1719198741679682 | Ra mắt
 Nạp Tặng Ngát Hương Hoa | Event lẻ | 12/08/2016 | 21/08/2016 | Ngát Hương Hoa | Nạp từ 100K trở lên nhận bộ trang phục. |  | https://www.facebook.com/1735050520094504 | Ra mắt |  | Nạp
 Hồn Khúc | Event lẻ | 01/09/2016 | 05/09/2016 | Hồn Khúc, Điệu Buồn | Vượt ải nhận đồ, nâng cấp Hồn Khúc, đổi màu ra Điệu Buồn. |  | https://www.facebook.com/1745249139074642 | Ra mắt
