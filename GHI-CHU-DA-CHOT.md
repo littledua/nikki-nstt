@@ -35,7 +35,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - Tag Khu Thi Đấu: +5.000 × hệ số ô mỗi tag.
 - **Ải hội:** 140 ải theo bản VN (20 chặng × 7), trọng số và điểm tag thật từng ải; món có tag được cộng (điểm tag ÷ 2) × hệ số ô.
 
-### Số thật thuộc tính (ĐANG Ở NHÁNH THỬ, chủ web dặn chưa đẩy)
+### Số thật thuộc tính (ĐÃ ĐẨY LÊN WEB 13/12/2026)
 - Bậc chữ chỉ là khoảng → không thể đạt 1% bằng công thức chung (đã thử bảng hạng riêng từng loại đồ: vẫn ~4%).
 - `tools/cap-nhat-so-that.py`: đọc file điểm đo top 20 (ải hội + khu thi đấu), giải ngược **số thật từng thuộc tính** của món và tag của món, ghi vào cột 5 của món trong `du-lieu.json`.
   - Chạy: `python3 tools/cap-nhat-so-that.py <file top20 ải hội> <file top20 khu thi đấu> --ghi`
@@ -53,7 +53,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 01/12/2026: cập nhật đánh giá 3.547 món + 136 món chuyển ô Vớ ↔ Phụ kiện chân theo file thuộc tính; thêm 250 món mới.
 
 ## Đang chờ
-- **Đẩy phần số thật tính điểm** khi chủ web duyệt ("đẩy điểm").
+- ~~Đẩy phần số thật tính điểm~~: đã đẩy 13/12/2026.
 - **Đồ chưa về bản Việt (12 bộ):** Ước Nguyện Hư Không, Tiếng Vọng Hư Vô, Ánh Sáng Pha Lê, Lưu Ly Huy Hoàng, Hồi Kết Huyết Nguyệt, Khế Ước Đỏ Thẫm, Tiệc Trà Thỏ Đen, Bình Minh Sương Giá, Lông Vũ Đuổi Gió, Nhà Hát Kỳ Ảo, Kỳ Ngộ Ngày Xuân, Thanh Âm Sóng Biển → chờ file thuộc tính mới.
 - Món lệch nhiều cần kiểm bậc trong game: Bài Ca Tình Bạn (−7%).
 - 16 hồn chưa có trong file hồn (Gửi Gắm Nỗi Nhớ, Bức Màn Truy Tầm, Tim Đèn Sáng Mãi…).
