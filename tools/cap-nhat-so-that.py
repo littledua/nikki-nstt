@@ -65,6 +65,9 @@ def main():
                 w = a['w'] if a and a.get('w') else None; tags = [(t[0], t[1]) for t in TAG_AI.get(ma, [])]; continue
             mi = re.match(r'#\d+ .* \(id (\d+)\): ([\d.]+)$', l.strip())
             if mi:
+                lo = TEN_O.get(loai, loai)
+                if w is not None and lo in O:
+                    ds = DS.setdefault((id(w), O.index(lo)), [w, tags, [], set()]); ds[2].append(float(mi.group(2).replace('.', ''))); ds[3].add(int(mi.group(1)))
                 if w is not None and int(mi.group(1)) in MON: diem[int(mi.group(1))].append((w, tags, float(mi.group(2).replace('.', ''))))
                 elif w is not None: bo_qua['web chưa có món (theo mã)'] += 1
                 continue
@@ -89,6 +92,8 @@ def main():
             c = [x.strip() for x in l.split('|')]
             if len(c) >= 8: them(c[3], c[4], w, tags, float(c[7].replace('.', '').replace(',', '.')))
         chia()
+    DS_O = collections.defaultdict(list)
+    for (_, o), v in DS.items(): DS_O[o].append(v)
     kq, tag_them = {}, collections.defaultdict(set)
     for mid, L in diem.items():
         m = MON[mid]; co = CO.get(O[m[2]], CO_TS) if m[2] < d['so_do_chinh'] else CO_TS
@@ -100,13 +105,24 @@ def main():
         cac_tag = sorted({t[0] for _, tags, _ in L for t in tags})
         co_tag = {t for t in cac_tag if mid in TM.get(t, set())}
 
+        # ải đủ top 20 mà món KHÔNG có tên trong danh sách → điểm ở ải đó phải dưới món #20
+        vang = [(np.array([w[i] * co * HE_SO for i in cols]), sum(t[1] / 2 * co for t in tags if mid in TM.get(t[0], set())), min(Ls))
+                for (w, tags, Ls, co_ten) in DS_O.get(m[2], []) if len(Ls) >= 20 and mid not in co_ten]
+
         def giai(tap):
             off = np.array([sum(t[1] for t in tags if t[0] in tap) / 2 * co for _, tags, _ in L])
             use = [j for j in range(len(L)) if X[j].any()]
             vv = v0.copy()
             if use:
-                A = X[use]; lam = 1e-3 * np.mean(np.sum(A * A, axis=1)) ** 0.5
-                vv = lsq_linear(np.vstack([A, lam * np.eye(len(cols))]), np.concatenate([y[use] - off[use], lam * v0]), bounds=(lo, hi)).x
+                A = X[use]; lam = 1e-3 * np.mean(np.sum(A * A, axis=1)) ** 0.5; them_A, them_y = [], []
+                sai = lambda v: float(np.max(np.abs(X[use] @ v + off[use] - y[use]) / y[use]))
+                for k in range(4):
+                    v1 = lsq_linear(np.vstack([A, lam * np.eye(len(cols))] + them_A), np.concatenate([y[use] - off[use], lam * v0] + them_y), bounds=(lo, hi)).x
+                    if k and sai(v1) > max(0.01, sai(vv)): break  # điều kiện "dưới món #20" làm lệch điểm đo → bỏ, giữ nghiệm trước
+                    vv = v1
+                    vi = [(x, tg, sn) for x, tg, sn in vang if x @ vv + tg > sn]
+                    if not vi: break
+                    for x, tg, sn in vi: them_A.append(x[None, :] * 3); them_y.append(np.array([(sn - tg) * 0.995 * 3]))
             return vv, off, float(np.max(np.abs(X @ vv + off - y) / y))
         v, off, loi = giai(co_tag)
         for _ in range(3):  # bật / tắt từng tag nếu làm lệch giảm rõ
@@ -128,11 +144,13 @@ def main():
                 if mid not in TM.get(t, set()): tag_them[t].add(mid)
     ha = {}  # món chưa có số thật: hệ số hạ (vì không lọt top 20 dù bậc ước tính đáng lẽ lọt)
     for (_, o), (w, tags, L, co_ten) in DS.items():
-        if tags or len(L) < 20: continue  # chỉ dùng ải không có tag và đủ top 20
+        if len(L) < 20: continue  # chỉ dùng ô đủ top 20 (tag tính theo danh sách tag hiện có)
         san = min(L); co = CO.get(O[o], CO_TS) if o < d['so_do_chinh'] else CO_TS
         for m in M_O[o]:
             if m[0] in co_ten or (m[0] in kq and kq[m[0]][2] <= 0.02) or re.search('[\u3400-\u9fff]', m[1]): continue
             uoc = sum(BAC.get(ch, 0) * w[i] for i, ch in enumerate(m[3])) * co * HE_SO
+            tg = sum(t[1] / 2 * co for t in tags if m[0] in TM.get(t[0], set()))
+            if uoc + tg > san and uoc > 0: ha[m[0]] = min(ha.get(m[0], 1), max(0.05, (san - tg) / uoc * 0.995)); continue
             if uoc > san: ha[m[0]] = min(ha.get(m[0], 1), san / uoc * 0.995)
     print('Món chưa có số thật bị hạ vì không lọt top 20:', len(ha))
     E = np.array([k[2] for k in kq.values()])
