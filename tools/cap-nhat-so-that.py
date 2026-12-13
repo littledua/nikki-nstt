@@ -22,6 +22,9 @@ TEN_O = {'Khoác': 'Áo khoác', 'Mặt': 'Trang điểm'}
 TEN_PC = {'Lộng lẫy': 'Quý phái'}
 
 
+CHIA_TEN = '--chia-trung-ten' in sys.argv  # chỉ bật khi không có file có mã món (dễ đảo số giữa 2 món trùng tên)
+
+
 def main():
     if len(sys.argv) < 2: print(__doc__); return
     ghi = '--ghi' in sys.argv
@@ -42,6 +45,7 @@ def main():
         ds = DS.setdefault((id(w), O.index(loai)), [w, tags, [], set()]); ds[2].append(s); ds[3].update(m[0] for m in cand)
         if not cand: bo_qua['web chưa có món'] += 1; return
         if len(cand) == 1: diem[cand[0][0]].append((w, tags, s)); return
+        if not CHIA_TEN: bo_qua['trùng tên (bỏ qua, file không có mã)'] += 1; return
         cho[(ten, O.index(loai))].append((w, tags, s))  # trùng tên cùng ô: gom lại, chia khi hết ải
 
     def chia():  # món trùng tên cùng ô trong 1 ải: điểm cao nhất → món có bậc mạnh nhất (bậc bằng nhau thì theo mã), lần lượt
@@ -55,6 +59,15 @@ def main():
         ma = w = None; tags = []; loai = None
         for l in open(f, encoding='utf-8-sig'):
             if l.startswith('==='): chia()
+            mc = re.match(r'CHẶNG \d+ - ẢI (\S+):', l.strip())
+            if mc:  # file Hội Stylist có mã món: "CHẶNG 1 - ẢI 1-1: Tên (g1001)" rồi "#1 Tên (id 14071): 3.049"
+                ma = mc.group(1); a = next((x for x in J['ai'] if x['ma'] == ma), None)
+                w = a['w'] if a and a.get('w') else None; tags = [(t[0], t[1]) for t in TAG_AI.get(ma, [])]; continue
+            mi = re.match(r'#\d+ .* \(id (\d+)\): ([\d.]+)$', l.strip())
+            if mi:
+                if w is not None and int(mi.group(1)) in MON: diem[int(mi.group(1))].append((w, tags, float(mi.group(2).replace('.', ''))))
+                elif w is not None: bo_qua['web chưa có món (theo mã)'] += 1
+                continue
             if l.startswith('=== ẢI'):  # file ải hội: "=== ẢI 1-1 | … | hệ số: … ==="
                 ma = l.split('|')[0].split()[-1]; w = [0] * 10
                 for x in re.search(r'hệ số: ([^|]*)', l).group(1).split(','):

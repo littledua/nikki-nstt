@@ -4176,7 +4176,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       /* trọng số + tag theo bản VN (bà gửi 02/12/2026): món có tag được cộng (điểm tag ÷ 2) × hệ số ô, đo khớp 140 ải */
       var w = a.w ? a.w.slice() : wTuPc(a.pc || []), tm = {}; w.tagDiem = 1;
       (a.tag || []).forEach(function (t) { var ma = t[0] || t, v = t[1] || TAG_DIEM * 2; ((HOI_TAG[ma] || {}).mon || []).forEach(function (m) { tm[m] = (tm[m] || 0) + v / 2; }); });
-      w.tagMon = tm;
+      w.tagMon = tm; w.do = a.do; w.san = a.san; /* điểm đo top 20 (đã gồm tag): lấy đúng điểm, món ngoài danh sách xếp dưới — bà chốt 13/12/2026 */
       return { ten: 'Ải hội ' + a.ma + (a.ten ? ' · ' + a.ten : ''), w: w, loai: 'Ải hội', tag: (a.tag || []).map(function (t) { return tagTen(t[0] || t) + (t[1] ? ' +' + fmt(t[1]) : ''); }), tagMon: tm, uocTinh: !a.w };
     }
     var c = chuDe();
