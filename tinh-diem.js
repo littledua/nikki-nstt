@@ -34,6 +34,9 @@
       var o = duLieu.o[r[2]];
       var diem = [];
       for (var k = 0; k < 10; k++) diem.push(BAC[r[3].charAt(k)] || 0);
+      /* cột 5: số thật từng thuộc tính (tools/cap-nhat-so-that.py giải từ điểm đo), theo thứ tự các thuộc tính có bậc; có thì dùng thay cho bậc */
+      if (Array.isArray(r[4])) { var q = 0; for (var j = 0; j < 10; j++) if (r[3].charAt(j) !== '.') diem[j] = r[4][q++] || diem[j]; }
+      else if (r[4]) for (var j2 = 0; j2 < 10; j2++) diem[j2] *= r[4];
       var m = { ma: r[0], ten: r[1], o: o, trangSuc: r[2] >= duLieu.so_do_chinh, diem: diem, chu: r[3] };
       if (/[\u3400-\u9fff]/.test(r[1])) m.tamAn = true; /* tên tiếng Trung = đồ chưa về bản Việt: tạm không xếp hạng / gợi ý (bà dặn 06/12/2026), về VN có tên Việt thì tự xếp lại */
       kho.mon[m.ma] = m;
@@ -165,8 +168,9 @@
   var THUONG_TIM = { 1: 50, 2: 450, 3: 850, 4: 1225, 5: 1500 }; /* 1 tim chưa đo được, tạm ước */
   function diemHon(hon, trongSo) {
     var g = 0;
-    for (var k = 0; k < 10; k++) g += (BAC[hon.chu.charAt(k)] || 0) * (trongSo[k] || 0);
-    return Math.round(0.4 * g * HE_SO_HIEN_THI + (THUONG_TIM[hon.tim] || 0));
+    var q = 0; /* hon.so: số thật từng thuộc tính, hon.thuong: thưởng riêng (giải từ điểm đo); không có thì dùng bậc + thưởng theo tim */
+    for (var k = 0; k < 10; k++) { if (hon.chu.charAt(k) === '.') continue; g += ((hon.so && hon.so[q]) || BAC[hon.chu.charAt(k)] || 0) * (trongSo[k] || 0); q++; }
+    return Math.round(0.4 * g * HE_SO_HIEN_THI + (hon.thuong != null ? hon.thuong : (THUONG_TIM[hon.tim] || 0)));
   }
   var TinhDiem = { diemHon: diemHon, taoKho: taoKho, chamMon: chamMon, chamBo: chamBo, diemHienThi: diemHienThi, phoiBo: phoiBo, heSoTrangSuc: heSoTrangSuc, docTuDo: docTuDo };
   if (typeof module !== 'undefined' && module.exports) module.exports = TinhDiem;
