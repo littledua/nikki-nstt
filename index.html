@@ -3992,7 +3992,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261213f';
+  var BAN = '20261213h';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -4032,7 +4032,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   var CHU = { C: 'C', B: 'B', A: 'A', S: 'S', X: 'SS', Z: 'SSS' };
 
   /* ================= PHỐI ĐỒ ================= */
-  var PD = { cd: LS.get('cd', ''), q: '', itTs: true, ov: {}, mo: null, kq: null, moTs: false, nguon: LS.get('nguon', 'tu') }; /* nguon: 'tu' tủ đồ của bạn / 'full' toàn bộ đồ */
+  var PD = { cd: LS.get('cd', ''), q: '', itTs: false /* luôn đeo đủ trang sức, không bỏ bớt (bà chốt 13/12/2026) */, ov: {}, mo: null, kq: null, moTs: false, nguon: LS.get('nguon', 'tu') }; /* nguon: 'tu' tủ đồ của bạn / 'full' toàn bộ đồ */
   function chuDe() {
     var ds = KHO.khuThiDau, c = ds.filter(function (x) { return x.ten === PD.cd; })[0];
     if (!c) { c = ds[0]; PD.cd = c.ten; }
