@@ -65,3 +65,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 13/12/2026: Tường Vi Kính Hoa chuyển thành bộ chính của Big Kỷ Niệm 11 Năm - Dao Dạ Mộng Đàm (du-doan.txt). Góp ý lọc Kho đồ theo cách nhận: bà chốt KHÔNG làm.
 - 13/12/2026: Tích KC đổi logic (bà chốt): sự kiện sớm nhất luôn tiêu trước; đủ thì trừ đúng số cần, thiếu thì coi như tiêu hết số đang có, sự kiện sau tích lại từ 0.
 - 13/12/2026: thêm skill karpathy-guidelines vào .claude/skills (quy tắc: nghĩ trước khi code, làm gọn, sửa đúng chỗ, có cách kiểm tra). Quy tắc trong CLAUDE.md vẫn được ưu tiên.
+- 13/12/2026: ĐÃ ĐẨY điểm số thật lên web (commit 2eff1c61: du-lieu.json, hon.json, ai-hoi.json, tinh-diem.js). Kiểm Noel Đoàn Viên 31 món: lệch TB 0,37% (trước 2,74%). Còn 3 món trùng tên lệch >1%: Vớ Lông Cừu 1,2%, Trăng Sao Lấp Lánh 5,1%, Giấc Mơ Ngọt Ngào 3,2% → cần xem tiếp. tools/cap-nhat-so-that.py chỉ để ở nhánh dev.
