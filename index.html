@@ -4032,7 +4032,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   var CHU = { C: 'C', B: 'B', A: 'A', S: 'S', X: 'SS', Z: 'SSS' };
 
   /* ================= PHỐI ĐỒ ================= */
-  var PD = { cd: LS.get('cd', ''), q: '', itTs: true, ov: {}, mo: null, kq: null, moTs: false, nguon: LS.get('nguon', 'tu') }; /* nguon: 'tu' tủ đồ của bạn / 'full' toàn bộ đồ */
+  var PD = { cd: LS.get('cd', ''), q: '', itTs: false /* luôn đeo đủ trang sức, không bỏ bớt (bà chốt 13/12/2026) */, ov: {}, mo: null, kq: null, moTs: false, nguon: LS.get('nguon', 'tu') }; /* nguon: 'tu' tủ đồ của bạn / 'full' toàn bộ đồ */
   function chuDe() {
     var ds = KHO.khuThiDau, c = ds.filter(function (x) { return x.ten === PD.cd; })[0];
     if (!c) { c = ds[0]; PD.cd = c.ten; }
