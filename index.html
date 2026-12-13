@@ -2147,7 +2147,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
             (hai ? '<span class="kckq ' + (r.du ? 'ok' : 'no') + '">Ngày đầu: ' + kqMot(r.du, r.coLuc, r.m.kc, r.thieu, r.them) + '</span><span class="kckq ' + (r.du2 ? 'ok' : 'no') + '">Ngày cuối: ' + kqMot(r.du2, r.coLuc2, r.m.kc2, r.thieu2, r.them2) + '</span>' : '<span class="kckq">' + kqMot(r.du, r.coLuc, r.m.kc, r.thieu, r.them) + '</span>') + '</div>' +
             '<button type="button" class="kcx" data-kcxoa="' + r.m.i + '" aria-label="Bỏ sự kiện này">✕</button></div>';
         }).join('') + '</div>' +
-        '<details class="kcadd"' + (muc.length ? '' : ' open') + '><summary>＋ Thêm sự kiện để dành</summary>' +
+        '<details class="kcadd"' + (muc.length && !KC_ADD_MO ? '' : ' open') + '><summary>＋ Thêm sự kiện để dành</summary>' +
           (sap.length ? '<p class="lbl" style="margin:10px 0 6px">Đang mở và sắp mở trong lịch</p><div class="evyears">' + sap.map(function (e, i) { return '<button type="button" data-kcsap="' + i + '">' + esc(e.ten) + ' · ' + (e.mo ? 'đang mở, đóng ' : '') + esc(e.ngay) + (e.kc ? ' · khoảng ' + (e.kc2 ? fmt(e.kc) + '–' + fmt(e.kc2) : fmt(e.kc)) + ' KC' : '') + '</button>'; }).join('') + '</div>' : '') +
           '<p class="lbl" style="margin:10px 0 6px">Dự đoán theo bản Trung (ra ở VN sau khoảng 1 năm)</p><p class="muted small" style="margin:0 0 6px">Tên, chi phí và gói nạp (nếu có) lấy theo bản Trung. Khi về bản Việt, tên và số tiền có thể chênh một chút, ngày ra mắt cũng có thể lệch vài ngày.</p>' + ddHtml(now) +
           '<p class="lbl" style="margin:12px 0 6px">Hoặc tự nhập</p><div class="kcnhap"><input type="text" id="kcTen" placeholder="Tên sự kiện"><input type="text" id="kcNgay" inputmode="numeric" data-ngay maxlength="10" placeholder="Ngày mở, vd 15/01/2027"><input type="number" min="0" inputmode="numeric" id="kcCan" placeholder="KC ngày đầu"><input type="number" min="0" inputmode="numeric" id="kcCan2" placeholder="KC ngày cuối (nếu có)"><button type="button" class="btn primary" id="kcThem">Thêm</button></div><p class="small" id="kcLoi" style="color:var(--warn);margin:6px 0 0"></p>' +
@@ -2156,6 +2156,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   /* Dự đoán theo bản Trung: file du-doan.txt (Tên | Loại | Ngày mở dự kiến VN | Bộ đồ | Tổng KC | mốc=số; …) */
   var DD = null, ddTai = false, DD_TXT = null;
+  var KC_ADD_MO = false; /* nhớ khung "Thêm sự kiện để dành" đang mở, để bấm Xem thêm / vẽ lại không bị thu lại (góp ý 10/12/2026) */
+  document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('kcadd')) KC_ADD_MO = e.target.open; }, true);
   function ddNap() {
     if (DD || ddTai) return; ddTai = true;
     (DD_TXT != null ? Promise.resolve(DD_TXT) : document.body.classList.contains('admin-mode') ? docMoi('du-doan.txt') : fetch('du-doan.txt?v=' + BAN).then(function (r) { return r.ok ? r.text() : ''; })).then(function (t) {
@@ -2349,7 +2351,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var tx = e.target.closest('[data-evxem]');
     if (tx && !e.target.closest('a, summary, details, [data-more], [data-ddxem]')) { evXem(+tx.dataset.evxem); return; }
     var xem = e.target.closest('[data-ddxem]'); if (xem) { ddXem(+xem.dataset.ddxem, !!xem.dataset.lich, !!xem.dataset.cb); if (DD[+xem.dataset.ddxem]) track('bam', 'chi-tiet-sap', ddMa(DD[+xem.dataset.ddxem])); return; }
-    if (e.target.closest('#ddThem')) { DD_HIEN += 10; kcVe(); return; }
+    if (e.target.closest('#ddThem')) { DD_HIEN += 10; KC_ADD_MO = true; var y = window.scrollY; kcVe(); window.scrollTo(0, y); return; }
     var b = e.target.closest('#kcThemNguon,#kcThem,[data-kcxoa],[data-kcxoang],[data-kcsap]'); if (!b) return;
     if (b.id === 'kcThemNguon') KC.nguon.push({ ten: 'Nguồn mới', so: 0, ky: 'ngay', bat: true });
     else if (b.hasAttribute('data-kcxoang')) KC.nguon.splice(+b.dataset.kcxoang, 1);
@@ -3989,7 +3991,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261210a';
+  var BAN = '20261213a';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
