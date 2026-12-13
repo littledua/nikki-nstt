@@ -11,6 +11,15 @@ Khi được nhờ làm tính năng mới (hoặc thay đổi lớn về giao di
 
 Sửa lỗi nhỏ, sửa chữ, chỉnh dữ liệu theo yêu cầu rõ ràng thì làm luôn, không cần qua các bước trên.
 
+## Cách viết code (6 bước, bà chốt 13/12/2026)
+
+1. **Làm rõ giả định:** yêu cầu chưa rõ → liệt kê các cách hiểu → hỏi lại → rồi mới làm.
+2. **Thu gọn phạm vi:** code càng ngắn càng tốt (200 dòng rút được còn 50 thì rút).
+3. **Chỉ sửa đúng chỗ cần:** ít thay đổi nhất có thể, mỗi dòng sửa phải có lý do cụ thể.
+4. **Chỉ dọn code thừa do chính mình tạo ra:** thấy code thừa có sẵn thì báo, không tự xóa.
+5. **Biến yêu cầu thành bài kiểm tra:** tạo bài thử tái hiện lỗi, có tiêu chí Đạt / Chưa đạt rõ ràng.
+6. **Vòng lặp kiểm chứng:** lập kế hoạch → viết code → kiểm tra → chưa đạt thì làm lại → đạt mới đẩy lên.
+
 ## Ghi chú đã chốt
 
 - Mọi kết quả, quyết định chủ web đã chốt, số liệu đo/kiểm và việc đang chờ: **luôn tự cập nhật vào `GHI-CHU-DA-CHOT.md`** mỗi khi làm xong một việc hoặc có điều mới được chốt (không đợi nhắc).
