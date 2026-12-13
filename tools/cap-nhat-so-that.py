@@ -15,7 +15,7 @@ import numpy as np
 from scipy.optimize import lsq_linear
 
 BAC = {'C': 94, 'B': 131.5, 'A': 165, 'S': 210, 'X': 270, 'Z': 330}
-KHOANG = {'C': (40, 120), 'B': (105, 155), 'A': (140, 196), 'S': (180, 250), 'X': (230, 320), 'Z': (290, 440)}
+KHOANG = {'C': (40, 120), 'B': (105, 155), 'A': (140, 196), 'S': (180, 250), 'X': (230, 320), 'Z': (290, 600)}
 CO = {'Tóc': 1, 'Đầm': 4, 'Áo khoác': 0.4, 'Áo': 2, 'Quần': 2, 'Vớ': 0.6, 'Phụ kiện chân': 0.59, 'Giày': 0.81, 'Trang điểm': 0.2}  # phải khớp tinh-diem.js
 CO_TS, HE_SO = 0.4, 0.332
 TEN_O = {'Khoác': 'Áo khoác', 'Mặt': 'Trang điểm'}
@@ -95,48 +95,61 @@ def main():
     DS_O = collections.defaultdict(list)
     for (_, o), v in DS.items(): DS_O[o].append(v)
     kq, tag_them = {}, collections.defaultdict(set)
+    DOI = [1, 0, 3, 2, 5, 4, 7, 6, 9, 8]; doi_chu = {}  # cặp thuộc tính đối nhau
     for mid, L in diem.items():
         m = MON[mid]; co = CO.get(O[m[2]], CO_TS) if m[2] < d['so_do_chinh'] else CO_TS
-        cols = [i for i, ch in enumerate(m[3]) if ch != '.']
-        X = np.array([[w[i] * co * HE_SO for i in cols] for w, _, _ in L]); y = np.array([s for *_, s in L])
-        v0 = np.array([BAC[m[3][i]] for i in cols], float); v = v0.copy()
-        lo = [KHOANG[m[3][i]][0] for i in cols]; hi = [KHOANG[m[3][i]][1] for i in cols]
-        # tag là thuộc tính của MÓN (có hay không), giống nhau ở mọi ải: chọn tập tag của món cho khớp nhất
-        cac_tag = sorted({t[0] for _, tags, _ in L for t in tags})
-        co_tag = {t for t in cac_tag if mid in TM.get(t, set())}
+        def xu_ly(chu):
+            cols = [i for i, ch in enumerate(chu) if ch != '.']
+            X = np.array([[w[i] * co * HE_SO for i in cols] for w, _, _ in L]); y = np.array([s for *_, s in L])
+            v0 = np.array([BAC[chu[i]] for i in cols], float); v = v0.copy()
+            lo = [KHOANG[chu[i]][0] for i in cols]; hi = [KHOANG[chu[i]][1] for i in cols]
+            # tag là thuộc tính của MÓN (có hay không), giống nhau ở mọi ải: chọn tập tag của món cho khớp nhất
+            cac_tag = sorted({t[0] for _, tags, _ in L for t in tags})
+            co_tag = {t for t in cac_tag if mid in TM.get(t, set())}
 
-        # ải đủ top 20 mà món KHÔNG có tên trong danh sách → điểm ở ải đó phải dưới món #20
-        vang = [(np.array([w[i] * co * HE_SO for i in cols]), sum(t[1] / 2 * co for t in tags if mid in TM.get(t[0], set())), min(Ls))
-                for (w, tags, Ls, co_ten) in DS_O.get(m[2], []) if len(Ls) >= 20 and mid not in co_ten]
+            # ải đủ top 20 mà món KHÔNG có tên trong danh sách → điểm ở ải đó phải dưới món #20
+            vang = [(np.array([w[i] * co * HE_SO for i in cols]), sum(t[1] / 2 * co for t in tags if mid in TM.get(t[0], set())), min(Ls))
+                    for (w, tags, Ls, co_ten) in DS_O.get(m[2], []) if len(Ls) >= 20 and mid not in co_ten]
 
-        def giai(tap):
-            off = np.array([sum(t[1] for t in tags if t[0] in tap) / 2 * co for _, tags, _ in L])
-            use = [j for j in range(len(L)) if X[j].any()]
-            vv = v0.copy()
-            if use:
-                A = X[use]; lam = 1e-3 * np.mean(np.sum(A * A, axis=1)) ** 0.5; them_A, them_y = [], []
-                sai = lambda v: float(np.max(np.abs(X[use] @ v + off[use] - y[use]) / y[use]))
-                for k in range(4):
-                    v1 = lsq_linear(np.vstack([A, lam * np.eye(len(cols))] + them_A), np.concatenate([y[use] - off[use], lam * v0] + them_y), bounds=(lo, hi)).x
-                    if k and sai(v1) > max(0.01, sai(vv)): break  # điều kiện "dưới món #20" làm lệch điểm đo → bỏ, giữ nghiệm trước
-                    vv = v1
-                    vi = [(x, tg, sn) for x, tg, sn in vang if x @ vv + tg > sn]
-                    if not vi: break
-                    for x, tg, sn in vi: them_A.append(x[None, :] * 3); them_y.append(np.array([(sn - tg) * 0.995 * 3]))
-            return vv, off, float(np.max(np.abs(X @ vv + off - y) / y))
-        v, off, loi = giai(co_tag)
-        for _ in range(3):  # bật / tắt từng tag nếu làm lệch giảm rõ
-            doi = False
-            for t in cac_tag:
-                tap = co_tag ^ {t}; v2, off2, loi2 = giai(tap)
-                if loi2 < loi * 0.5 and loi > 0.01:
-                    co_tag, v, off, loi, doi = tap, v2, off2, loi2, True
-            if not doi: break
-        if loi > 0.01 and len(cac_tag) <= 8:  # vẫn lệch: thử mọi tổ hợp tag (đổi 2 tag một lúc, vd danh sách cũ ghi nhầm tag)
-            for r in range(len(cac_tag) + 1):
-                for tap in itertools.combinations(cac_tag, r):
-                    v2, off2, loi2 = giai(set(tap))
-                    if loi2 < loi: co_tag, v, off, loi = set(tap), v2, off2, loi2
+            def giai(tap):
+                off = np.array([sum(t[1] for t in tags if t[0] in tap) / 2 * co for _, tags, _ in L])
+                use = [j for j in range(len(L)) if X[j].any()]
+                vv = v0.copy()
+                if use:
+                    A = X[use]; lam = 1e-3 * np.mean(np.sum(A * A, axis=1)) ** 0.5; them_A, them_y = [], []
+                    sai = lambda v: float(np.max(np.abs(X[use] @ v + off[use] - y[use]) / y[use]))
+                    for k in range(4):
+                        v1 = lsq_linear(np.vstack([A, lam * np.eye(len(cols))] + them_A), np.concatenate([y[use] - off[use], lam * v0] + them_y), bounds=(lo, hi)).x
+                        if k and sai(v1) > max(0.01, sai(vv)): break  # điều kiện "dưới món #20" làm lệch điểm đo → bỏ, giữ nghiệm trước
+                        vv = v1
+                        vi = [(x, tg, sn) for x, tg, sn in vang if x @ vv + tg > sn]
+                        if not vi: break
+                        for x, tg, sn in vi: them_A.append(x[None, :] * 3); them_y.append(np.array([(sn - tg) * 0.995 * 3]))
+                return vv, off, float(np.max(np.abs(X @ vv + off - y) / y))
+            v, off, loi = giai(co_tag)
+            for _ in range(6):  # bật / tắt từng tag nếu làm lệch giảm rõ
+                doi = False
+                for t in cac_tag:
+                    tap = co_tag ^ {t}; v2, off2, loi2 = giai(tap)
+                    if loi2 < loi * 0.9 and loi > 0.01:  # bỏ / thêm từng tag nếu lệch giảm (nhiều tag sai thì giảm dần)
+                        co_tag, v, off, loi, doi = tap, v2, off2, loi2, True
+                if not doi: break
+            if loi > 0.01 and len(cac_tag) <= 8:  # vẫn lệch: thử mọi tổ hợp tag (đổi 2 tag một lúc, vd danh sách cũ ghi nhầm tag)
+                for r in range(len(cac_tag) + 1):
+                    for tap in itertools.combinations(cac_tag, r):
+                        v2, off2, loi2 = giai(set(tap))
+                        if loi2 < loi: co_tag, v, off, loi = set(tap), v2, off2, loi2
+            return v, off, loi, co_tag, X, y
+        v, off, loi, co_tag, X, y = xu_ly(m[3])
+        if loi > 0.01:  # vẫn lệch: thử đảo phe 1–2 thuộc tính (dữ liệu ghi nhầm vd Trong sáng ↔ Gợi cảm)
+            cac = [i for i, ch in enumerate(m[3]) if ch != '.' and m[3][DOI[i]] == '.']
+            for r in (1, 2):
+                for bo in itertools.combinations(cac, r):
+                    c2 = list(m[3])
+                    for i in bo: c2[DOI[i]], c2[i] = c2[i], '.'
+                    c2 = ''.join(c2); kq2 = xu_ly(c2)
+                    if kq2[2] < loi * 0.5 and kq2[2] <= 0.01: v, off, loi, co_tag, X, y = kq2; doi_chu[mid] = c2
+                if mid in doi_chu: break
         e = np.abs(X @ v + off - y) / y
         kq[mid] = (v, len(L), float(e.max()))
         if e.max() <= 0.01 and mid not in tu_chia:  # món trùng tên: chỉ lấy số, không suy tag (dễ gán nhầm)
@@ -147,7 +160,7 @@ def main():
         if len(L) < 20: continue  # chỉ dùng ô đủ top 20 (tag tính theo danh sách tag hiện có)
         san = min(L); co = CO.get(O[o], CO_TS) if o < d['so_do_chinh'] else CO_TS
         for m in M_O[o]:
-            if m[0] in co_ten or (m[0] in kq and kq[m[0]][2] <= 0.02) or re.search('[\u3400-\u9fff]', m[1]): continue
+            if m[0] in co_ten or m[0] in diem or re.search('[\u3400-\u9fff]', m[1]): continue  # món có điểm đo thì không hạ
             uoc = sum(BAC.get(ch, 0) * w[i] for i, ch in enumerate(m[3])) * co * HE_SO
             tg = sum(t[1] / 2 * co for t in tags if m[0] in TM.get(t[0], set()))
             if uoc + tg > san and uoc > 0: ha[m[0]] = min(ha.get(m[0], 1), max(0.05, (san - tg) / uoc * 0.995)); continue
@@ -164,7 +177,10 @@ def main():
             vals = [int(round(x)) for x in kq[m[0]][0]]
             if len(m) > 4: m[4] = vals
             else: m.append(vals)
+    print('Món đổi phe thuộc tính (dữ liệu ghi nhầm):', len(doi_chu))
     for m in d['mon']:
+        if m[0] in doi_chu: m[3] = doi_chu[m[0]]
+        if m[0] in diem and len(m) > 4 and not isinstance(m[4], list): m.pop(4)  # bỏ hệ số hạ cũ của món có điểm đo
         if m[0] in ha and not (len(m) > 4 and isinstance(m[4], list)):
             if len(m) > 4: m[4] = round(ha[m[0]], 3)
             else: m.append(round(ha[m[0]], 3))
