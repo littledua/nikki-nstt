@@ -15,7 +15,7 @@ import numpy as np
 from scipy.optimize import lsq_linear
 
 BAC = {'C': 94, 'B': 131.5, 'A': 165, 'S': 210, 'X': 270, 'Z': 330}
-KHOANG = {'C': (50, 113), 'B': (113, 148), 'A': (148, 188), 'S': (188, 240), 'X': (240, 300), 'Z': (300, 420)}
+KHOANG = {'C': (40, 120), 'B': (105, 155), 'A': (140, 196), 'S': (180, 250), 'X': (230, 320), 'Z': (290, 440)}
 CO = {'Tóc': 1, 'Đầm': 4, 'Áo khoác': 0.4, 'Áo': 2, 'Quần': 2, 'Vớ': 0.6, 'Phụ kiện chân': 0.59, 'Giày': 0.81, 'Trang điểm': 0.2}  # phải khớp tinh-diem.js
 CO_TS, HE_SO = 0.4, 0.332
 TEN_O = {'Khoác': 'Áo khoác', 'Mặt': 'Trang điểm'}
@@ -30,20 +30,31 @@ def main():
     TM = {k: set(v['mon']) for k, v in J['tag'].items()}
     M = collections.defaultdict(list)
     for m in d['mon']: M[(m[1], m[2])].append(m)
-    MON = {m[0]: m for m in d['mon']}
-    diem = collections.defaultdict(list); bo_qua = collections.Counter()
+    MON = {m[0]: m for m in d['mon']}; M_O = collections.defaultdict(list)
+    for m in d['mon']: M_O[m[2]].append(m)
+    diem = collections.defaultdict(list); bo_qua = collections.Counter(); cho = collections.defaultdict(list); tu_chia = set(); DS = {}  # DS: (ải, ô) → [hệ số, tag, điểm các món trong top, mã các món có tên trong top]
     KTD = {c['ten']: c for c in d['khu_thi_dau']}
 
     def them(ten, loai, w, tags, s):
         loai = TEN_O.get(loai, loai)
         if loai not in O: bo_qua['không phải món đồ (' + loai + ')'] += 1; return
         cand = M.get((ten, O.index(loai)), [])
-        if len(cand) != 1: bo_qua['web chưa có món' if not cand else 'trùng tên'] += 1; return
-        diem[cand[0][0]].append((w, tags, s))
+        ds = DS.setdefault((id(w), O.index(loai)), [w, tags, [], set()]); ds[2].append(s); ds[3].update(m[0] for m in cand)
+        if not cand: bo_qua['web chưa có món'] += 1; return
+        if len(cand) == 1: diem[cand[0][0]].append((w, tags, s)); return
+        cho[(ten, O.index(loai))].append((w, tags, s))  # trùng tên cùng ô: gom lại, chia khi hết ải
+
+    def chia():  # món trùng tên cùng ô trong 1 ải: điểm cao nhất → món có bậc mạnh nhất (bậc bằng nhau thì theo mã), lần lượt
+        for k, L in cho.items():
+            cand = sorted(M[k], key=lambda m: (-sum(BAC.get(ch, 0) * L[0][0][i] for i, ch in enumerate(m[3])), m[0]))
+            for m, x in zip(cand, sorted(L, key=lambda x: -x[2])): diem[m[0]].append(x); tu_chia.add(m[0])
+            bo_qua['trùng tên (đã chia theo thứ hạng)'] += len(L)
+        cho.clear()
 
     for f in [x for x in sys.argv[1:] if not x.startswith('--')]:
         ma = w = None; tags = []; loai = None
         for l in open(f, encoding='utf-8-sig'):
+            if l.startswith('==='): chia()
             if l.startswith('=== ẢI'):  # file ải hội: "=== ẢI 1-1 | … | hệ số: … ==="
                 ma = l.split('|')[0].split()[-1]; w = [0] * 10
                 for x in re.search(r'hệ số: ([^|]*)', l).group(1).split(','):
@@ -64,6 +75,7 @@ def main():
                 them(m2.group(1).strip(), loai, w, tags, float(m2.group(2).replace('.', '').replace(',', '.'))); continue
             c = [x.strip() for x in l.split('|')]
             if len(c) >= 8: them(c[3], c[4], w, tags, float(c[7].replace('.', '').replace(',', '.')))
+        chia()
     kq, tag_them = {}, collections.defaultdict(set)
     for mid, L in diem.items():
         m = MON[mid]; co = CO.get(O[m[2]], CO_TS) if m[2] < d['so_do_chinh'] else CO_TS
@@ -98,9 +110,18 @@ def main():
                     if loi2 < loi: co_tag, v, off, loi = set(tap), v2, off2, loi2
         e = np.abs(X @ v + off - y) / y
         kq[mid] = (v, len(L), float(e.max()))
-        if e.max() <= 0.01:
+        if e.max() <= 0.01 and mid not in tu_chia:  # món trùng tên: chỉ lấy số, không suy tag (dễ gán nhầm)
             for t in co_tag:
                 if mid not in TM.get(t, set()): tag_them[t].add(mid)
+    ha = {}  # món chưa có số thật: hệ số hạ (vì không lọt top 20 dù bậc ước tính đáng lẽ lọt)
+    for (_, o), (w, tags, L, co_ten) in DS.items():
+        if tags or len(L) < 20: continue  # chỉ dùng ải không có tag và đủ top 20
+        san = min(L); co = CO.get(O[o], CO_TS) if o < d['so_do_chinh'] else CO_TS
+        for m in M_O[o]:
+            if m[0] in co_ten or (m[0] in kq and kq[m[0]][2] <= 0.02) or re.search('[\u3400-\u9fff]', m[1]): continue
+            uoc = sum(BAC.get(ch, 0) * w[i] for i, ch in enumerate(m[3])) * co * HE_SO
+            if uoc > san: ha[m[0]] = min(ha.get(m[0], 1), san / uoc * 0.995)
+    print('Món chưa có số thật bị hạ vì không lọt top 20:', len(ha))
     E = np.array([k[2] for k in kq.values()])
     print('Món có điểm đo: %d (điểm: %d)' % (len(kq), sum(k[1] for k in kq.values())))
     print('Khớp mọi điểm trong 1%%: %d · trong 2%%: %d · lệch hơn 2%%: %d' % ((E <= .01).sum(), (E <= .02).sum(), (E > .02).sum()))
@@ -112,6 +133,10 @@ def main():
             vals = [int(round(x)) for x in kq[m[0]][0]]
             if len(m) > 4: m[4] = vals
             else: m.append(vals)
+    for m in d['mon']:
+        if m[0] in ha and not (len(m) > 4 and isinstance(m[4], list)):
+            if len(m) > 4: m[4] = round(ha[m[0]], 3)
+            else: m.append(round(ha[m[0]], 3))
     for k, v in tag_them.items():
         if k in J['tag']: J['tag'][k]['mon'] = sorted(set(J['tag'][k]['mon']) | v)
     open('du-lieu.json', 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n')
