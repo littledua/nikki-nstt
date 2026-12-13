@@ -59,3 +59,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 16 hồn chưa có trong file hồn (Gửi Gắm Nỗi Nhớ, Bức Màn Truy Tầm, Tim Đèn Sáng Mãi…).
 - SP / kỹ năng Ải hội chưa tính.
 - Mở lại Khu Thi Đấu khi chủ web nói "mở KTĐ".
+
+- 10/12/2026: sửa lỗi form Sắp ra mắt (chọn Loại nhảy về Big Event, mất chữ; do ô lọc trùng id `fdLoai` → đổi thành `fdLocLoai`).
+- 13/12/2026: góp ý của Nei: Tích KC, bấm "Xem thêm" làm thu gọn khung "Thêm sự kiện để dành" → đã sửa, khung giữ mở (commit 4d961161).
+- Góp ý đang chờ bà quyết: Kho đồ thêm lọc theo cách nhận (đi add, kiểu từ hội, shop hội, nâng cấp, nạp hội, sk gạch đồ); "Tường Vi Kính Hoa là bộ chính trong Big 11/5 Dao Dạ Mộng Đàm".
