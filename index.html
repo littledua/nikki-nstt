@@ -2119,7 +2119,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       var co = (+KC.co || 0) + kcSan() + ngay * Math.max(0, Math.round((m.d - now) / DAY)) + kcLuc(now, m.d), conLai = co - daChi, conLai2 = co - daChi2;
       var du = conLai >= m.kc, du2 = conLai2 >= m.kc2, thieu = m.kc - conLai, thieu2 = m.kc2 - conLai2;
       var r = { m: m, coLuc: Math.floor(conLai), coLuc2: Math.floor(conLai2), du: du, du2: du2, thieu: Math.ceil(thieu), thieu2: Math.ceil(thieu2), them: ngay > 0 && !du ? Math.ceil(thieu / ngay) : 0, them2: ngay > 0 && !du2 ? Math.ceil(thieu2 / ngay) : 0 };
-      if (du) daChi += m.kc; if (du2) daChi2 += m.kc2; return r;
+      /* sự kiện trước luôn được tiêu trước: đủ thì trừ đúng số cần, thiếu thì coi như tiêu hết số đang có rồi tích lại từ 0 cho sự kiện sau (bà chốt 13/12/2026) */
+      daChi += du ? m.kc : Math.max(0, conLai); daChi2 += du2 ? m.kc2 : Math.max(0, conLai2); return r;
     });
     var nguon = KC.nguon.map(function (n, i) {
       return '<div class="kcng"><label class="check"><input type="checkbox" data-kcbat="' + i + '"' + (n.bat ? ' checked' : '') + '></label>' +
@@ -2152,7 +2153,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
           '<p class="lbl" style="margin:10px 0 6px">Dự đoán theo bản Trung (ra ở VN sau khoảng 1 năm)</p><p class="muted small" style="margin:0 0 6px">Tên, chi phí và gói nạp (nếu có) lấy theo bản Trung. Khi về bản Việt, tên và số tiền có thể chênh một chút, ngày ra mắt cũng có thể lệch vài ngày.</p>' + ddHtml(now) +
           '<p class="lbl" style="margin:12px 0 6px">Hoặc tự nhập</p><div class="kcnhap"><input type="text" id="kcTen" placeholder="Tên sự kiện"><input type="text" id="kcNgay" inputmode="numeric" data-ngay maxlength="10" placeholder="Ngày mở, vd 15/01/2027"><input type="number" min="0" inputmode="numeric" id="kcCan" placeholder="KC ngày đầu"><input type="number" min="0" inputmode="numeric" id="kcCan2" placeholder="KC ngày cuối (nếu có)"><button type="button" class="btn primary" id="kcThem">Thêm</button></div><p class="small" id="kcLoi" style="color:var(--warn);margin:6px 0 0"></p>' +
         '</details>' +
-        '<p class="basenote" style="margin-top:12px">Số KC là ước tính: sự kiện có 2 mức thì tính cả ngày đầu (giá cao) và ngày cuối (giá thấp); giả sử bạn tích đều mỗi ngày. Sự kiện xếp theo ngày, KC dùng cho sự kiện trước sẽ trừ đi trước khi tính sự kiện sau. Dữ liệu chỉ lưu trên máy bạn.</p></div></div>';
+        '<p class="basenote" style="margin-top:12px">Số KC là ước tính: sự kiện có 2 mức thì tính cả ngày đầu (giá cao) và ngày cuối (giá thấp); giả sử bạn tích đều mỗi ngày. Sự kiện xếp theo ngày, KC tiêu cho sự kiện trước sẽ trừ đi trước khi tính sự kiện sau (nếu sự kiện trước chưa đủ thì tính là tiêu hết số đang có, sự kiện sau tích lại từ đầu). Dữ liệu chỉ lưu trên máy bạn.</p></div></div>';
   }
   /* Dự đoán theo bản Trung: file du-doan.txt (Tên | Loại | Ngày mở dự kiến VN | Bộ đồ | Tổng KC | mốc=số; …) */
   var DD = null, ddTai = false, DD_TXT = null;
@@ -3991,7 +3992,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261213b';
+  var BAN = '20261213c';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
