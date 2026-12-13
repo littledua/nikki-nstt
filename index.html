@@ -1647,7 +1647,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       <div class="wide"><button type="submit" class="btn primary" id="gyGo">Gửi góp ý</button> <span class="muted small" id="gyNote" role="status"></span></div>
     </form>
   </dialog>
-<script src="tinh-diem.js?v=20261213d"></script>
+<script src="tinh-diem.js?v=20261213f"></script>
 <script>
 (function () {
   'use strict';
@@ -3992,7 +3992,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261213e';
+  var BAN = '20261213f';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -4182,7 +4182,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var c = chuDe();
     if (!(c.tag && c.tag.length)) return { ten: c.ten, w: c.w, loai: 'Khu Thi Đấu', tag: [] };
     /* Khu Thi Đấu có tag đặc biệt (game ghi +10.000 mỗi tag): cộng cho món có tag, dữ liệu tag từ tag-mon.json */
-    var w2 = c.w.slice(), tm2 = {}; w2.tagDiem = TAG_KTD;
+    var w2 = c.w.slice(), tm2 = {}; w2.tagDiem = TAG_KTD; w2.do = c.do; w2.san = c.san;
     c.tag.forEach(function (t) { ((TAG_RAW || {})[t] || { mon: [] }).mon.forEach(function (m) { tm2[m] = (tm2[m] || 0) + 1; }); });
     w2.tagMon = tm2;
     return { ten: c.ten, w: w2, loai: 'Khu Thi Đấu', tag: c.tag.map(function (t) { return ((TAG_RAW || {})[t] || {}).ten || t; }), tagMon: tm2 };
