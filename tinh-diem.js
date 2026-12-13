@@ -30,6 +30,7 @@
      Mỗi món: { ma, ten, o (tên ô), trangSuc (true/false), diem: [10 số] } */
   function taoKho(duLieu) {
     var kho = { pc: duLieu.pc, o: duLieu.o, mon: {}, theoO: {}, khuThiDau: duLieu.khu_thi_dau };
+    (duLieu.khu_thi_dau || []).forEach(function (c) { if (c.do) { c.w.do = c.do; c.w.san = c.san; } });
     duLieu.mon.forEach(function (r) {
       var o = duLieu.o[r[2]];
       var diem = [];
@@ -59,7 +60,12 @@
      (đo được: mỗi tag ≈ 5.000 × hệ số ô, vd tóc +5.000, đầm +20.000, phụ kiện +2.000) */
   function diemTag(mon, trongSo) { return trongSo.tagMon && trongSo.tagMon[mon.ma] ? trongSo.tagMon[mon.ma] * (trongSo.tagDiem || 0) * coO(mon) : 0; }
   /* Điểm món = điểm thuộc tính + điểm tag (giống cách game cộng: tag nằm trong điểm từng món, phụ kiện bị trừ theo số món) */
-  function chamMon(mon, trongSo) { return chamGoc(mon, trongSo) + diemTag(mon, trongSo) / HE_SO_HIEN_THI; }
+  /* trongSo.do: điểm đo top 20 của ải (mã → điểm hiển thị) → dùng đúng điểm đó; món ngoài danh sách luôn dưới món cuối (trongSo.san theo ô) — bà chốt 13/12/2026 */
+  function chamMon(mon, trongSo) {
+    if (trongSo.do && trongSo.do[mon.ma] != null) return trongSo.do[mon.ma] / HE_SO_HIEN_THI;
+    var v = chamGoc(mon, trongSo) + diemTag(mon, trongSo) / HE_SO_HIEN_THI, san = trongSo.san && trongSo.san[mon.o];
+    return san != null ? Math.min(v, (san - 1) / HE_SO_HIEN_THI) : v;
+  }
 
   /* Phối bộ điểm cao nhất.
      dsMa: danh sách mã món được dùng (null = toàn bộ kho)
