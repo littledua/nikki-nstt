@@ -64,3 +64,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 13/12/2026: góp ý của Nei: Tích KC, bấm "Xem thêm" làm thu gọn khung "Thêm sự kiện để dành" → đã sửa, khung giữ mở (commit 4d961161).
 - 13/12/2026: Tường Vi Kính Hoa chuyển thành bộ chính của Big Kỷ Niệm 11 Năm - Dao Dạ Mộng Đàm (du-doan.txt). Góp ý lọc Kho đồ theo cách nhận: bà chốt KHÔNG làm.
 - 13/12/2026: Tích KC đổi logic (bà chốt): sự kiện sớm nhất luôn tiêu trước; đủ thì trừ đúng số cần, thiếu thì coi như tiêu hết số đang có, sự kiện sau tích lại từ 0.
+- 13/12/2026: thêm skill karpathy-guidelines vào .claude/skills (quy tắc: nghĩ trước khi code, làm gọn, sửa đúng chỗ, có cách kiểm tra). Quy tắc trong CLAUDE.md vẫn được ưu tiên.
