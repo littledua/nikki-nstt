@@ -7,6 +7,13 @@
 
 create index if not exists page_views_created_at on public.page_views (created_at);
 create index if not exists page_views_visitor on public.page_views (visitor, created_at);
+-- chỉ mục theo ngày cho phần cộng đồng (thêm 15/12/2026 vì thống kê bị quá giờ)
+create index if not exists so_tay_tao_luc on public.so_tay (tao_luc);
+create index if not exists so_tay_sua_luc on public.so_tay (sua_luc);
+create index if not exists chat_tao_luc on public.chat (tao_luc);
+create index if not exists chat_bao_luc on public.chat_bao (luc);
+create index if not exists feedback_created_at on public.feedback (created_at);
+analyze public.page_views;
 
 create or replace function public.thong_ke_chi_tiet(p_tu date, p_den date) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
@@ -26,7 +33,8 @@ begin
         from public.page_views pv where pv.created_at >= a0 and pv.created_at < b),
   ht as (select * from v where created_at >= a),
   tr as (select * from v where created_at < a),
-  dau as (select pv.visitor, min(pv.created_at) as f from public.page_views pv where pv.visitor in (select distinct visitor from ht) group by pv.visitor),
+  -- lần vào đầu tiên của mỗi máy: lấy 1 dòng theo chỉ mục (visitor, created_at), không quét cả lịch sử (sửa lỗi quá giờ 15/12/2026)
+  dau as (select d.visitor, (select min(p2.created_at) from public.page_views p2 where p2.visitor = d.visitor) as f from (select distinct visitor from ht) d),
   -- phiên: tách khi cách lượt trước > 30 phút
   x1 as (select visitor, path, created_at,
            case when lag(created_at) over w is null or created_at - lag(created_at) over w > interval '30 minutes' then 1 else 0 end as moi

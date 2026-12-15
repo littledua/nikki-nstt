@@ -29,7 +29,7 @@
   /* Dựng kho món từ du-lieu.json.
      Mỗi món: { ma, ten, o (tên ô), trangSuc (true/false), diem: [10 số] } */
   function taoKho(duLieu) {
-    var kho = { pc: duLieu.pc, o: duLieu.o, mon: {}, theoO: {}, khuThiDau: duLieu.khu_thi_dau };
+    var kho = { pc: duLieu.pc, o: duLieu.o, mon: {}, theoO: {}, khuThiDau: duLieu.khu_thi_dau, xungDot: duLieu.xung_dot || [] };
     (duLieu.khu_thi_dau || []).forEach(function (c) { if (c.do) { c.w.do = c.do; c.w.san = c.san; } });
     duLieu.mon.forEach(function (r) {
       var o = duLieu.o[r[2]];
@@ -86,6 +86,17 @@
       });
       ds.sort(function (a, b) { return b.diem - a.diem; });
       if (ds.length) { tot[o] = ds[0]; xepHang[o] = ds; }
+    });
+
+    // 1b. Cặp món không mặc chung được (du-lieu.json › xung_dot, vd Ánh Nắng Thu làm mất Bài Ca Màu Xanh — bà báo 15/12/2026):
+    //     cả hai cùng được chọn thì thử giữ từng món, ô kia lấy món kế tiếp không xung đột, giữ cách tổng cao hơn
+    (kho.xungDot || []).forEach(function (cap) {
+      var A = kho.mon[cap[0]], B = kho.mon[cap[1]];
+      if (!A || !B || !tot[A.o] || !tot[B.o] || tot[A.o].mon !== A || tot[B.o].mon !== B) return;
+      function keTiep(o, tranh) { return xepHang[o].filter(function (x) { return x.mon !== tranh; })[0]; }
+      var thayB = keTiep(B.o, B), thayA = keTiep(A.o, A);
+      if (tot[A.o].diem + (thayB ? thayB.diem : 0) >= tot[B.o].diem + (thayA ? thayA.diem : 0)) { if (thayB) tot[B.o] = thayB; else delete tot[B.o]; }
+      else { if (thayA) tot[A.o] = thayA; else delete tot[A.o]; }
     });
 
     // 2. Đầm hay Áo + Quần (tuyChon.damQuan: 'dam' / 'aoquan' để người chơi tự chọn); Hai tay hay Tay phải + Tay trái
