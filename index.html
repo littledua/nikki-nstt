@@ -2239,7 +2239,13 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   /* sự kiện đã để dành lấy từ dự đoán (tên dạng "Tên sự kiện (mốc)") → đổi mốc ngay trong dòng, khỏi xóa chọn lại (bà xin 15/12/2026) */
   function kcDD(m) { return (DD || []).filter(function (x) { return m.ten.indexOf(x.ten + ' (') === 0; })[0]; }
-  function kcAnh(m) { var e = kcDD(m); return e && e.anh ? '<span class="ddanh"><img loading="lazy" decoding="async" alt="" src="dd/' + e.anh + '" onerror="this.parentNode.remove()"></span>' : ''; } /* ảnh thu nhỏ (bà xin 15/12/2026) */
+  /* ảnh thu nhỏ: ảnh sự kiện + ảnh bộ của mốc đang chọn (bộ có giá = số KC mốc, ưu tiên bộ chính) — bà xin 15/12/2026 */
+  function kcAnh(m) {
+    var e = kcDD(m); if (!e) return '';
+    var bo = e.bos.filter(function (b) { return b.anh && +String(b.gia || '').replace(/\D/g, '') === +m.kc; }).sort(function (a, b) { return (b.loai === 'Chính') - (a.loai === 'Chính'); })[0];
+    var anh = function (f) { return '<span class="ddanh"><img loading="lazy" decoding="async" alt="" src="dd/' + f + '" onerror="this.parentNode.remove()"></span>'; };
+    return (e.anh ? anh(e.anh) : '') + (bo ? anh(bo.anh) : '');
+  }
   function kcMocChon(m) {
     var e = kcDD(m), o = e ? ddMocs(e) : [];
     if (o.length < 2) return '';
