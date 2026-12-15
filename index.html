@@ -1142,6 +1142,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .kcrow { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; border: 1px solid var(--line); border-left-width: 5px; border-radius: 14px; padding: 10px 12px; background: var(--surface); }
 .kcrow.du { border-left-color: var(--own); }
 .kcrow.thieu { border-left-color: var(--hot, #B4500F); }
+.kcmoc { display: block; margin-top: 4px; } .kcmoc select { font: inherit; max-width: 100%; padding: 3px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
 .kcinfo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .kckq { font-weight: 800; font-size: .92rem; }
 .kcrow.du .kckq { color: var(--own); }
@@ -2144,7 +2145,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         '<div class="kcmuc">' + kq.map(function (r) {
           var hai = r.m.kc2 < r.m.kc, kqMot = function (du, co, can, thieu, them) { return du ? '✓ Đủ' + (co - can > 0 ? ', dư khoảng ' + fmt(co - can) + ' KC' : '') : '✗ Thiếu khoảng ' + fmt(thieu) + ' KC' + (them ? ' · cần tích thêm khoảng ' + them + ' ngày' : ''); };
           if (!r.m.kc) return '<div class="kcrow"><div class="kcinfo"><b>' + esc(r.m.ten || 'Sự kiện') + '</b><span class="muted small">' + esc(r.m.ngay) + ' · lịch chưa ghi số KC cần, bạn bỏ dòng này rồi tự nhập số KC ở dưới nhé</span></div><button type="button" class="kcx" data-kcxoa="' + r.m.i + '" aria-label="Bỏ sự kiện này">✕</button></div>';
-          return '<div class="kcrow ' + (r.du ? 'du' : r.du2 ? 'gan' : 'thieu') + '"><div class="kcinfo"><b>' + esc(r.m.ten || 'Sự kiện') + '</b><span class="muted small">' + esc(r.m.ngay) + ' · cần <b class="num">' + (hai ? fmt(r.m.kc) + '</b> (ngày đầu) – <b class="num">' + fmt(r.m.kc2) + '</b> (ngày cuối)' : fmt(r.m.kc) + '</b>') + ' KC · lúc đó có khoảng <b class="num">' + fmt(Math.max(0, r.coLuc)) + '</b></span>' +
+          return '<div class="kcrow ' + (r.du ? 'du' : r.du2 ? 'gan' : 'thieu') + '"><div class="kcinfo"><b>' + esc(r.m.ten || 'Sự kiện') + '</b><span class="muted small">' + esc(r.m.ngay) + ' · cần <b class="num">' + (hai ? fmt(r.m.kc) + '</b> (ngày đầu) – <b class="num">' + fmt(r.m.kc2) + '</b> (ngày cuối)' : fmt(r.m.kc) + '</b>') + ' KC · lúc đó có khoảng <b class="num">' + fmt(Math.max(0, r.coLuc)) + '</b></span>' + kcMocChon(r.m) +
             (hai ? '<span class="kckq ' + (r.du ? 'ok' : 'no') + '">Ngày đầu: ' + kqMot(r.du, r.coLuc, r.m.kc, r.thieu, r.them) + '</span><span class="kckq ' + (r.du2 ? 'ok' : 'no') + '">Ngày cuối: ' + kqMot(r.du2, r.coLuc2, r.m.kc2, r.thieu2, r.them2) + '</span>' : '<span class="kckq">' + kqMot(r.du, r.coLuc, r.m.kc, r.thieu, r.them) + '</span>') + '</div>' +
             '<button type="button" class="kcx" data-kcxoa="' + r.m.i + '" aria-label="Bỏ sự kiện này">✕</button></div>';
         }).join('') + '</div>' +
@@ -2157,6 +2158,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   /* Dự đoán theo bản Trung: file du-doan.txt (Tên | Loại | Ngày mở dự kiến VN | Bộ đồ | Tổng KC | mốc=số; …) */
   var DD = null, ddTai = false, DD_TXT = null;
+  document.addEventListener('change', function (e) {
+    var s = e.target.closest && e.target.closest('[data-kcmoc]'); if (!s) return;
+    var m = KC.muc[+s.dataset.kcmoc], o = s.options[s.selectedIndex]; if (!m) return;
+    m.ten = o.value; m.kc = +o.dataset.kc; m.kc2 = +o.dataset.kc2 || 0; kcLuu(); var y = window.scrollY; kcVe(); window.scrollTo(0, y);
+  });
   var KC_ADD_MO = false; /* nhớ khung "Thêm sự kiện để dành" đang mở, để bấm Xem thêm / vẽ lại không bị thu lại (góp ý 10/12/2026) */
   document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('kcadd')) KC_ADD_MO = e.target.open; }, true);
   function ddNap() {
@@ -2226,6 +2232,16 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     }).join('') + '</div>' + (con > 0 ? '<button type="button" class="btn ddthem" id="ddThem">Xem thêm ' + con + ' sự kiện</button>' : '');
   }
   /* Khung chi tiết 1 sự kiện dự đoán: banner + các bộ (chính / nạp / phụ) + chọn mốc để dành */
+  function ddMocs(e) { /* các mốc để dành của 1 sự kiện dự đoán */
+    var tuLaMoc = e.moc.some(function (m) { return m.kc === e.tu; }); /* vd 15900-29500 = Bộ cuối – Siêu hiếm, không phải ngày đầu – ngày cuối */
+    return !e.d || ddTim(e) ? [] : (e.tong ? [{ ten: ((e.moc.filter(function (m) { return m.kc === e.tong; })[0] || {}).ten || 'Trọn bộ') + (e.moc.some(function (m) { return m.kc === e.tong; }) ? ' (trọn bộ)' : ''), kc: e.tong, kc2: tuLaMoc ? 0 : e.tu }] : []).concat(e.moc.filter(function (m) { return m.kc !== e.tong; }));
+  }
+  /* sự kiện đã để dành lấy từ dự đoán (tên dạng "Tên sự kiện (mốc)") → đổi mốc ngay trong dòng, khỏi xóa chọn lại (bà xin 15/12/2026) */
+  function kcMocChon(m) {
+    var e = (DD || []).filter(function (x) { return m.ten.indexOf(x.ten + ' (') === 0; })[0], o = e ? ddMocs(e) : [];
+    if (o.length < 2) return '';
+    return '<label class="kcmoc small">Mốc: <select data-kcmoc="' + m.i + '" aria-label="Đổi mốc muốn lấy">' + o.map(function (x) { return '<option value="' + esc(e.ten + ' (' + x.ten + ')') + '" data-kc="' + x.kc + '" data-kc2="' + (x.kc2 || 0) + '"' + (m.ten === e.ten + ' (' + x.ten + ')' ? ' selected' : '') + '>' + esc(x.ten) + ' · ' + fmt(x.kc) + ' KC</option>'; }).join('') + '</select></label>';
+  }
   function ddXem(i, lich, cb) {
     var e = DD[i]; if (!e) return;
     if (cb) e = Object.assign({}, e, { bos: ddBoCb(e.bos) });
@@ -2240,8 +2256,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         if (de && sel) { KC.muc.push({ ten: de.ten + ' (' + sel.options[sel.selectedIndex].text.split(' · ')[0] + ')', ngay: de.nam ? '31/12/' + de.nam : efISO(de.d), kc: +sel.value, kc2: +sel.options[sel.selectedIndex].dataset.kc2 || 0 }); kcLuu(); dg.close(); kcVe(); toast('Đã thêm vào 💎 Tích KC'); track('bam', 'de-danh', ddMa(de)); }
       });
     }
-    var tuLaMoc = e.moc.some(function (m) { return m.kc === e.tu; }); /* vd 15900-29500 = Bộ cuối – Siêu hiếm, không phải ngày đầu – ngày cuối */
-    var opts = !e.d || ddTim(e) ? [] : (e.tong ? [{ ten: ((e.moc.filter(function (m) { return m.kc === e.tong; })[0] || {}).ten || 'Trọn bộ') + (e.moc.some(function (m) { return m.kc === e.tong; }) ? ' (trọn bộ)' : ''), kc: e.tong, kc2: tuLaMoc ? 0 : e.tu }] : []).concat(e.moc.filter(function (m) { return m.kc !== e.tong; }));
+    var opts = ddMocs(e);
     var timMoc = ddTim(e) ? (e.tong ? [{ ten: 'Trọn bộ', kc: e.tong }] : []).concat(e.moc.filter(function (m) { return m.kc !== e.tong; })) : [];
     var dai = EV_DAI[e.loai];
     var NHOM = [['Chính', 'Bộ chính'], ['Chế màu', 'Bộ chính chế màu (tiêu tim ở Vô Cùng Quý Giá để gom nguyên liệu đổi)']].concat([['Phúc lợi', 'Bộ phúc lợi'], ['Nạp', 'Bộ nạp'], ['Phụ', 'Bộ phụ'], ['Khung top', 'Khung avatar đua top 200'], ['Khung full', 'Khung avatar khi full event'], ['Khung', 'Khung avatar'], ['Thu thập', 'Bộ thu thập theo yêu cầu'], ['Món lẻ', 'Món lẻ thu thập']]);
