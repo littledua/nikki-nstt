@@ -188,6 +188,9 @@ select, input[type="text"], input[type="search"], input[type="number"] {
 .slots tr.dropped .iname { text-decoration: line-through; }
 .slotname { color: var(--muted); font-size: .88rem; white-space: nowrap; }
 .slots td.slotname, .slots th:first-child { width: 1%; }
+/* Ải hội: máy tính dùng nút Ải, điện thoại dùng ô sổ xuống giống Chặng (bà góp ý 15/12/2026) */
+.hoiai { flex: 1; min-width: 220px; } #hoiAiSel { display: none; width: auto; min-width: 120px; }
+@media (max-width: 600px) { .hoiai { flex: 0 1 auto; min-width: 0; } #hoiAiSel { display: block; } .hoiai .themes-list { display: none; } }
 @media (max-width: 480px) {
   .slots, .slots tbody { display: block; } .slots thead { display: none; }
   .slots tr.pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--line); }
@@ -4236,14 +4239,14 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var ch = ''; for (var i = 1; i <= soCh; i++) ch += '<option value="' + i + '"' + (i === +PD.hoiCh ? ' selected' : '') + '>Chặng ' + i + '</option>';
     /* Chặng thu nhỏ, Ải nằm cùng hàng (bà góp ý 15/12/2026) */
     $('pdHoi').innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-top:14px"><div><p class="lbl" style="margin:0 0 6px">Chặng</p><select id="hoiCh" aria-label="Chặng ải hội" style="width:auto;min-width:120px">' + ch + '</select></div>' +
-      '<div style="flex:1;min-width:220px"><p class="lbl" style="margin:0 0 6px">Ải</p><div class="themes-list" role="group" aria-label="Ải">' + ds.map(function (x) { return '<button type="button" data-hoiai="' + x.ma + '" aria-pressed="' + (a && x.ma === a.ma) + '"' + (x.ten ? ' title="' + esc(x.ten) + '"' : '') + '>' + x.ma + '</button>'; }).join('') + '</div></div></div>' +
+      '<div class="hoiai"><p class="lbl" style="margin:0 0 6px">Ải</p><select id="hoiAiSel" aria-label="Ải">' + ds.map(function (x) { return '<option value="' + x.ma + '"' + (a && x.ma === a.ma ? ' selected' : '') + '>Ải ' + x.ma + '</option>'; }).join('') + '</select><div class="themes-list" role="group" aria-label="Ải">' + ds.map(function (x) { return '<button type="button" data-hoiai="' + x.ma + '" aria-pressed="' + (a && x.ma === a.ma) + '"' + (x.ten ? ' title="' + esc(x.ten) + '"' : '') + '>' + x.ma + '</button>'; }).join('') + '</div></div></div>' +
       (a ? '<div class="aicho"><p class="lbl" style="margin:12px 0 6px">Ải ' + a.ma + (a.ten ? ' · <b>' + esc(a.ten) + '</b>' : '') + '</p>' +
         (a.w ? '<div class="wbars">' + a.w.map(function (x, k) { return x ? [x, k] : null; }).filter(Boolean).sort(function (p, q) { return q[0] - p[0]; }).map(function (p) {
           return '<div class="wbar pc' + p[1] + '"><span>' + esc(KHO.pc[p[1]]) + '</span><span class="tr"><i style="width:' + Math.round(p[0] / Math.max.apply(null, a.w) * 100) + '%"></i></span><b>×' + p[0] + '</b></div>'; }).join('') + '</div>'
           : '<div class="aipc">' + (a.pc || []).map(function (k) { return '<span class="pctag pc' + k + '">' + esc(KHO.pc[k]) + '</span>'; }).join('') + '</div>') +
         ((a.tag || []).length ? '<p class="small" style="margin:8px 0 0">🏷 Tag: <b>' + a.tag.map(function (t) { return esc(tagTen(t[0] || t)) + (t[1] ? ' +' + fmt(t[1]) : ''); }).join(', ') + '</b> <span class="muted">(đã cộng điểm cho món có tag)</span></p>' : '') + '</div>' : '');
   }
-  $('pdHoi').addEventListener('change', function (e) { if (e.target.id !== 'hoiCh') return; PD.hoiCh = +e.target.value; PD.hoiAi = PD.hoiCh + '-1'; LS.set('hoiCh', PD.hoiCh); LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); });
+  $('pdHoi').addEventListener('change', function (e) { if (e.target.id === 'hoiAiSel') { PD.hoiAi = e.target.value; LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); track('bam', 'ai-hoi', PD.hoiAi); return; } if (e.target.id !== 'hoiCh') return; PD.hoiCh = +e.target.value; PD.hoiAi = PD.hoiCh + '-1'; LS.set('hoiCh', PD.hoiCh); LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); });
   $('pdHoi').addEventListener('click', function (e) { var b = e.target.closest('[data-hoiai]'); if (!b) return; PD.hoiAi = b.dataset.hoiai; LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); track('bam', 'ai-hoi', PD.hoiAi); });
 
 
