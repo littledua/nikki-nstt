@@ -4234,8 +4234,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var ds = (HOI || []).filter(function (a) { return +a.ma.split('-')[0] === +PD.hoiCh; }), a = aiHoi();
     var soCh = (HOI || []).reduce(function (n, x) { return Math.max(n, +x.ma.split('-')[0]); }, 1);
     var ch = ''; for (var i = 1; i <= soCh; i++) ch += '<option value="' + i + '"' + (i === +PD.hoiCh ? ' selected' : '') + '>Chặng ' + i + '</option>';
-    $('pdHoi').innerHTML = '<p class="lbl" style="margin-top:14px">Chặng</p><select id="hoiCh" aria-label="Chặng ải hội" style="width:100%">' + ch + '</select>' +
-      '<p class="lbl" style="margin-top:12px">Ải</p><div class="themes-list" role="group" aria-label="Ải">' + ds.map(function (x) { return '<button type="button" data-hoiai="' + x.ma + '" aria-pressed="' + (a && x.ma === a.ma) + '"' + (x.ten ? ' title="' + esc(x.ten) + '"' : '') + '>' + x.ma + '</button>'; }).join('') + '</div>' +
+    /* Chặng thu nhỏ, Ải nằm cùng hàng (bà góp ý 15/12/2026) */
+    $('pdHoi').innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-top:14px"><div><p class="lbl" style="margin:0 0 6px">Chặng</p><select id="hoiCh" aria-label="Chặng ải hội" style="width:auto;min-width:120px">' + ch + '</select></div>' +
+      '<div style="flex:1;min-width:220px"><p class="lbl" style="margin:0 0 6px">Ải</p><div class="themes-list" role="group" aria-label="Ải">' + ds.map(function (x) { return '<button type="button" data-hoiai="' + x.ma + '" aria-pressed="' + (a && x.ma === a.ma) + '"' + (x.ten ? ' title="' + esc(x.ten) + '"' : '') + '>' + x.ma + '</button>'; }).join('') + '</div></div></div>' +
       (a ? '<div class="aicho"><p class="lbl" style="margin:12px 0 6px">Ải ' + a.ma + (a.ten ? ' · <b>' + esc(a.ten) + '</b>' : '') + '</p>' +
         (a.w ? '<div class="wbars">' + a.w.map(function (x, k) { return x ? [x, k] : null; }).filter(Boolean).sort(function (p, q) { return q[0] - p[0]; }).map(function (p) {
           return '<div class="wbar pc' + p[1] + '"><span>' + esc(KHO.pc[p[1]]) + '</span><span class="tr"><i style="width:' + Math.round(p[0] / Math.max.apply(null, a.w) * 100) + '%"></i></span><b>×' + p[0] + '</b></div>'; }).join('') + '</div>'
