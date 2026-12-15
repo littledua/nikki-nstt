@@ -25,15 +25,15 @@
   st.textContent = '.xm-tuyet{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}.xm-tuyet>*{position:absolute;top:-40px;animation:xmRoi linear infinite}' +
     '.xm-tuyet i{border-radius:50%;background:#fff;opacity:.8}.xm-tuyet b{width:6px;height:10px;border-radius:1px;opacity:.9}' +
     'html:not([data-mode="toi"]) .xm-tuyet i{background:#bcd8f0;box-shadow:0 0 0 1px rgba(110,150,195,.3)}html:not([data-mode="toi"]) .xm-tuyet .bt{filter:drop-shadow(0 0 1px #6e96c3) drop-shadow(0 0 1px #6e96c3)}' +
+    '.xm-dan{position:absolute;top:-7px;right:4px;pointer-events:none;transform:rotate(14deg)}.xm-bung{position:fixed;z-index:61;pointer-events:none;margin:-11px 0 0 -11px}' +
     '@keyframes xmRoi{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}@media (prefers-reduced-motion:reduce){.xm-tuyet{display:none}}';
   document.head.appendChild(st);
+  function anh(c, w) { var e = document.createElement('img'); e.alt = ''; e.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + c[0] + '">' + c[1] + '</svg>'); if (c[2]) e.className = c[2]; e.style.width = (c[0].indexOf('-26') === 0 ? w * 1.7 : w) + 'px'; return e; }
   var hop = document.createElement('div'); hop.className = 'xm-tuyet'; hop.setAttribute('aria-hidden', 'true');
   for (var k = 0; k < 40; k++) {
     var e, icon = k % 3 === 0, z;
     if (icon) {
-      var c = IC[(k / 3 | 0) % IC.length]; e = document.createElement('img'); e.alt = '';
-      e.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + c[0] + '">' + c[1] + '</svg>');
-      if (c[2]) e.className = c[2]; e.style.width = (c[0].indexOf('-26') === 0 ? 40 : 18 + Math.random() * 12) + 'px';
+      e = anh(IC[(k / 3 | 0) % IC.length], 18 + Math.random() * 12);
     } else if (mua === 'namoi') { e = document.createElement('b'); e.style.background = MAU[k % MAU.length]; }
     else { e = document.createElement('i'); z = 3 + Math.random() * 5; e.style.width = e.style.height = z + 'px'; }
     var t = (icon ? 14 : 10) + Math.random() * 10;
@@ -41,5 +41,20 @@
     e.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px'); e.style.setProperty('--r', (icon && mua === 'noel' ? Math.random() * 360 - 180 : mua === 'namoi' ? Math.random() * 720 - 360 : 0) + 'deg');
     hop.appendChild(e);
   }
-  (document.body ? document.body.appendChild(hop) : document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(hop); }));
+  /* icon dán ở góc mỗi tab; bấm tab thì bung icon ngẫu nhiên (bà chốt 15/12/2026) */
+  function gan() {
+    document.body.appendChild(hop);
+    var nav = document.querySelector('nav.marks'); if (!nav) return;
+    nav.querySelectorAll('a').forEach(function (a, i) { if (getComputedStyle(a).position === 'static') a.style.position = 'relative'; var e = anh(IC[i % IC.length], 20); e.classList.add('xm-dan'); a.appendChild(e); });
+    nav.addEventListener('click', function (ev) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      for (var n = 0; n < 12; n++) {
+        var e = anh(IC[Math.random() * IC.length | 0], 18 + Math.random() * 8), g = Math.random() * 6.283, r = 50 + Math.random() * 70;
+        e.classList.add('xm-bung'); e.style.left = ev.clientX + 'px'; e.style.top = ev.clientY + 'px'; document.body.appendChild(e);
+        var x = Math.cos(g) * r, y = Math.sin(g) * r;
+        e.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 1 }, { transform: 'translate(' + x + 'px,' + y + 'px) scale(1) rotate(' + (Math.random() * 360 - 180) + 'deg)', opacity: 1, offset: .55 }, { transform: 'translate(' + x + 'px,' + (y + 60) + 'px) scale(.9)', opacity: 0 }], { duration: 1000, easing: 'ease-out' }).onfinish = (function (el) { return function () { el.remove(); }; })(e);
+      }
+    });
+  }
+  (document.body ? gan() : document.addEventListener('DOMContentLoaded', gan));
 })();
