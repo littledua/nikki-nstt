@@ -84,3 +84,8 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 ## 15/12/2026 – Ải hội trên điện thoại: ô sổ xuống (ĐÃ ĐẨY 15/12)
 - Màn ≤600px: Ải là ô sổ xuống giống Chặng (`#hoiAiSel`), ẩn nút. Máy tính vẫn dùng nút.
 - Kiểm: 390px chọn 6-4 → hiện "Ải 6-4 · Chân Mây Hoa Gấm"; 1280px vẫn hiện nút. Đạt.
+
+## 15/12/2026 – Tủ đồ: bấm ô đếm để lọc (CHƯA ĐẨY)
+- Bấm ô Tóc/Đầm/…/Trang sức ở khung "món trong tủ" → danh sách lọc đúng ô đó, cuộn xuống danh sách. Bấm "Hồn đom đóm" → mở tab Hồn.
+- Thêm lựa chọn "Trang sức" (gộp mọi phụ kiện) vào ô lọc ô đồ.
+- Kiểm (tủ mẫu): Giày 596=596, Tóc 730=730, Trang sức 2.923=2.923, không lỗi. Đạt.
