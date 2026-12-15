@@ -1144,6 +1144,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .kcrow.thieu { border-left-color: var(--hot, #B4500F); }
 .kcmoc { display: block; margin-top: 4px; } .kcmoc select { font: inherit; max-width: 100%; padding: 3px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
 .kcinfo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kcrow .kcinfo { flex: 1; }
 .kckq { font-weight: 800; font-size: .92rem; }
 .kcrow.du .kckq { color: var(--own); }
 .kcrow.thieu .kckq { color: var(--hot, #B4500F); }
@@ -2144,8 +2145,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         (muc.length ? '' : '<p class="muted small" style="margin:0 0 10px">Thêm sự kiện bạn muốn lấy, web tính xem tới ngày đó bạn có đủ KC không.</p>') +
         '<div class="kcmuc">' + kq.map(function (r) {
           var hai = r.m.kc2 < r.m.kc, kqMot = function (du, co, can, thieu, them) { return du ? '✓ Đủ' + (co - can > 0 ? ', dư khoảng ' + fmt(co - can) + ' KC' : '') : '✗ Thiếu khoảng ' + fmt(thieu) + ' KC' + (them ? ' · cần tích thêm khoảng ' + them + ' ngày' : ''); };
-          if (!r.m.kc) return '<div class="kcrow"><div class="kcinfo"><b>' + esc(r.m.ten || 'Sự kiện') + '</b><span class="muted small">' + esc(r.m.ngay) + ' · lịch chưa ghi số KC cần, bạn bỏ dòng này rồi tự nhập số KC ở dưới nhé</span></div><button type="button" class="kcx" data-kcxoa="' + r.m.i + '" aria-label="Bỏ sự kiện này">✕</button></div>';
-          return '<div class="kcrow ' + (r.du ? 'du' : r.du2 ? 'gan' : 'thieu') + '"><div class="kcinfo"><b>' + esc(r.m.ten || 'Sự kiện') + '</b><span class="muted small">' + esc(r.m.ngay) + ' · cần <b class="num">' + (hai ? fmt(r.m.kc) + '</b> (ngày đầu) – <b class="num">' + fmt(r.m.kc2) + '</b> (ngày cuối)' : fmt(r.m.kc) + '</b>') + ' KC · lúc đó có khoảng <b class="num">' + fmt(Math.max(0, r.coLuc)) + '</b></span>' + kcMocChon(r.m) +
+          if (!r.m.kc) return '<div class="kcrow">' + kcAnh(r.m) + '<div class="kcinfo"><b>' + esc(r.m.ten || 'Sự kiện') + '</b><span class="muted small">' + esc(r.m.ngay) + ' · lịch chưa ghi số KC cần, bạn bỏ dòng này rồi tự nhập số KC ở dưới nhé</span></div><button type="button" class="kcx" data-kcxoa="' + r.m.i + '" aria-label="Bỏ sự kiện này">✕</button></div>';
+          return '<div class="kcrow ' + (r.du ? 'du' : r.du2 ? 'gan' : 'thieu') + '">' + kcAnh(r.m) + '<div class="kcinfo"><b>' + esc(r.m.ten || 'Sự kiện') + '</b><span class="muted small">' + esc(r.m.ngay) + ' · cần <b class="num">' + (hai ? fmt(r.m.kc) + '</b> (ngày đầu) – <b class="num">' + fmt(r.m.kc2) + '</b> (ngày cuối)' : fmt(r.m.kc) + '</b>') + ' KC · lúc đó có khoảng <b class="num">' + fmt(Math.max(0, r.coLuc)) + '</b></span>' + kcMocChon(r.m) +
             (hai ? '<span class="kckq ' + (r.du ? 'ok' : 'no') + '">Ngày đầu: ' + kqMot(r.du, r.coLuc, r.m.kc, r.thieu, r.them) + '</span><span class="kckq ' + (r.du2 ? 'ok' : 'no') + '">Ngày cuối: ' + kqMot(r.du2, r.coLuc2, r.m.kc2, r.thieu2, r.them2) + '</span>' : '<span class="kckq">' + kqMot(r.du, r.coLuc, r.m.kc, r.thieu, r.them) + '</span>') + '</div>' +
             '<button type="button" class="kcx" data-kcxoa="' + r.m.i + '" aria-label="Bỏ sự kiện này">✕</button></div>';
         }).join('') + '</div>' +
@@ -2237,8 +2238,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     return !e.d || ddTim(e) ? [] : (e.tong ? [{ ten: ((e.moc.filter(function (m) { return m.kc === e.tong; })[0] || {}).ten || 'Trọn bộ') + (e.moc.some(function (m) { return m.kc === e.tong; }) ? ' (trọn bộ)' : ''), kc: e.tong, kc2: tuLaMoc ? 0 : e.tu }] : []).concat(e.moc.filter(function (m) { return m.kc !== e.tong; }));
   }
   /* sự kiện đã để dành lấy từ dự đoán (tên dạng "Tên sự kiện (mốc)") → đổi mốc ngay trong dòng, khỏi xóa chọn lại (bà xin 15/12/2026) */
+  function kcDD(m) { return (DD || []).filter(function (x) { return m.ten.indexOf(x.ten + ' (') === 0; })[0]; }
+  function kcAnh(m) { var e = kcDD(m); return e && e.anh ? '<span class="ddanh"><img loading="lazy" decoding="async" alt="" src="dd/' + e.anh + '" onerror="this.parentNode.remove()"></span>' : ''; } /* ảnh thu nhỏ (bà xin 15/12/2026) */
   function kcMocChon(m) {
-    var e = (DD || []).filter(function (x) { return m.ten.indexOf(x.ten + ' (') === 0; })[0], o = e ? ddMocs(e) : [];
+    var e = kcDD(m), o = e ? ddMocs(e) : [];
     if (o.length < 2) return '';
     return '<label class="kcmoc small">Mốc: <select data-kcmoc="' + m.i + '" aria-label="Đổi mốc muốn lấy">' + o.map(function (x) { return '<option value="' + esc(e.ten + ' (' + x.ten + ')') + '" data-kc="' + x.kc + '" data-kc2="' + (x.kc2 || 0) + '"' + (m.ten === e.ten + ' (' + x.ten + ')' ? ' selected' : '') + '>' + esc(x.ten) + ' · ' + fmt(x.kc) + ' KC</option>'; }).join('') + '</select></label>';
   }
