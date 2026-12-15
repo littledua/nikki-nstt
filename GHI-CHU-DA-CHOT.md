@@ -12,6 +12,8 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - Che ID tài khoản / tên người dùng trong ảnh đăng lên web.
 
 ## Giao diện (đã lên web)
+- **08/12/2026 — Sự kiện:** Lịch sử chọn **Đi đến: Năm ▾ Tháng ▾** (kiểu bộ lọc Facebook), chỉ mở tháng đang chọn, tháng khác thu gọn bấm mới xổ ra. Điện thoại: thẻ sự kiện gọn (nhãn nhỏ 1 hàng, bỏ "Đã kết thúc", ngày 1 dòng). Trang quản trị Lịch làm cùng kiểu: 3 ô Tìm / Mọi loại ▾ / Đủ-thiếu ▾, Đi đến Năm ▾ Tháng ▾, Chọn nhiều mới hiện ô tick, mỗi dòng Sửa + ⋯. Tab quản trị **Sắp ra mắt** đồng bộ cùng kiểu nhưng **không lọc theo năm/tháng** (bà dặn), hiện hết theo tháng (ô nhóm: Sắp ra mắt / Đã qua ngày dự kiến / Đang ẩn; ⋯ = Chuyển sang lịch). **Quy tắc: các mục liên quan (người chơi + quản trị, Lịch + Sắp ra mắt) luôn làm đồng bộ cùng kiểu.**
+- **08/12/2026 — Tích KC:** ô chọn mốc để dành chọn được từng bộ trên máy tính.
 - **06/12/2026 — Tủ đồ, Kho đồ:**
   - Tủ đồ dùng chung tab với Kho đồ: **Tìm món / Tìm theo bộ / Hồn đom đóm**. Tủ đồ chỉ hiện món, bộ (có ≥1 món) và hồn mình có.
   - File tủ đồ `clothes_date` **có cả hồn** (mã 880xxx): khung Nhập tủ đồ đếm số hồn; Phối đồ từ tủ thì chọn hồn mạnh nhất **trong tủ**.
@@ -33,15 +35,17 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - Tag Khu Thi Đấu: +5.000 × hệ số ô mỗi tag.
 - **Ải hội:** 140 ải theo bản VN (20 chặng × 7), trọng số và điểm tag thật từng ải; món có tag được cộng (điểm tag ÷ 2) × hệ số ô.
 
-### Số thật thuộc tính (ĐANG Ở NHÁNH THỬ, chủ web dặn chưa đẩy)
+### Số thật thuộc tính (ĐÃ ĐẨY LÊN WEB 13/12/2026)
 - Bậc chữ chỉ là khoảng → không thể đạt 1% bằng công thức chung (đã thử bảng hạng riêng từng loại đồ: vẫn ~4%).
 - `tools/cap-nhat-so-that.py`: đọc file điểm đo top 20 (ải hội + khu thi đấu), giải ngược **số thật từng thuộc tính** của món và tag của món, ghi vào cột 5 của món trong `du-lieu.json`.
   - Chạy: `python3 tools/cap-nhat-so-that.py <file top20 ải hội> <file top20 khu thi đấu> --ghi`
 - Kết quả 06/12/2026: **16.171 món** có số thật, **16.135 món khớp mọi điểm đo trong 1%**. 97 hồn có số thật (khớp 0,1%).
 - Kiểm chéo bằng ảnh KTĐ: lệch TB 3,3% → **0,3%**. Tổng tủ đồ chủ web: Tiệc Ven Biển +0,1%, Phòng Hòa Nhạc +0,5%.
 - File chặng chính (419 ải) chưa dùng được vì thiếu hệ số từng ải.
+- **06/12/2026 — thử đọc thẳng file game (Nox, máy chủ web):** bảng đồ nằm trong `files/patch/1.0.0/lua/staticdata/clothes_data*.lua` nhưng bị mã hóa riêng của game (khóa ghép trong `libcocos2dcpp.so`). **Dừng, không phá lớp mã hóa của game.** Hướng cập nhật đồ mới: chạy lại `tools/cap-nhat-so-that.py` với file điểm đo top 20 mỗi patch.
 
 ## Dữ liệu
+- 08/12/2026 (áp dụng **mọi sự kiện**): sự kiện trong Lịch có mô tả hoặc bộ riêng thì trang chi tiết lấy thông tin Lịch, không lấy mô tả bản Trung của dòng dự đoán. Dòng dự đoán đã đưa vào Lịch (Lịch mang mã của nó, kể cả khi đổi tên) tự ẩn khỏi Sắp ra mắt / Đang mở.
 - 08/12/2026: **Sương Tuyết Biệt Ly** về bản VNG là event Đóng gói thường (12/12–18/12/2026, 7 ngày), không phải NVĐB → bỏ gắn "thuộc" Hành Trình Thời Gian, bỏ chữ NVĐB trong tên và mô tả.
 - 03/12/2026: dự đoán theo bản Trung ghi rõ "Thời gian (bản Trung)". NVĐB về VN trước mà không gắn bộ nào thì chuyển thành event thường đúng loại.
 - 03/12/2026: Tích KC hiện 2 mức **ngày đầu – ngày cuối**, thêm được sự kiện đang mở.
@@ -49,9 +53,26 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 01/12/2026: cập nhật đánh giá 3.547 món + 136 món chuyển ô Vớ ↔ Phụ kiện chân theo file thuộc tính; thêm 250 món mới.
 
 ## Đang chờ
-- **Đẩy phần số thật tính điểm** khi chủ web duyệt ("đẩy điểm").
+- ~~Đẩy phần số thật tính điểm~~: đã đẩy 13/12/2026.
 - **Đồ chưa về bản Việt (12 bộ):** Ước Nguyện Hư Không, Tiếng Vọng Hư Vô, Ánh Sáng Pha Lê, Lưu Ly Huy Hoàng, Hồi Kết Huyết Nguyệt, Khế Ước Đỏ Thẫm, Tiệc Trà Thỏ Đen, Bình Minh Sương Giá, Lông Vũ Đuổi Gió, Nhà Hát Kỳ Ảo, Kỳ Ngộ Ngày Xuân, Thanh Âm Sóng Biển → chờ file thuộc tính mới.
 - Món lệch nhiều cần kiểm bậc trong game: Bài Ca Tình Bạn (−7%).
 - 16 hồn chưa có trong file hồn (Gửi Gắm Nỗi Nhớ, Bức Màn Truy Tầm, Tim Đèn Sáng Mãi…).
 - SP / kỹ năng Ải hội chưa tính.
 - Mở lại Khu Thi Đấu khi chủ web nói "mở KTĐ".
+
+- 10/12/2026: sửa lỗi form Sắp ra mắt (chọn Loại nhảy về Big Event, mất chữ; do ô lọc trùng id `fdLoai` → đổi thành `fdLocLoai`).
+- 13/12/2026: góp ý của Nei: Tích KC, bấm "Xem thêm" làm thu gọn khung "Thêm sự kiện để dành" → đã sửa, khung giữ mở (commit 4d961161).
+- 13/12/2026: Tường Vi Kính Hoa chuyển thành bộ chính của Big Kỷ Niệm 11 Năm - Dao Dạ Mộng Đàm (du-doan.txt). Góp ý lọc Kho đồ theo cách nhận: bà chốt KHÔNG làm.
+- 13/12/2026: Tích KC đổi logic (bà chốt): sự kiện sớm nhất luôn tiêu trước; đủ thì trừ đúng số cần, thiếu thì coi như tiêu hết số đang có, sự kiện sau tích lại từ 0.
+- 13/12/2026: thêm skill karpathy-guidelines vào .claude/skills (quy tắc: nghĩ trước khi code, làm gọn, sửa đúng chỗ, có cách kiểm tra). Quy tắc trong CLAUDE.md vẫn được ưu tiên.
+- 13/12/2026: ĐÃ ĐẨY điểm số thật lên web (commit 2eff1c61: du-lieu.json, hon.json, ai-hoi.json, tinh-diem.js). Kiểm Noel Đoàn Viên 31 món: lệch TB 0,37% (trước 2,74%). Còn 3 món trùng tên lệch >1%: Vớ Lông Cừu 1,2%, Trăng Sao Lấp Lánh 5,1%, Giấc Mơ Ngọt Ngào 3,2% → cần xem tiếp. tools/cap-nhat-so-that.py chỉ để ở nhánh dev.
+- 13/12/2026: sửa công cụ số thật (commit c42e2cfc lên web): món trùng tên cùng ô trước bị bỏ qua (1.343 điểm đo) → nay chia theo thứ hạng; nới khoảng bậc (kiểm chéo KTĐ lệch TB 0,24% → 0,23%); món chưa có số mà bậc ước cao hơn món #20 ở ải đủ top 20 thì hạ xuống (2.342 món). Kết quả: món có số thật 16.157 → 16.403; Noel Đoàn Viên khớp top 1 30/31 ô (Găng tay: Tím-Bao Tay và Mùa Hạ Ngọt Ngào bằng điểm 2.445 trong game); 17 ải KTĐ khớp top 1 426 → 465/495. Còn lệch lớn ở Phòng Hòa Nhạc, Vũ Hội Cung Đình, Công Viên Cổ Tích (nghi có tag thưởng chưa có trong dữ liệu) → xem khi mở KTĐ.
+- 13/12/2026: bà chốt KTĐ lấy ĐÚNG điểm trong danh sách top 20 (tools/diem-do-ktd.py ghi khu_thi_dau[].do/.san vào du-lieu.json; tinh-diem.js dùng do, món ngoài danh sách luôn dưới món #20). Top 1 khớp 495/495 ô; Phòng Hòa Nhạc 79.144 (ảnh 79.145), Noel 67.826 (ảnh 67.827). 46 tên trong danh sách web chưa có món. Commit main f3fd1cb6.
+- 13/12/2026: bà chốt Phối đồ LUÔN ĐEO ĐỦ trang sức (itTs=false), lên web commit 9080cade. Ải hội: bà chốt KHÔNG lấy đúng điểm danh sách, chỉ cần đúng trọng số/tag/cách xếp (bản ở nhánh dev 974665f8, top 1 khớp 97,7%, chờ "đẩy"). Đang chờ bà: (1) KTĐ có bỏ lấy đúng điểm danh sách không (bỏ thì top 1 465/495); (2) tag của trang sức có bị trừ theo số trang sức không (bên kia: chỉ trừ phần thuộc tính, tag cộng đủ) → cần ảnh tổng điểm trong game để kiểm.
+- 13/12/2026: kiểm ải 14-1 Họp Báo Nhãn Hiệu Thể Thao (tag Vận động +7.500) với ảnh bà gửi: top 1 khớp 30/30 ô (cả web đang chạy lẫn bản dev), tổng đồ + hồn: web 77.547 / ảnh 77.532 (lệch 0,02%). Ảnh tính "Phụ kiện 50.296 × 0,4" → TAG CỦA TRANG SỨC CŨNG BỊ TRỪ như web mình (xong câu hỏi số 2). Da tính vào trang sức, Trang điểm và hồn tính vào đồ chính: giống web. Web chưa cộng điểm kỹ năng (SP).
+- 13/12/2026: bà chốt BỎ QUA điểm kỹ năng (SP), web chỉ tính điểm bộ đồ.
+- 13/12/2026: ĐÃ ĐẨY bản sửa Ải hội lên web (commit 089e60c4): tag từng món, số theo mã món, 4 món sửa ô; không lấy đúng điểm danh sách. Còn chờ: KTĐ có bỏ lấy đúng điểm danh sách không.
+- 13/12/2026: bà chốt KTĐ "điểm giống nhưng không cần 100%, top món giữ nguyên" → GIỮ cách lấy điểm danh sách cho KTĐ (top 1 495/495). Phát hiện lỗi đang có trên web: bước hạ điểm món không lọt top 20 hạ nhầm cả món có điểm đo (vd Năm Tháng Phôi Phai ×0,735). Đã sửa ở dev (commit d41cbdf4): không hạ món có điểm đo, nới trần SSS lên 600 (có món SSS ~458), thử bỏ/thêm tag từng bước. Ải hội chỉ dùng công thức: 100% món trong 1%, top 1 4.524/4.620 (97,9%); KTĐ không dùng danh sách: 468/495. CHƯA ĐẨY lên web (chờ bà nói "đẩy").
+- 13/12/2026: bà yêu cầu KTĐ "khớp hết 495" → KTĐ bỏ lấy điểm danh sách (xóa khu_thi_dau[].do/.san), chỉ dùng công thức + sửa dữ liệu: top 1 khớp **495/495** (561/561 nếu tính cả 2 ải có tag Đẹp Thanh Tú/Đẹp Tuyệt Trần). Sửa: (1) tag-mon.json: thêm tag Trung cổ cho 266 món (game cộng tag, wiki thiếu), bỏ 9 tag sai (Gậy Năng Lượng, Trúc An Khang chỉ 1 tag; 7 món không có tag); game cộng tối đa 1 tag/món ở 2 ải này, công thức không đổi; (2) ai-hoi.json: 52 món đổi tag Cổ tích → Lolita (vắng mặt ở mọi ải có tag Cổ tích); (3) du-lieu.json: món có số cũ cao hơn món #20 ở ải mà nó không lọt top → giải lại số (vd Đêm Tĩnh Lặng 22653, Hướng Sinh, Thơ Bất Diệt, Ước Hẹn Tuổi Thơ, Câu Đố Trùng); 15 cặp sát điểm giải theo thứ tự danh sách (số lẻ 1 chữ số thập phân). Ải hội công thức: top 1 4.524 → 4.550/4.620 (98,5%), 99,9% món trong 1%. KTĐ từng món: lệch TB 0,08%, 99,7% trong 1%. Mã tag nội bộ (Che=Sườn xám, Got=Gothic, Eur=Âu cổ…) chỉ nằm trong file, web hiện tên tiếng Việt. CHƯA ĐẨY (chờ bà nói "đẩy"; gồm cả bản sửa lỗi hạ nhầm d41cbdf4).
+- 15/12/2026: bà chốt trang trí theo mùa (trang-tri.js): tuyết rơi kèm icon. Noel (ông già Noel, kẹo gậy, tất, cây thông, hộp quà, bông tuyết, sao) từ 1/12 tới hết 26/12; Happy New Year (confetti màu, pháo hoa, ly sâm panh, sao, chữ năm mới) từ 27/12 tới hết 6/1 (ngày tắt 6/1 do tui tự chọn, chờ bà xác nhận). Giao diện sáng: tuyết đổi xanh băng nhạt có viền. Máy bật giảm chuyển động thì không hiện. Xem thử ngoài mùa: ?trangtri=noel / ?trangtri=namoi. Icon tự vẽ (ảnh mẫu bà gửi có bản quyền). CHƯA ĐẨY (chờ "đẩy").
+- 15/12/2026: bà chốt thêm: mỗi tab (nav.marks) có icon trang trí dán góc; bấm tab thì bung ~12 icon ngẫu nhiên tại chỗ bấm (bay tỏa, rơi mờ dần ~1 giây, tự xóa). Đổi theo mùa Noel/Năm mới cùng trang-tri.js. CHƯA ĐẨY.
