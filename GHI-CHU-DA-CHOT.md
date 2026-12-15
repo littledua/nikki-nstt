@@ -81,6 +81,6 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 15/12/2026: bà báo mặc Ánh Nắng Thu (Da, 82768) thì mất Bài Ca Màu Xanh (Áo khoác, 31032). Thêm du-lieu.json › xung_dot [[mã A, mã B]] (cặp không mặc chung). Phối tự động: cả hai cùng được chọn thì thử giữ từng món, ô kia lấy món kế tiếp, giữ cách tổng cao hơn. Tự đổi tay: món chọn sau thắng, món kia gỡ ra và ô đó lấy món kế tiếp. Đã thử 3 ca phối tự động + đổi tay qua lại đều đúng. CHƯA ĐẨY. Có cặp khác thì thêm vào xung_dot.
 - 15/12/2026: Phối đồ › Ải hội: ô Chặng thu nhỏ, dãy nút Ải nằm cùng hàng (điện thoại hẹp thì Ải tự xuống dòng). CHƯA ĐẨY.
 
-## 15/12/2026 – Ải hội trên điện thoại: ô sổ xuống (CHƯA ĐẨY)
+## 15/12/2026 – Ải hội trên điện thoại: ô sổ xuống (ĐÃ ĐẨY 15/12)
 - Màn ≤600px: Ải là ô sổ xuống giống Chặng (`#hoiAiSel`), ẩn nút. Máy tính vẫn dùng nút.
 - Kiểm: 390px chọn 6-4 → hiện "Ải 6-4 · Chân Mây Hoa Gấm"; 1280px vẫn hiện nút. Đạt.
