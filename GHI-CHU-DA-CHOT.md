@@ -93,3 +93,8 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 ## 15/12/2026 – Dây treo đầu trang (ĐÃ ĐẨY)
 - Noel: vòng lá tròn xanh + nơ đỏ + quả châu đỏ + đèn màu nhấp nháy. Năm mới (27/12–6/1): dây kim tuyến vàng + sao vàng + chấm sáng nhấp nháy. Bà duyệt bản lá tròn (lá dài trông giả).
 - Dây nằm ở đỉnh trang (cuộn theo trang, không cố định), cao 44px.
+
+## 16/12/2026 – Nhạc nền Noel (CHỜ BÀ DUYỆT, chưa code)
+- Tác quyền: bài nhạc có 2 lớp quyền (bản nhạc + bản thu). Web miễn phí vẫn phải xin phép nếu dùng bài/bản thu còn bảo hộ (VN: Luật SHTT, VCPMC). Không dùng: All I Want for Christmas, Last Christmas, Jingle Bell Rock, bản thu lấy từ YouTube/Spotify.
+- Đề xuất: tui tự phối giai điệu đã hết bảo hộ (Jingle Bells 1857, We Wish You a Merry Christmas, Deck the Halls…) kiểu hộp nhạc → không dính bản thu của ai. Phương án phụ: nhạc Kevin MacLeod (CC BY, phải ghi tên tác giả).
+- Nút bật nhạc cạnh nút sáng/tối, mặc định TẮT (trình duyệt chặn tự phát), nhớ lựa chọn, chỉ hiện mùa Noel/Năm mới. Đã gửi nhạc mẫu Jingle Bells hộp nhạc 37s + ảnh nút.
