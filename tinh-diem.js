@@ -182,7 +182,7 @@
   /* Hồn đom đóm (đo 01/12/2026 trên 109 hồn ở 7 khu, kiểm lại ở Chuyến Du Xuân lệch TB ~2%):
      điểm = 0,4 × điểm thuộc tính theo chủ đề + thưởng theo số tim; tính vào đồ chính, không bị trừ như trang sức.
      hon: { ma, ten, tim, chu (10 chữ bậc) } → điểm hiển thị */
-  var THUONG_TIM = { 1: 50, 2: 450, 3: 850, 4: 1225, 5: 1500 }; /* 1 tim chưa đo được, tạm ước */
+  var THUONG_TIM = { 1: 200, 2: 500, 3: 800, 4: 1225, 5: 1500 }; /* 1–3 tim theo kỹ năng bà xem trong game 17/12/2026 */
   function diemHon(hon, trongSo) {
     var g = 0;
     var q = 0; /* hon.so: số thật từng thuộc tính, hon.thuong: thưởng riêng (giải từ điểm đo); không có thì dùng bậc + thưởng theo tim */
