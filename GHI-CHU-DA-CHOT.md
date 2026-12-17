@@ -109,9 +109,13 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - Kiểm KTĐ với file top 20 game: top 1 khớp 502/503 ô; lệch duy nhất: hồn ải Ngọn Lửa Ngày Đông (web Thư Lam Phượng, game Kho báu chân thành) → công thức hồn, chờ bà quyết. File game viết đúng "Kho báu chân thành" chữ thường → 6 tên hồn viết thường là đúng game, không sửa.
 - Báo, không tự sửa: màu chữ nhãn phong cách (pc1, pc2…) và vài chữ phụ giao diện tối dưới chuẩn tương phản 4,5; thẻ meta lạ "claude:viewport-fit-sides" trong index.html.
 
-## 17/12/2026 – Điểm hồn ải Ngọn Lửa Ngày Đông (chờ bà kiểm trong game)
+## 17/12/2026 – Điểm hồn ải Ngọn Lửa Ngày Đông (ĐÃ SỬA trên dev, chờ bà duyệt đẩy)
 - Bà nói game lấy Kho báu chân thành mới chuẩn. Web tính Kho báu chân thành = 3.390, khớp ĐÚNG game (+3390) → công thức hồn không sai.
 - Web chọn Thư Lam Phượng (3.416) chỉ khi bật "Toàn bộ đồ". Số thuộc tính Thư Lam Phượng khớp chính xác 7 ải nó có mặt trong file game.
 - File top 20 thiếu nhiều hồn mà web tính cao (vd Thời Đại Huy Hoàng có ở Ngọn Lửa nhưng vắng ở Vận Động dù web tính 3.362 > ngưỡng 2.400) → nhiều khả năng danh sách game chỉ gồm hồn bà có lúc chụp, nên hồn vắng mặt không có nghĩa là điểm thấp. Luật "thuộc tính ngược phía" đã thử: 279 hồn có thuộc tính ngược vẫn khớp, không phải nguyên nhân.
 - 17/12: bà có Thư Lam Phượng. Đã thử luật trừ điểm thuộc tính ngược phía (mức 0,5/1/2) → hồn có mặt khớp 0/279, sai; không phạt thì khớp 278/279. Đã thử phân biệt theo trọng số thuộc tính ngược (có phải trọng số lớn nhất, số thuộc tính ngược) → không tách được nhóm vắng. Chưa tìm ra luật; nhiều hồn bà có (Thời Đại Huy Hoàng, Đôi Cánh Ước Mơ…) cũng vắng ở nhiều ải dù web tính cao hơn ngưỡng xa → nghi danh sách hồn trong file không đủ.
-- Chưa đổi gì. Cần bà: vào ải Ngọn Lửa Ngày Đông trong game, kéo danh sách hồn tìm Thư Lam Phượng, gửi ảnh điểm của nó (và nếu được: Thời Đại Huy Hoàng ở ải Vận Động).
+- ĐÃ TÌM RA (ảnh Thư Lam bà gửi: kỹ năng "Lông Mềm Mại: Thanh lịch +1500"): điểm thưởng của hồn là KỸ NĂNG gắn với 1 thuộc tính, chỉ cộng khi chủ đề có thuộc tính đó. Ngọn Lửa không có Thanh lịch → Thư Lam chỉ ~1.916 → game chọn Kho báu chân thành.
+- Đã suy thuộc tính kỹ năng cho 97/98 hồn bà có, từ file top 20 KTĐ + 140 ải hội (157 ải): 60 hồn chắc chắn 1 thuộc tính, 37 hồn còn vài khả năng nhưng khả năng nào cũng cho điểm như nhau ở cả 157 ải (lấy khả năng đầu nằm trong thuộc tính hồn). Tịch Mịch không khớp → để luật cũ. 66 hồn bà chưa có → chưa biết kỹ năng, giữ luật cũ (luôn cộng).
+- Dữ liệu: hon.json thêm "kn": {mã hồn: chỉ số thuộc tính}. Code: tinh-diem.js diemHon bỏ thưởng nếu trongSo[kn] = 0; index.html nạp kn. Bản BAN 20261217b, tinh-diem.js?v=20261217b.
+- Kiểm (chạy code thật tinh-diem.js): điểm từng hồn khớp game 3139/3140; hồn top 1 khớp 154/157, 3 ải còn lại (Hội 10-5, 11-3, 16-4) game cũng bằng điểm/chênh 1 điểm giữa Hươu Cửu Sắc và Thời Đại Huy Hoàng → coi như đạt. Hồn vắng mặt mà web tính vượt ngưỡng: luật cũ 926 chỗ → luật mới 2 chỗ. Ngọn Lửa trên web giờ ra Kho báu chân thành +3.390 = game.
+- Chờ: bà duyệt đẩy lên main (đổi công thức). Muốn chắc 66 hồn chưa có: gửi ảnh chi tiết kỹ năng hồn.

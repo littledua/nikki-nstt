@@ -187,7 +187,9 @@
     var g = 0;
     var q = 0; /* hon.so: số thật từng thuộc tính, hon.thuong: thưởng riêng (giải từ điểm đo); không có thì dùng bậc + thưởng theo tim */
     for (var k = 0; k < 10; k++) { if (hon.chu.charAt(k) === '.') continue; g += ((hon.so && hon.so[q]) || BAC[hon.chu.charAt(k)] || 0) * (trongSo[k] || 0); q++; }
-    return Math.round(0.4 * g * HE_SO_HIEN_THI + (hon.thuong != null ? hon.thuong : (THUONG_TIM[hon.tim] || 0)));
+    /* hon.kn: thuộc tính của kỹ năng hồn; thưởng chỉ cộng khi chủ đề có thuộc tính đó (đo từ game 17/12/2026) */
+    var thuong = (hon.kn != null && !(trongSo[hon.kn] > 0)) ? 0 : (hon.thuong != null ? hon.thuong : (THUONG_TIM[hon.tim] || 0));
+    return Math.round(0.4 * g * HE_SO_HIEN_THI + thuong);
   }
   var TinhDiem = { diemHon: diemHon, taoKho: taoKho, chamMon: chamMon, chamBo: chamBo, diemHienThi: diemHienThi, phoiBo: phoiBo, heSoTrangSuc: heSoTrangSuc, docTuDo: docTuDo };
   if (typeof module !== 'undefined' && module.exports) module.exports = TinhDiem;
