@@ -4022,7 +4022,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261215d';
+  var BAN = '20261217a';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -4261,6 +4261,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* chủ web: Sổ của tôi đăng nhập ID "dua", hoặc máy đã đăng nhập Quản trị / mở link baotri=bo */
   function laChuWeb() { try { var st = LS.get('sotay', null); return !!(LS.get('chu', false) || localStorage.getItem('nstt.baotri.bo') || (st && String(st.ma || '').toLowerCase() === 'dua')); } catch (e) { return false; } }
   PD.loai = LS.get('loai', 'khu-thi-dau'); if (['khu-thi-dau', 'ai-hoi', 'cot-truyen'].indexOf(PD.loai) < 0) PD.loai = 'khu-thi-dau';
+  if (KTD_DONG && PD.loai === 'khu-thi-dau' && !laChuWeb()) PD.loai = 'ai-hoi'; /* KTĐ đang đóng: người chơi vào thẳng Ải hội, không gặp thông báo đóng trước (17/12/2026) */
  PD.chuong = LS.get('chuong', '');
   $('pdLoai').value = PD.loai;
   $('pdLoai').addEventListener('change', function () { PD.loai = this.value; PD.ov = {}; PD.mo = null; LS.set('loai', PD.loai); trackView('phoi-do'); if (PD.loai === 'cot-truyen') vePhoi(); else moDuLieu(vePhoi); });
