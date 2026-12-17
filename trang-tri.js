@@ -24,10 +24,10 @@
   var st = document.createElement('style');
   st.textContent = '.xm-tuyet{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}.xm-tuyet>*{position:absolute;top:-40px;animation:xmRoi linear infinite}' +
     '.xm-tuyet i{border-radius:50%;background:#fff;opacity:.8}.xm-tuyet b{width:6px;height:10px;border-radius:1px;opacity:.9}' +
-    'html:not([data-mode="toi"]) .xm-tuyet i{background:#bcd8f0;box-shadow:0 0 0 1px rgba(110,150,195,.3)}html:not([data-mode="toi"]) .xm-tuyet .bt{filter:drop-shadow(0 0 1px #6e96c3) drop-shadow(0 0 1px #6e96c3)}' +
-    '.xm-dan{position:absolute;top:-7px;right:4px;pointer-events:none;transform:rotate(14deg)}.xm-bung{position:fixed;z-index:61;pointer-events:none;margin:-11px 0 0 -11px}' +
+    'html:not([data-mode="toi"]) .xm-tuyet i{background:#bcd8f0;box-shadow:0 0 0 1px rgba(110,150,195,.3)}html:not([data-mode="toi"]) .xm-tuyet .bt,html:not([data-mode="toi"]) .bt.xm-dan,html:not([data-mode="toi"]) .bt.xm-bung{filter:drop-shadow(0 0 1px #6e96c3) drop-shadow(0 0 1px #6e96c3)}' +
+    '.xm-dan{position:absolute;top:-7px;right:4px;pointer-events:none;transform:rotate(14deg)}@media (max-width:860px){.xm-dan{width:13px!important;top:0;right:12%}}.xm-bung{position:fixed;z-index:61;pointer-events:none;margin:-11px 0 0 -11px}' +
     '.xm-vong,.xm-vong i{position:absolute;top:0;left:0;right:0;height:44px;background-repeat:repeat-x;background-position:center top;pointer-events:none}.xm-vong{z-index:59}.xm-vong i{animation:xmDen 1.6s steps(2) infinite}@keyframes xmDen{50%{opacity:.25}}' +
-    '@keyframes xmRoi{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}@media (prefers-reduced-motion:reduce){.xm-tuyet{display:none}}';
+    '@keyframes xmRoi{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}@media (prefers-reduced-motion:reduce){.xm-tuyet{display:none}.xm-vong i{animation:none}}';
   document.head.appendChild(st);
   function anh(c, w) { var e = document.createElement('img'); e.alt = ''; e.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + c[0] + '">' + c[1] + '</svg>'); if (c[2]) e.className = c[2]; e.style.width = (c[0].indexOf('-26') === 0 ? w * 1.7 : w) + 'px'; return e; }
   var hop = document.createElement('div'); hop.className = 'xm-tuyet'; hop.setAttribute('aria-hidden', 'true');
@@ -66,5 +66,29 @@
       }
     });
   }
-  (document.body ? gan() : document.addEventListener('DOMContentLoaded', gan));
+  /* Nhạc nền mùa lễ (bà xin 16/12/2026): nhạc Kevin MacLeod, giấy phép CC BY 4.0 nên phải ghi tên (dòng ở chân trang + chữ khi rê vào nút).
+     Mặc định tắt; bấm nút nốt nhạc cạnh nút sáng/tối mới phát, 3 bài phát nối nhau, nhớ lựa chọn trên máy. */
+  var NHAC = [['jingle-bells-calm', 'Jingle Bells (Calm)'], ['we-wish-you', 'We Wish You a Merry Christmas'], ['deck-the-halls-a', 'Deck the Halls A']];
+  function nhacNen() {
+    var mode = document.getElementById('modeBtn'); if (!mode) return;
+    var au = new Audio(), k = 0, nut = document.createElement('button'), ghi = document.createElement('p');
+    au.preload = 'none'; au.volume = 0.35;
+    function bai() { au.src = 'nhac/' + NHAC[k][0] + '.mp3'; ghi.textContent = '♪ Nhạc: ' + NHAC[k][1] + ' – Kevin MacLeod (incompetech.com) – CC BY 4.0'; nut.title = (au.paused ? 'Bật nhạc · ' : 'Tắt nhạc · ') + ghi.textContent; }
+    function ve(on) { nut.setAttribute('aria-pressed', String(on)); nut.setAttribute('aria-label', on ? 'Tắt nhạc nền' : 'Bật nhạc nền'); nut.title = (on ? 'Tắt nhạc · ' : 'Bật nhạc · ') + ghi.textContent; nut.classList.toggle('xm-bat', on); }
+    function luu(v) { try { localStorage.setItem('nstt.nhac', v ? '1' : '0'); } catch (e) {} }
+    function phat() { return au.play().then(function () { ve(true); }, function () { ve(false); }); }
+    au.addEventListener('ended', function () { k = (k + 1) % NHAC.length; bai(); phat(); });
+    nut.type = 'button'; nut.className = 'modebtn xm-nhac';
+    nut.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+    nut.addEventListener('click', function () { if (au.paused) { phat(); luu(true); } else { au.pause(); ve(false); luu(false); } });
+    mode.parentNode.insertBefore(nut, mode);
+    ghi.className = 'xm-ghi'; var ft = document.querySelector('footer'); if (ft) ft.appendChild(ghi);
+    bai(); ve(false);
+    /* Đã bật lần trước: trình duyệt không cho tự phát, nên phát lại ở lần bấm đầu tiên trên trang */
+    var cu = ''; try { cu = localStorage.getItem('nstt.nhac'); } catch (e) {}
+    if (cu === '1') document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.xm-nhac') && au.paused) phat(); }, { once: true });
+  }
+  st.textContent += '.xm-nhac.xm-bat{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}.xm-ghi{margin:6px 0 0;font-size:.72rem;opacity:.8}@media (max-width:380px){.bnut{gap:5px}.bnut .modebtn{width:36px;height:36px}}';
+  function batDau() { gan(); nhacNen(); }
+  (document.body ? batDau() : document.addEventListener('DOMContentLoaded', batDau));
 })();

@@ -93,3 +93,18 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 ## 15/12/2026 – Dây treo đầu trang (ĐÃ ĐẨY)
 - Noel: vòng lá tròn xanh + nơ đỏ + quả châu đỏ + đèn màu nhấp nháy. Năm mới (27/12–6/1): dây kim tuyến vàng + sao vàng + chấm sáng nhấp nháy. Bà duyệt bản lá tròn (lá dài trông giả).
 - Dây nằm ở đỉnh trang (cuộn theo trang, không cố định), cao 44px.
+
+## 16/12/2026 – Nhạc nền Noel (đã làm sẵn trên nhánh thử 17/12, chờ duyệt)
+- Tác quyền: bài nhạc có 2 lớp quyền (bản nhạc + bản thu). Web miễn phí vẫn phải xin phép nếu dùng bài/bản thu còn bảo hộ (VN: Luật SHTT, VCPMC). Không dùng: All I Want for Christmas, Last Christmas, Jingle Bell Rock, bản thu lấy từ YouTube/Spotify.
+- Đề xuất: tui tự phối giai điệu đã hết bảo hộ (Jingle Bells 1857, We Wish You a Merry Christmas, Deck the Halls…) kiểu hộp nhạc → không dính bản thu của ai. Phương án phụ: nhạc Kevin MacLeod (CC BY, phải ghi tên tác giả).
+- 16/12: bà KHÔNG chọn tự phối → dùng nhạc Kevin MacLeod (incompetech.com, CC BY 4.0, FAQ: dùng được, phải ghi "Tên bài – Kevin MacLeod (incompetech.com) – CC BY 4.0"). Đã gửi 6 bài nghe thử: Jingle Bells (Calm), We Wish You a Merry Christmas, Deck the Halls A, Oh Christmas Tree, Silent Night, Nouvelle Noel. Chờ bà chọn bài.
+- Nút bật nhạc cạnh nút sáng/tối, mặc định TẮT (trình duyệt chặn tự phát), nhớ lựa chọn, chỉ hiện mùa Noel/Năm mới. Đã gửi nhạc mẫu Jingle Bells hộp nhạc 37s + ảnh nút.
+
+## 17/12/2026 – Phiên tự chạy (bà vắng)
+- Rà soát: 9 mục × máy tính/điện thoại không lỗi trang, không tràn ngang; 140 ải hội + KTĐ + cốt truyện không lỗi chữ; lịch 481 dòng không trùng / không ngày sai; ảnh dự đoán đủ. Tải trang <1s (máy thử).
+- ĐÃ ĐẨY (7bb3e1f3): mô tả web ghi "phối đồ cho Ải hội" (KTĐ đang đóng); sitemap lastmod 2026-12-17.
+- ĐÃ ĐẨY 17/12: nhạc nền mùa lễ trong trang-tri.js + thư mục nhac/ (3 bài Kevin MacLeod: Jingle Bells (Calm), We Wish You a Merry Christmas, Deck the Halls A; 96kbps, tổng ~6,3MB, chỉ tải khi bấm). Nút nốt nhạc cạnh nút sáng/tối, mặc định tắt, nhớ lựa chọn (bật lần trước → phát lại ở lần bấm đầu), ghi công ở chân trang + chữ khi rê nút. Màn ≤380px thu nút 36px; 320px vẫn rớt hàng (hiếm). Bà duyệt đẩy 17/12.
+- ĐÃ ĐẨY 17/12: Phối đồ mặc định Ải hội cho người chơi khi KTĐ đang đóng (trước đó người mới vào là gặp ngay thông báo "đang điều chỉnh"). Máy chủ web (baotri/đăng nhập dua) vẫn mặc định KTĐ. Không lưu vào máy nên mở lại KTĐ là tự về như cũ.
+- ĐÃ ĐẨY 17/12: thanh tab đáy điện thoại: sticker Noel thu còn 13px ở góc trên tab (trước to, đè chữ); bông tuyết sticker có viền ở giao diện sáng (trước trắng trên trắng, không thấy); máy bật giảm chuyển động thì đèn vòng lá cũng thôi nhấp nháy.
+- Kiểm KTĐ với file top 20 game: top 1 khớp 502/503 ô; lệch duy nhất: hồn ải Ngọn Lửa Ngày Đông (web Thư Lam Phượng, game Kho báu chân thành) → công thức hồn, chờ bà quyết. File game viết đúng "Kho báu chân thành" chữ thường → 6 tên hồn viết thường là đúng game, không sửa.
+- Báo, không tự sửa: màu chữ nhãn phong cách (pc1, pc2…) và vài chữ phụ giao diện tối dưới chuẩn tương phản 4,5; thẻ meta lạ "claude:viewport-fit-sides" trong index.html.
