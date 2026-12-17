@@ -108,3 +108,9 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - ĐÃ ĐẨY 17/12: thanh tab đáy điện thoại: sticker Noel thu còn 13px ở góc trên tab (trước to, đè chữ); bông tuyết sticker có viền ở giao diện sáng (trước trắng trên trắng, không thấy); máy bật giảm chuyển động thì đèn vòng lá cũng thôi nhấp nháy.
 - Kiểm KTĐ với file top 20 game: top 1 khớp 502/503 ô; lệch duy nhất: hồn ải Ngọn Lửa Ngày Đông (web Thư Lam Phượng, game Kho báu chân thành) → công thức hồn, chờ bà quyết. File game viết đúng "Kho báu chân thành" chữ thường → 6 tên hồn viết thường là đúng game, không sửa.
 - Báo, không tự sửa: màu chữ nhãn phong cách (pc1, pc2…) và vài chữ phụ giao diện tối dưới chuẩn tương phản 4,5; thẻ meta lạ "claude:viewport-fit-sides" trong index.html.
+
+## 17/12/2026 – Điểm hồn ải Ngọn Lửa Ngày Đông (chờ bà kiểm trong game)
+- Bà nói game lấy Kho báu chân thành mới chuẩn. Web tính Kho báu chân thành = 3.390, khớp ĐÚNG game (+3390) → công thức hồn không sai.
+- Web chọn Thư Lam Phượng (3.416) chỉ khi bật "Toàn bộ đồ". Số thuộc tính Thư Lam Phượng khớp chính xác 7 ải nó có mặt trong file game.
+- File top 20 thiếu nhiều hồn mà web tính cao (vd Thời Đại Huy Hoàng có ở Ngọn Lửa nhưng vắng ở Vận Động dù web tính 3.362 > ngưỡng 2.400) → nhiều khả năng danh sách game chỉ gồm hồn bà có lúc chụp, nên hồn vắng mặt không có nghĩa là điểm thấp. Luật "thuộc tính ngược phía" đã thử: 279 hồn có thuộc tính ngược vẫn khớp, không phải nguyên nhân.
+- Chưa đổi gì. Cần bà xem: có Thư Lam Phượng chưa; nếu có thì điểm nó ở Ngọn Lửa Ngày Đông trong game là bao nhiêu.
