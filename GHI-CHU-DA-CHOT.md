@@ -55,6 +55,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 ## Đang chờ
 - ~~Đẩy phần số thật tính điểm~~: đã đẩy 13/12/2026.
 - **Đồ chưa về bản Việt (12 bộ):** Ước Nguyện Hư Không, Tiếng Vọng Hư Vô, Ánh Sáng Pha Lê, Lưu Ly Huy Hoàng, Hồi Kết Huyết Nguyệt, Khế Ước Đỏ Thẫm, Tiệc Trà Thỏ Đen, Bình Minh Sương Giá, Lông Vũ Đuổi Gió, Nhà Hát Kỳ Ảo, Kỳ Ngộ Ngày Xuân, Thanh Âm Sóng Biển → chờ file thuộc tính mới.
+- 18/12: góp ý thiếu đồ (Khoảnh Khắc Hoàn Mỹ, Dâu Ngọt Mộng Mơ, giày Lời Hẹn Kẹo Ngọt, bộ SN năm nay) → bà chọn "thêm tên trước". Đã thêm 13 món có mã trong file ải hội (bậc '..........'): 14748 Dâu Ngọt Mộng Mơ (Tóc), 24160 Mộng Ngọt Phủ Đường (Đầm), 73986 Hẹn Ước Lãng Mạn (Giày), 91148 Khoảnh Khắc Hoàn Mỹ (Trang điểm), 189190–189198 (Bạn Thân Vui Vẻ, Susu Họp Mặt, Thiên Thần Mèo Ngọt, Đại Tiệc Ngọt Lành, Ấn Tượng Kem, Mật Ngọt Tình Yêu, Tiệc Hương Thơm, Lời Thề Trọn Tâm, Ước Nguyện Lung Linh). Món chưa có thuộc tính: tamAn (không gợi ý phối), thẻ ghi "Chưa có thuộc tính", vẫn thêm vào tủ được. Chưa gắn bộ (chưa biết tên bộ). Giày "Lời Hẹn Kẹo Ngọt" không có trong file nào → cần bà xác nhận tên/mã. Khi có file thuộc tính: điền bậc cho 13 món này.
 - Món lệch nhiều cần kiểm bậc trong game: Bài Ca Tình Bạn (−7%).
 - 16 hồn chưa có trong file hồn (Gửi Gắm Nỗi Nhớ, Bức Màn Truy Tầm, Tim Đèn Sáng Mãi…).
 - SP / kỹ năng Ải hội chưa tính.

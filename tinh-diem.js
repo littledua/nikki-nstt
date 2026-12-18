@@ -39,7 +39,7 @@
       if (Array.isArray(r[4])) { var q = 0; for (var j = 0; j < 10; j++) if (r[3].charAt(j) !== '.') diem[j] = r[4][q++] || diem[j]; }
       else if (r[4]) for (var j2 = 0; j2 < 10; j2++) diem[j2] *= r[4];
       var m = { ma: r[0], ten: r[1], o: o, trangSuc: r[2] >= duLieu.so_do_chinh, diem: diem, chu: r[3] };
-      if (/[\u3400-\u9fff]/.test(r[1])) m.tamAn = true; /* tên tiếng Trung = đồ chưa về bản Việt: tạm không xếp hạng / gợi ý (bà dặn 06/12/2026), về VN có tên Việt thì tự xếp lại */
+      if (/[\u3400-\u9fff]/.test(r[1]) || !/[^.]/.test(r[3])) m.tamAn = true; /* hoặc chưa có thuộc tính (đồ mới thêm tên trước, 18/12/2026) */ /* tên tiếng Trung = đồ chưa về bản Việt: tạm không xếp hạng / gợi ý (bà dặn 06/12/2026), về VN có tên Việt thì tự xếp lại */
       kho.mon[m.ma] = m;
       (kho.theoO[o] = kho.theoO[o] || []).push(m);
     });
