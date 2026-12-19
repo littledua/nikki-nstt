@@ -23,7 +23,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - **01/12/2026 — Kho đồ:** Tìm món (dòng to, bấm cả dòng để thêm/bỏ) · Tìm theo bộ (chỉ nút **+ Cả bộ**, bấm bộ mở trang riêng có nút quay lại).
 - **01/12/2026 — Điện thoại:** menu thành **thanh tab dưới đáy**; nút nổi góc phải gộp **Phòng chat + Góp ý**.
 - **01/12/2026 — Phối đồ:** kết quả dạng **thẻ lưới** (máy tính 4 cột, điện thoại 2 cột), nút **Tủ đồ của bạn / Toàn bộ đồ**, nền ảnh trơn, ô điểm ghi "Đồ chính + Trang sức × hệ số".
-- **Khu Thi Đấu:** đang **đóng** với người chơi, chỉ Sổ của tôi ID `dua` thấy. Mở lại: đổi `KTD_DONG = false`.
+- **Khu Thi Đấu:** **ĐÃ MỞ lại** cho mọi người 19/12/2026 (bà nói "Mở KTĐ"; `KTD_DONG = false`). Trước khi mở kiểm: top 1 khớp game 578/578 ô (17 ải, mọi ô đồ + hồn), 17 chủ đề không lỗi trang/tràn ngang. Mô tả web: "Gợi ý phối đồ điểm cao cho Khu Thi Đấu, Ải hội". Muốn đóng lại: đổi `KTD_DONG = true`.
 
 ## Tính điểm
 ### Công thức đang chạy trên web
@@ -57,10 +57,11 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - **Đồ chưa về bản Việt (12 bộ):** Ước Nguyện Hư Không, Tiếng Vọng Hư Vô, Ánh Sáng Pha Lê, Lưu Ly Huy Hoàng, Hồi Kết Huyết Nguyệt, Khế Ước Đỏ Thẫm, Tiệc Trà Thỏ Đen, Bình Minh Sương Giá, Lông Vũ Đuổi Gió, Nhà Hát Kỳ Ảo, Kỳ Ngộ Ngày Xuân, Thanh Âm Sóng Biển → chờ file thuộc tính mới.
 - 18/12: góp ý thiếu đồ (Khoảnh Khắc Hoàn Mỹ, Dâu Ngọt Mộng Mơ, giày Lời Hẹn Kẹo Ngọt, bộ SN năm nay) → bà chọn "thêm tên trước". Đã thêm 13 món có mã trong file ải hội (bậc '..........'): 14748 Dâu Ngọt Mộng Mơ (Tóc), 24160 Mộng Ngọt Phủ Đường (Đầm), 73986 Hẹn Ước Lãng Mạn (Giày), 91148 Khoảnh Khắc Hoàn Mỹ (Trang điểm), 189190–189198 (Bạn Thân Vui Vẻ, Susu Họp Mặt, Thiên Thần Mèo Ngọt, Đại Tiệc Ngọt Lành, Ấn Tượng Kem, Mật Ngọt Tình Yêu, Tiệc Hương Thơm, Lời Thề Trọn Tâm, Ước Nguyện Lung Linh). Món chưa có thuộc tính: tamAn (không gợi ý phối), thẻ ghi "Chưa có thuộc tính", vẫn thêm vào tủ được. Chưa gắn bộ (chưa biết tên bộ). Giày "Lời Hẹn Kẹo Ngọt" không có trong file nào → cần bà xác nhận tên/mã. → Bà: "trong file top 20 có thì thêm thuộc tính đi" → đã giải từ file ải hội (điểm đã gồm tag: (điểm tag ÷ 2) × hệ số ô), thử mọi tổ hợp thuộc tính + tag, ràng buộc chỉ số 90–340 và ải vắng mặt phải dưới món hạng 20. Cả 13 món: Quý phái/Năng động/Dễ thương/Trong sáng/Giữ ấm + tag Lolita (Susu Họp Mặt, Thiên Thần Mèo Ngọt thêm tag Động vật) → nhiều khả năng cùng 1 bộ. Đã ghi bậc + số vào du-lieu.json, tag vào ai-hoi.json và tag-mon.json. Kiểm bằng code web: 45/45 lần xuất hiện khớp game ±1% (lệch lớn nhất 0,9%). Độ chắc: 9 món có 3–7 ải; 4 món chỉ 1 ải (Dâu Ngọt Mộng Mơ, Mộng Ngọt Phủ Đường, Hẹn Ước Lãng Mạn, Ấn Tượng Kem) là ƯỚC TÍNH (cả 5 thuộc tính ~S), cần file/ảnh để chắc.
 - 19/12: bà gửi zip bộ **Mộng Ngọt Phủ Đường** (13 món + 2 món thưởng hoàn thành bộ: Dâu Ngọt Mộng Mơ, đầm Mộng Ngọt Phủ Đường) kèm bậc + ảnh. Thay bậc tự giải bằng bậc trong file (12 món lệch so với bản tự giải), chỉ số giải lại trong khoảng từng bậc → 46/46 lần xuất hiện khớp game (lệch lớn nhất 0,17%). Thêm món 24159 Cổ Tích Hương Dịu (Đầm, chưa có chỉ số đo, chưa gắn tag vì không lọt top ải nào). Thêm bộ 13 món (không gồm 2 món thưởng). Ảnh: icon 128×128 vào img/, ảnh lớn 360×360 vào anh/ (15 món). Giày Hẹn Ước Lãng Mạn: Trong sáng **S** (bà chốt; zip lẻ ghi SS là sai, không dùng).
+- 19/12: giày "Lời Hẹn Kẹo Ngọt" người chơi báo = **Ước Hẹn Kẹo Ngọt** (bộ Mộng Ngọt Lấp Lánh), web đã có sẵn → xong. Tủ đồ chỉ hiện bộ có ≥1 món trong file đã nhập (đúng thiết kế); bà chốt **để như cũ**, không thêm gợi ý "có thêm bộ trong Kho đồ".
 - Món lệch nhiều cần kiểm bậc trong game: Bài Ca Tình Bạn (−7%).
 - 16 hồn chưa có trong file hồn (Gửi Gắm Nỗi Nhớ, Bức Màn Truy Tầm, Tim Đèn Sáng Mãi…).
 - SP / kỹ năng Ải hội chưa tính.
-- Mở lại Khu Thi Đấu khi chủ web nói "mở KTĐ".
+- ~~Mở lại Khu Thi Đấu~~: đã mở 19/12/2026.
 
 - 10/12/2026: sửa lỗi form Sắp ra mắt (chọn Loại nhảy về Big Event, mất chữ; do ô lọc trùng id `fdLoai` → đổi thành `fdLocLoai`).
 - 13/12/2026: góp ý của Nei: Tích KC, bấm "Xem thêm" làm thu gọn khung "Thêm sự kiện để dành" → đã sửa, khung giữ mở (commit 4d961161).
