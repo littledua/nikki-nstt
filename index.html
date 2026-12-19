@@ -6,14 +6,14 @@
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.steps.buoc { line-height: 1.6; }
 </style>
 <title>Nikki Diary – Sổ tay phối đồ, lịch sự kiện Ngôi Sao Thời Trang (NSTT)</title>
-<meta name="description" content="Nikki Diary: web tiếng Việt cho game Ngôi Sao Thời Trang (NSTT). Gợi ý phối đồ điểm cao cho Ải hội, quản lý tủ đồ, tra lịch sự kiện đang mở và các năm trước.">
+<meta name="description" content="Nikki Diary: web tiếng Việt cho game Ngôi Sao Thời Trang (NSTT). Gợi ý phối đồ điểm cao cho Khu Thi Đấu, Ải hội, quản lý tủ đồ, tra lịch sự kiện đang mở và các năm trước.">
 <link rel="canonical" href="https://littledua.github.io/nikki-nstt/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nikki Diary">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:url" content="https://littledua.github.io/nikki-nstt/">
 <meta property="og:title" content="Nikki Diary – Sổ tay phối đồ, lịch sự kiện NSTT">
-<meta property="og:description" content="Nikki Diary: web tiếng Việt cho game Ngôi Sao Thời Trang (NSTT). Gợi ý phối đồ điểm cao cho Ải hội, quản lý tủ đồ, tra lịch sự kiện đang mở và các năm trước.">
+<meta property="og:description" content="Nikki Diary: web tiếng Việt cho game Ngôi Sao Thời Trang (NSTT). Gợi ý phối đồ điểm cao cho Khu Thi Đấu, Ải hội, quản lý tủ đồ, tra lịch sự kiện đang mở và các năm trước.">
 <meta property="og:image" content="https://littledua.github.io/nikki-nstt/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -4257,7 +4257,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   var CT = null, ctDangTai = false;
   /* Khu Thi Đấu tạm đóng (bà dặn 01/12/2026: chỉnh xong trọng số mới mở). Chỉ máy chủ web thấy: đã đăng nhập Quản trị, hoặc từng mở link có baotri=bo.
      Mở lại cho mọi người: đổi KTD_DONG thành false. */
-  var KTD_DONG = true;
+  var KTD_DONG = false;
   /* chủ web: Sổ của tôi đăng nhập ID "dua", hoặc máy đã đăng nhập Quản trị / mở link baotri=bo */
   function laChuWeb() { try { var st = LS.get('sotay', null); return !!(LS.get('chu', false) || localStorage.getItem('nstt.baotri.bo') || (st && String(st.ma || '').toLowerCase() === 'dua')); } catch (e) { return false; } }
   PD.loai = LS.get('loai', 'khu-thi-dau'); if (['khu-thi-dau', 'ai-hoi', 'cot-truyen'].indexOf(PD.loai) < 0) PD.loai = 'khu-thi-dau';

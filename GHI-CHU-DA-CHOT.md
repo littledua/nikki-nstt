@@ -23,7 +23,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - **01/12/2026 — Kho đồ:** Tìm món (dòng to, bấm cả dòng để thêm/bỏ) · Tìm theo bộ (chỉ nút **+ Cả bộ**, bấm bộ mở trang riêng có nút quay lại).
 - **01/12/2026 — Điện thoại:** menu thành **thanh tab dưới đáy**; nút nổi góc phải gộp **Phòng chat + Góp ý**.
 - **01/12/2026 — Phối đồ:** kết quả dạng **thẻ lưới** (máy tính 4 cột, điện thoại 2 cột), nút **Tủ đồ của bạn / Toàn bộ đồ**, nền ảnh trơn, ô điểm ghi "Đồ chính + Trang sức × hệ số".
-- **Khu Thi Đấu:** đang **đóng** với người chơi, chỉ Sổ của tôi ID `dua` thấy. Mở lại: đổi `KTD_DONG = false`.
+- **Khu Thi Đấu:** **ĐÃ MỞ lại** cho mọi người 19/12/2026 (bà nói "Mở KTĐ"; `KTD_DONG = false`). Trước khi mở kiểm: top 1 khớp game 578/578 ô (17 ải, mọi ô đồ + hồn), 17 chủ đề không lỗi trang/tràn ngang. Mô tả web: "Gợi ý phối đồ điểm cao cho Khu Thi Đấu, Ải hội". Muốn đóng lại: đổi `KTD_DONG = true`.
 
 ## Tính điểm
 ### Công thức đang chạy trên web
@@ -61,7 +61,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - Món lệch nhiều cần kiểm bậc trong game: Bài Ca Tình Bạn (−7%).
 - 16 hồn chưa có trong file hồn (Gửi Gắm Nỗi Nhớ, Bức Màn Truy Tầm, Tim Đèn Sáng Mãi…).
 - SP / kỹ năng Ải hội chưa tính.
-- Mở lại Khu Thi Đấu khi chủ web nói "mở KTĐ".
+- ~~Mở lại Khu Thi Đấu~~: đã mở 19/12/2026.
 
 - 10/12/2026: sửa lỗi form Sắp ra mắt (chọn Loại nhảy về Big Event, mất chữ; do ô lọc trùng id `fdLoai` → đổi thành `fdLocLoai`).
 - 13/12/2026: góp ý của Nei: Tích KC, bấm "Xem thêm" làm thu gọn khung "Thêm sự kiện để dành" → đã sửa, khung giữ mở (commit 4d961161).
