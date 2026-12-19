@@ -976,10 +976,8 @@ html[data-mode="toi"] .evcard.now { border-color: var(--accent); }
 @media (min-width: 861px) {
 #pdGrid.rong > .panel:first-child { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 6px 28px; align-items: start; }
 #pdGrid.rong > .panel:first-child > .lbl:first-child, #pdGrid.rong > .panel:first-child > #pdLoai { grid-column: 1; }
-#pdGrid.rong #pdHoi { display: contents; } #pdGrid.rong #pdHoi .hoichon { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin-top: 0 !important; } #pdGrid.rong #pdHoi .aicho { grid-column: 1 / -1; } #pdGrid.rong #pdHoi .aicho .wbars { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); column-gap: 24px; }
-#pdGrid.rong #pdKtd { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 0 28px; align-items: start; }
-#pdGrid.rong #pdKtd[hidden], #pdGrid.rong #pdHoi[hidden] { display: none; }
-#pdGrid.rong #pdKtd > #pdW { grid-column: 2; grid-row: 1 / span 3; }
+#pdGrid.rong #pdHoi, #pdGrid.rong #pdKtd, #pdGrid.rong #pdCt { display: contents; } #pdGrid.rong #pdKtd > *, #pdGrid.rong #pdCt > * { grid-column: 1 / -1; } #pdGrid.rong #pdKtd > .lbl, #pdGrid.rong #pdCt > .lbl { grid-column: 2; grid-row: 1; margin-top: 0 !important; } #pdGrid.rong #pdList, #pdGrid.rong #ctList { grid-column: 2; grid-row: 2; max-width: 320px; } #pdGrid.rong #pdW { margin-top: 8px; } #pdGrid.rong #pdHoi .hoichon { grid-column: 2; grid-row: 1 / span 2; margin-top: 0 !important; align-items: flex-start !important; } #pdGrid.rong #pdHoi .aicho { grid-column: 1 / -1; } #pdGrid.rong #pdHoi .aicho .wbars { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); column-gap: 24px; }
+#pdGrid.rong #pdKtd[hidden], #pdGrid.rong #pdHoi[hidden], #pdGrid.rong #pdCt[hidden] { display: none; }
 #pdGrid.rong #pdKtd > #pdW .wbars { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); column-gap: 24px; }
 #pdGrid.rong #pdWard { grid-column: 1 / -1; }
 }
@@ -4095,7 +4093,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       $('pdKq').innerHTML = '<div class="empty"><b>Mục đang trong thời gian điều chỉnh sẽ mở lại sau</b>Bạn dùng Ải hội hoặc Ải cốt truyện ở ô Loại ải nhé.</div>'; return;
     }
     $('pdKtd').hidden = ct || hoi; $('pdCt').hidden = !ct; $('pdHoi').hidden = !hoi;
-    $('pdGrid').classList.toggle('rong', !ct);
+    $('pdGrid').classList.add('rong');
     if (ct) { veCotTruyen(); return; }
     if (hoi && !HOI) { $('pdKq').innerHTML = '<p class="muted">Đang tải dữ liệu ải hội…</p>'; moHoi(vePhoi); return; }
     if (hoi) veHoiChon(); else veDsChuDe();
