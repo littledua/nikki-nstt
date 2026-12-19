@@ -832,7 +832,16 @@ body.admin-mode .book::before { display: none; }
 .chngay { text-align: center; margin: 6px 0; font-size: .76rem; color: var(--muted); } .chngay span { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
 .chcu { text-align: center; }
 @media (max-width: 860px) { #view-chat .phead .lede { display: none; } #view-chat .phead { margin-bottom: 8px; } .chds { height: 50vh; padding: 10px; } body.dang-chat .gyfab { display: none; } .chtin { max-width: 92%; } .chnq { padding: 10px 14px; margin-bottom: 8px; } }
-.chsoan { display: flex; gap: 8px; align-items: flex-end; padding: 10px 12px 4px; border-top: 1px solid var(--line); }
+.chsoan { display: flex; gap: 8px; align-items: flex-end; padding: 10px 12px 4px; border-top: 1px solid var(--line); position: relative; }
+/* @ nhắc tên trong chat (bà duyệt 19/12/2026) */
+.chnhac { font-weight: 700; color: var(--accent); }
+.chtin.nhac .chbong { border: 2px solid #e8a03a; background: color-mix(in srgb, #e8a03a 14%, var(--surface)); }
+.chtag { font-size: .7rem; font-weight: 800; color: #8a5200; background: #fbe3b4; border-radius: 999px; padding: 1px 8px; align-self: center; }
+.chgoi { position: absolute; bottom: 100%; left: 12px; margin-bottom: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.15); padding: 4px; min-width: 200px; max-height: 240px; overflow-y: auto; z-index: 5; }
+.chgoi button { display: block; width: 100%; text-align: left; padding: 8px 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
+.chgoi button.on, .chgoi button:hover { background: var(--accent-soft); }
+.chdot { position: absolute; top: -6px; right: -6px; background: #e5484d; color: #fff; font-size: .72rem; font-weight: 800; line-height: 1; border-radius: 999px; min-width: 20px; height: 20px; display: grid; place-items: center; padding: 0 5px; border: 2px solid var(--surface); pointer-events: none; }
+nav.marks a[data-view="chat"] { position: relative; }
 .chsoan textarea { flex: 1; min-width: 0; resize: none; border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; font: inherit; background: var(--surface); color: var(--ink); }
 .chsoan textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .chtb { margin: 0; padding: 0 14px 10px; }
@@ -4549,11 +4558,17 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function chGio(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function chNgay(t) { var d = new Date(t), h = today(); var n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - h) / DAY); return n === 0 ? 'Hôm nay' : n === -1 ? 'Hôm qua' : evFmt(d); }
+  /* @ nhắc tên (ID sổ: a-z 0-9 _ . -) */
+  var CH_TEN = /(^|[^a-z0-9_.-])@([a-z0-9_.-]{3,32})/gi;
+  function chTen(t) { var ra = [], m; CH_TEN.lastIndex = 0; while ((m = CH_TEN.exec(t))) ra.push(m[2].replace(/[.-]+$/, '').toLowerCase()); return ra; }
+  function chNhacMinh(m) { return !!ST.ma && m.ma !== ST.ma && chTen(m.noi_dung).indexOf(ST.ma) >= 0; }
   function chTin(m) {
     var minh = ST.ma && m.ma === ST.ma;
     var nut = ST.ma ? (minh ? (CH.xn === 'xoa' + m.id ? '<button type="button" class="linkbtn" data-ch="xoa2" data-id="' + m.id + '">Xóa hẳn?</button>' : '<button type="button" class="linkbtn" data-ch="xoa" data-id="' + m.id + '">Xóa</button>')
       : (CH.xn === 'bao' + m.id ? '<button type="button" class="linkbtn" data-ch="bao2" data-id="' + m.id + '">Báo cáo tin này?</button>' : '<button type="button" class="linkbtn" data-ch="bao" data-id="' + m.id + '">Báo cáo</button>')) : '';
-    return '<div class="chtin' + (minh ? ' minh' : '') + (m.quan_tri ? ' qt' : '') + '"><div class="chbong"><div class="chai"><b>' + esc(m.ma) + '</b>' + (m.quan_tri ? '<span class="chadmin" title="Ban quản trị Nikki Diary">Admin</span>' : '') + '<span>' + chGio(m.tao_luc) + '</span></div><div class="chnd">' + esc(m.noi_dung) + '</div></div><div class="chnut">' + nut + '</div></div>';
+    if (ST.ma && !minh) nut = '<button type="button" class="linkbtn" data-ch="nhac" data-ma="' + esc(m.ma) + '">↩ Nhắc</button> · ' + nut;
+    var nhac = chNhacMinh(m), nd = esc(m.noi_dung).replace(CH_TEN, function (_, a, t) { var n = t.replace(/[.-]+$/, ''); return a + '<span class="chnhac">@' + n + '</span>' + t.slice(n.length); });
+    return '<div class="chtin' + (minh ? ' minh' : '') + (m.quan_tri ? ' qt' : '') + (nhac ? ' nhac' : '') + '" data-mid="' + m.id + '"><div class="chbong"><div class="chai"><b>' + esc(m.ma) + '</b>' + (m.quan_tri ? '<span class="chadmin" title="Ban quản trị Nikki Diary">Admin</span>' : '') + '<span>' + chGio(m.tao_luc) + '</span>' + (nhac ? '<span class="chtag">🔔 nhắc bạn</span>' : '') + '</div><div class="chnd">' + nd + '</div></div><div class="chnut">' + nut + '</div></div>';
   }
   function chDs() {
     if (CH.chuaCo) return '<div class="empty"><b>Phòng chat chưa mở</b>Chủ web đang cài đặt, bạn quay lại sau nha.</div>';
@@ -4574,7 +4589,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     }
     /* chỉ vẽ lại danh sách khi nội dung đổi; ô gõ tin KHÔNG bao giờ bị thay khi đang đăng nhập (giữ con trỏ và bộ gõ tiếng Việt) */
     var htm = chDs(); if (htm !== CH.htm) { CH.htm = htm; ds.innerHTML = htm; }
-    var tb = CH.loi ? '<span style="color:var(--warn)">' + esc(CH.loi) + '</span>' : '<span class="muted">Đang nhắn với tên <b>' + esc(ST.ma) + '</b></span>';
+    var tb = CH.loi ? '<span style="color:var(--warn)">' + esc(CH.loi) + '</span>' : '<span class="muted">Đang nhắn với tên <b>' + esc(ST.ma) + '</b> · gõ @ để nhắc tên người khác</span>';
     if (ST.ma && $('chNhap') && CH.soanMa === ST.ma) {
       $('chGo').disabled = !!CH.gui; if ($('chTb').innerHTML !== tb) $('chTb').innerHTML = tb;
     } else {
@@ -4584,7 +4599,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         : '<div class="chdn"><span class="muted">Đăng nhập <b>Sổ của tôi</b> để nhắn tin.</span><button type="button" class="btn primary" data-ch="dn">Đăng nhập / Mở sổ mới</button></div>';
       if ($('chNhap')) $('chNhap').value = nhap;
     }
-    if (cuon || sat) ds.scrollTop = ds.scrollHeight;
+    var den = CH.toi && ds.querySelector('[data-mid="' + CH.toi + '"]');
+    if (den) { CH.toi = null; ds.scrollTop += den.getBoundingClientRect().top - ds.getBoundingClientRect().top - ds.clientHeight / 2; }
+    else if (cuon || sat) ds.scrollTop = ds.scrollHeight;
   }
   function chTai(cu) {
     if (CH.busy) return Promise.resolve(); CH.busy = true;
@@ -4595,6 +4612,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       if (!CH.cuoi && ds.length < 60) CH.het = true;
       if (ds.length) { CH.ds = CH.ds.concat(ds); CH.cuoi = ds[ds.length - 1].id; if (CH.dau == null) CH.dau = ds[0].id; chVe(); }
       else if (!CH.ds.length) chVe();
+      if (CH.cuoi > LS.get('chXem', 0)) LS.set('chXem', CH.cuoi); chCham(0);
     }).catch(function (e) { CH.busy = false; if (/chat_doc|schema cache|404|Could not find/i.test(e.message || '')) { CH.chuaCo = true; chVe(); } });
   }
   function chMo() { chVe(true); chTai().then(function () { chVe(true); }); clearInterval(CH.hen); CH.hen = setInterval(function () { if (!document.hidden && !$('view-chat').hidden) chTai(); }, 5000); }
@@ -4605,16 +4623,64 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     chRpc('chat_gui', { p_ma: ST.ma, p_pin: ST.pin, p_noi_dung: t }).then(function (j) {
       CH.gui = false;
       if (j.loi) { CH.loi = chLoi(j.loi); if (j.loi === 'sai_pin' || j.loi === 'chua_co') stThoat(true); chVe(); return; }
-      o.value = ''; track('bam', 'chat-gui', null); return chTai().then(function () { chVe(true); if ($('chNhap')) $('chNhap').focus(); });
+      o.value = ''; chGoiVe(); track('bam', 'chat-gui', null); return chTai().then(function () { chVe(true); if ($('chNhap')) $('chNhap').focus(); });
     }).catch(function () { CH.gui = false; CH.loi = 'Chưa gửi được, bạn kiểm tra mạng rồi thử lại nha.'; chVe(); });
   }
   document.addEventListener('submit', function (e) { if (e.target.id === 'chForm') { e.preventDefault(); chGui(); } });
-  document.addEventListener('keydown', function (e) { if (e.target.id === 'chNhap' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); chGui(); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.target.id !== 'chNhap') return;
+    var g = CH.goi && $('chGoi');
+    if (g && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); var n = CH.goi.ds.length; CH.goi.i = (CH.goi.i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; [].forEach.call(g.children, function (b, k) { b.classList.toggle('on', k === CH.goi.i); }); return; }
+    if (g && (e.key === 'Enter' || e.key === 'Tab') && !e.isComposing) { e.preventDefault(); chChen(CH.goi.ds[CH.goi.i], true); return; }
+    if (g && e.key === 'Escape') { g.remove(); CH.goi = null; return; }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); chGui(); }
+  });
+  document.addEventListener('input', function (e) { if (e.target.id === 'chNhap') chGoiVe(); });
+  /* Gõ @ hiện tên người vừa nhắn để chọn */
+  function chGoiVe() {
+    var o = $('chNhap'), f = $('chForm'), g = $('chGoi'); if (!o || !f) return;
+    var m = /(^|\s)@([a-z0-9_.-]*)$/i.exec(o.value.slice(0, o.selectionStart)), q = m ? m[2].toLowerCase() : null, ds = [];
+    if (q != null) for (var i = CH.ds.length - 1; i >= 0 && ds.length < 6; i--) { var t = CH.ds[i].ma; if (t !== ST.ma && ds.indexOf(t) < 0 && t.indexOf(q) === 0) ds.push(t); }
+    if (!ds.length) { if (g) g.remove(); CH.goi = null; return; }
+    CH.goi = { ds: ds, i: 0 };
+    if (!g) { g = document.createElement('div'); g.id = 'chGoi'; g.className = 'chgoi'; f.appendChild(g); }
+    g.innerHTML = ds.map(function (t, k) { return '<button type="button" data-ch="goi" data-ma="' + esc(t) + '"' + (k ? '' : ' class="on"') + '>@' + esc(t) + '</button>'; }).join('');
+  }
+  function chChen(t, thay) {
+    var o = $('chNhap'); if (!o) return;
+    var c = o.selectionStart, truoc = o.value.slice(0, c), sau = o.value.slice(c);
+    if (thay) truoc = truoc.replace(/@[a-z0-9_.-]*$/i, ''); else if (truoc && !/\s$/.test(truoc)) truoc += ' ';
+    truoc += '@' + t + ' '; o.value = truoc + sau; o.focus(); o.setSelectionRange(truoc.length, truoc.length); chGoiVe();
+  }
+  /* Có người nhắc mình khi đang ở mục khác: chấm đỏ ở nút Chat + khung báo (kiểm 90 giây/lần khi đã đăng nhập sổ) */
+  function chCham(n) {
+    document.querySelectorAll('#gyOpen, nav.marks a[data-view="chat"]').forEach(function (el) {
+      var d = el.querySelector('.chdot'); if (!n) { if (d) d.remove(); return; }
+      if (!d) { d = document.createElement('span'); d.className = 'chdot'; el.appendChild(d); } d.textContent = n > 9 ? '9+' : n;
+    });
+  }
+  function chKiem() {
+    if (!ST.ma || document.hidden || !$('view-chat').hidden || CH.chuaCo || document.body.classList.contains('admin-mode')) return;
+    chRpc('chat_doc', { p_sau: LS.get('chXem', 0) }).then(function (ds) {
+      if (!Array.isArray(ds) || !$('view-chat').hidden) return;
+      var moc = Date.now() - 3 * DAY, nh = ds.filter(function (m) { return chNhacMinh(m) && new Date(m.tao_luc).getTime() > moc; }), m = nh[nh.length - 1];
+      chCham(nh.length);
+      if (!m || m.id <= LS.get('chBao', 0) || document.querySelector('.gybao')) return;
+      LS.set('chBao', m.id);
+      var box = document.createElement('div'); box.className = 'gybao'; box.setAttribute('role', 'status');
+      box.innerHTML = '<b>🔔 ' + esc(m.ma) + ' vừa nhắc bạn trong phòng chat</b><p>“' + esc(m.noi_dung.length > 140 ? m.noi_dung.slice(0, 140) + '…' : m.noi_dung) + '”</p>' +
+        '<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" data-k="sau">Để sau</button><button type="button" class="btn primary" data-k="xem">Xem tin</button></div>';
+      box.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; box.remove(); if (b.dataset.k === 'xem') { CH.toi = m.id; location.hash = '#chat'; } });
+      document.body.appendChild(box);
+    }).catch(function () {});
+  }
+  setTimeout(chKiem, 5000); setInterval(chKiem, 90000);
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('#chatBody [data-ch]'); if (!b) return;
     var k = b.dataset.ch, id = +b.dataset.id;
     if (k === 'dn') { $('stBtn').click(); return; }
     if (k === 'cu') { chTai(true); return; }
+    if (k === 'goi' || k === 'nhac') { chChen(b.dataset.ma, k === 'goi'); return; }
     if (k === 'xoa' || k === 'bao') { CH.xn = k + id; chVe(); return; }
     if (k === 'xoa2' || k === 'bao2') {
       CH.xn = null;
