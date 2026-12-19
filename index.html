@@ -1692,8 +1692,14 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* Nút lên đầu trang */
   (function () {
     var tt = $('toTop'), tick = false;
-    function upd() { tick = false; tt.hidden = (window.scrollY || 0) < 600; }
-    window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    function upd() {
+      tick = false; tt.hidden = (window.scrollY || 0) < 600;
+      var g = document.querySelector('.gybao'), r = g && g.getBoundingClientRect(); /* khung thông báo che nút (điện thoại): đẩy nút lên trên khung (bà dặn 19/12/2026) */
+      if (r && r.left < 76) tt.style.setProperty('bottom', (innerHeight - r.top + 10) + 'px', 'important'); else tt.style.removeProperty('bottom');
+    }
+    function hen() { if (!tick) { tick = true; requestAnimationFrame(upd); } }
+    window.addEventListener('scroll', hen, { passive: true });
+    new MutationObserver(hen).observe(document.body, { childList: true });
     tt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   })();
 
