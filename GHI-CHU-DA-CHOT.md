@@ -130,3 +130,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 
 - 19/12/2026: Phối đồ › Ải hội (máy tính): hàng Chặng + Ải đưa lên cùng hàng, bên phải ô Loại ải; tên ải + thanh trọng số vẫn full ngang bên dưới. Điện thoại giữ nguyên. Đã kiểm 1280/390, 3 loại ải, không lỗi.
 - 19/12/2026: Đồng bộ bố cục khung chọn cho cả 3 loại ải (máy tính): ô thứ 2 (Chủ đề KTĐ / Chặng cốt truyện / Chặng+Ải hội) nằm bên phải ô Loại ải; thanh trọng số trải ngang bên dưới. Ải cốt truyện giờ cũng dùng khổ rộng (kết quả nằm dưới thay vì bên phải). Điện thoại giữ nguyên.
+- 19/12/2026: Lỡ commit 12 ảnh chụp thử (hc/hk/ht, m_h*.png) lên main khi đẩy 2 lần trên; đã xóa (43e9bc31, 7e3f19db). Bài học: script chụp thử phải ghi vào scratchpad bằng đường dẫn tuyệt đối, kiểm `git diff --stat` trước khi commit main.
