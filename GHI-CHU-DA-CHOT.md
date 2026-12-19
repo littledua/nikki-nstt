@@ -134,7 +134,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 19/12/2026: Nút lên đầu trang: khi khung thông báo (.gybao) che nút (điện thoại) thì nút tự nổi lên trên khung; đóng khung thì về chỗ cũ. Còn tồn tại sẵn: 2 nút #toTop trùng nhau trong index.html (cái thứ 2 không dùng) — đã báo bà, chưa xóa.
 - 19/12/2026: **@ nhắc tên trong chat** (bà duyệt, không cần SQL): gõ @ hiện tên người vừa nhắn để chọn (↑↓ Enter/Tab, Esc đóng); nút "↩ Nhắc" dưới tin người khác; @tên tô màu, tin nhắc mình viền cam + nhãn "🔔 nhắc bạn"; đang ở mục khác + đã đăng nhập sổ thì 90 giây kiểm 1 lần → chấm đỏ ở nút Chat + khung "X vừa nhắc bạn" (Xem tin nhảy tới đúng tin). Hạn chế: chỉ báo khi đang mở web; mỗi lần xem 60 tin gần nhất; chỉ báo lời nhắc trong 3 ngày. Kiểm 30/30 đạt (1280 + 390). Đã đẩy lên web 19/12/2026.
 
-## 19/12/2026 – Nút chép tên món ở Phối đồ (nhánh thử `claude/chep-ten-mon`, chờ đẩy)
+## 19/12/2026 – Nút chép tên món ở Phối đồ (ĐÃ ĐẨY lên web 19/12)
 - Người chơi (chat) xin nút chép tên ở Khu Thi Đấu / Ải hội để dán vào ô tìm trong game, đỡ gõ tay.
 - Mỗi thẻ món + thẻ hồn ở kết quả phối có nút ⧉ (góc dưới phải): bấm là chép tên, hiện "Đã chép: …"; không mở/đóng thẻ.
   Trong danh sách món thay thế (bấm thẻ) mỗi dòng cũng có ⧉. Trình duyệt chặn clipboard thì chép kiểu cũ.
