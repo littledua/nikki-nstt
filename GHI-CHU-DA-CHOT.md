@@ -23,7 +23,7 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - **01/12/2026 — Kho đồ:** Tìm món (dòng to, bấm cả dòng để thêm/bỏ) · Tìm theo bộ (chỉ nút **+ Cả bộ**, bấm bộ mở trang riêng có nút quay lại).
 - **01/12/2026 — Điện thoại:** menu thành **thanh tab dưới đáy**; nút nổi góc phải gộp **Phòng chat + Góp ý**.
 - **01/12/2026 — Phối đồ:** kết quả dạng **thẻ lưới** (máy tính 4 cột, điện thoại 2 cột), nút **Tủ đồ của bạn / Toàn bộ đồ**, nền ảnh trơn, ô điểm ghi "Đồ chính + Trang sức × hệ số".
-- **Khu Thi Đấu:** **ĐÃ MỞ lại** cho mọi người 19/12/2026 (bà nói "Mở KTĐ"; `KTD_DONG = false`). Trước khi mở kiểm: top 1 khớp game 578/578 ô (17 ải, mọi ô đồ + hồn), 17 chủ đề không lỗi trang/tràn ngang. Mô tả web: "Gợi ý phối đồ điểm cao cho Khu Thi Đấu, Ải hội". Muốn đóng lại: đổi `KTD_DONG = true`.
+- **Khu Thi Đấu:** **ĐÃ MỞ lại** cho mọi người 19/12/2026 (bà nói "Mở KTĐ"; `KTD_DONG = false`). Trước khi mở kiểm: top 1 khớp game 578/578 ô (17 ải, mọi ô đồ + hồn), 17 chủ đề không lỗi trang/tràn ngang. Mô tả web: "Gợi ý phối đồ điểm cao cho Khu Thi Đấu, Ải hội". Muốn đóng lại: đổi `KTD_DONG = true`. Thông báo "Khu Thi Đấu đã mở trở lại…" (bà dặn 19/12): hiện 1 lần mỗi máy (LS `nstt.tbKtd`), tới hết 31/12/2026, không hiện ở chế độ admin; nút "Báo sai sót" mở form góp ý có sẵn chữ "Khu Thi Đấu: ". Điện thoại: khung báo (.gybao) nâng lên trên thanh menu dưới.
 
 ## Tính điểm
 ### Công thức đang chạy trên web
