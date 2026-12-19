@@ -1406,7 +1406,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   nav.marks a[aria-current="page"] { transform: none; color: var(--accent); background: var(--accent-soft); outline: none; box-shadow: none; }
   button.gyfab { right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(var(--day-h) + 14px + env(safe-area-inset-bottom, 0px)); }
   .totop { bottom: calc(var(--day-h) + 14px + env(safe-area-inset-bottom, 0px)) !important; }
-  .toast { bottom: calc(var(--day-h) + 14px + env(safe-area-inset-bottom, 0px)); }
+  .toast, .gybao { bottom: calc(var(--day-h) + 14px + env(safe-area-inset-bottom, 0px)); }
   .gymenu { bottom: calc(var(--day-h) + 74px + env(safe-area-inset-bottom, 0px)); right: calc(14px + env(safe-area-inset-right, 0px)); }
 }
 .gymenu { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(80px + env(safe-area-inset-bottom, 0px)); z-index: 26; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
@@ -1806,6 +1806,21 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       }).catch(function () {});
   }
   setTimeout(gyKiemTra, 1500);
+  /* Thông báo mở lại Khu Thi Đấu: mỗi máy hiện 1 lần, tới hết 31/12/2026 (bà dặn 19/12/2026) */
+  function tbKtd() {
+    if (LS.get('tbKtd', 0) || document.body.classList.contains('admin-mode') || Date.now() > new Date(2026, 11, 31, 23, 59).getTime()) return;
+    if (document.querySelector('.gybao')) return; /* đang hiện khung báo góp ý: để lần mở sau */
+    var box = document.createElement('div'); box.className = 'gybao'; box.setAttribute('role', 'status');
+    box.innerHTML = '<b>🏆 Khu Thi Đấu đã mở trở lại</b><p>Trong trường hợp có sai sót trong việc tính điểm, vui lòng báo luôn cho admin để điều chỉnh lại.</p>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" data-k="bao">Báo sai sót</button><button type="button" class="btn primary" data-k="xem">Đã xem</button></div>';
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-k]'); if (!b) return;
+      LS.set('tbKtd', 1); box.remove();
+      if (b.dataset.k === 'bao') { if (!$('gyMsg').value) $('gyMsg').value = 'Khu Thi Đấu: '; gyShow(); }
+    });
+    document.body.appendChild(box);
+  }
+  setTimeout(tbKtd, 2500);
   function gyShow() { var d = $('gyDlg'); if (!d.open) { $('gyNote').textContent = ''; d.showModal(); if (!matchMedia('(pointer: coarse)').matches) $('gyMsg').focus(); } } /* điện thoại: không tự bật bàn phím */ 
   /* Nút nổi góc phải: bấm hiện 2 lựa chọn Phòng chat / Góp ý (bà dặn 01/12/2026) */
   function gyMenu(mo) { $('gyMenu').hidden = !mo; $('gyOpen').setAttribute('aria-expanded', String(!!mo)); }
