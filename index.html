@@ -1147,7 +1147,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .gybao { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; width: min(92vw, 420px); background: var(--surface); border: 2px solid var(--accent); border-radius: 16px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: grid; gap: 6px; }
 .gybao p { margin: 0; font-size: .92rem; } .gybao .btn { justify-self: end; }
 .kcng .kcphu { grid-row: 3; grid-column: 2 / 4; display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); }
-.kcng .kcphu input { flex: 1; min-height: 34px; } .kcng .kcphu + .kcphu { grid-row: 4; } .kcng .kcphu { white-space: nowrap; }
+.kcng .kcphu input { flex: 1; min-height: 34px; } .kcng .kcphu { white-space: nowrap; } .kcng .kcbc { grid-row: 2; grid-column: 3; font-size: .85rem; color: var(--muted); }
 .kcx { border: 0; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 4px; }
 .kcsum { margin-top: 12px; background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; font-size: .92rem; }
 .kcsum b { font-size: 1.15rem; color: var(--accent); }
@@ -2132,14 +2132,15 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   var KC = LS.get('kc', null) || { co: 0, nguon: KC_NGUON.map(function (n) { return { ten: n[0], so: 0, ky: n[1], bat: true }; }), muc: [] };
   /* Lịch nhận cố định (bà chốt 20/12/2026): Khu Thi Đấu + Hội stylist trả thứ 2; Khu Bình Chọn cứ 4 ngày trả 1 lần (23/12/2026, 27/12…). Máy đã lưu từ trước: chuyển 1 lần */
   if (!KC.v) { KC.v = 2; KC.nguon.forEach(function (n) { if (n.ky === 'tuan' && !n.thu && /^(Khu Thi Đấu|Hội)$/.test(n.ten)) n.thu = 1; });
-    if (!KC.nguon.some(function (n) { return /bình chọn/i.test(n.ten); })) KC.nguon.splice(Math.max(0, KC.nguon.length - 1), 0, { ten: 'Khu Bình Chọn', so: 0, ky: 'moi', n: 4, d: '23/12/2026', bat: true }); }
+    if (!KC.nguon.some(function (n) { return /bình chọn/i.test(n.ten); })) KC.nguon.splice(Math.max(0, KC.nguon.length - 1), 0, { ten: 'Khu Bình Chọn', so: 0, ky: 'bc', bat: true }); }
   function kcLuu() { LS.set('kc', KC); }
   /* Chu kỳ nguồn KC: đều đặn (ngày/tuần/tháng/mỗi N ngày) hoặc một lần (tích sẵn bây giờ / nhận vào 1 ngày) — bà xin thêm 14/11/2026 */
   var KC_KY = { ngay: ['mỗi ngày', 1], tuan: ['mỗi tuần', 7], thang: ['mỗi tháng', 30], moi: ['mỗi … ngày', 0], lan: ['tích sẵn', -1], luc: ['nhận 1 lần', -2] };
-  function kcChuKy(n) { return n.ky === 'moi' ? Math.max(1, +n.n || 0) : (KC_KY[n.ky] || KC_KY.ngay)[1]; }
-  function kcCoLich(n) { return n.ky === 'tuan' ? !!+n.thu : n.ky === 'moi' && !!evDate(n.d); } /* nguồn có ngày nhận cố định: cộng đúng ngày, không chia đều */
+  var KC_BC = '23/12/2026'; /* Khu Bình Chọn tự trả thưởng cứ 4 ngày, mốc 23/12/2026 (người chơi chỉ điền số KC) */
+  function kcChuKy(n) { return n.ky === 'bc' ? 4 : n.ky === 'moi' ? Math.max(1, +n.n || 0) : (KC_KY[n.ky] || KC_KY.ngay)[1]; }
+  function kcCoLich(n) { return n.ky === 'tuan' ? !!+n.thu : n.ky === 'bc'; } /* nguồn có ngày nhận cố định: cộng đúng ngày, không chia đều */
   function kcMoiNgay() { return KC.nguon.reduce(function (t, n) { var k = kcChuKy(n); return t + (n.bat && k > 0 && !kcCoLich(n) ? (+n.so || 0) / k : 0); }, 0); }
-  function kcLanNhan(n, d) { if (n.ky === 'tuan') return d.getDay() === +n.thu % 7; var k = kcChuKy(n), x = Math.round((d - evDate(n.d)) / DAY) % k; return x === 0; }
+  function kcLanNhan(n, d) { if (n.ky === 'tuan') return d.getDay() === +n.thu % 7; return Math.round((d - evDate(KC_BC)) / DAY) % 4 === 0; }
   function kcLich(now, toi) { /* các lần nhận theo lịch từ ngày mai tới hết ngày "toi" (lần nhận hôm nay coi như đã có trong KC đang có) */
     return KC.nguon.reduce(function (t, n) {
       if (!n.bat || !kcCoLich(n) || !(+n.so)) return t;
@@ -2175,8 +2176,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       return '<div class="kcng"><label class="check"><input type="checkbox" data-kcbat="' + i + '"' + (n.bat ? ' checked' : '') + '></label>' +
         '<input type="text" data-kcten="' + i + '" value="' + esc(n.ten) + '" aria-label="Tên nguồn">' +
         '<input type="number" min="0" inputmode="numeric" data-kcso="' + i + '" value="' + (+n.so || '') + '" placeholder="0" aria-label="Số KC">' +
-        '<select data-kcky="' + i + '" aria-label="Chu kỳ">' + Object.keys(KC_KY).map(function (k) { return '<option value="' + k + '"' + (n.ky === k ? ' selected' : '') + '>' + KC_KY[k][0] + '</option>'; }).join('') + '</select>' +
-        (n.ky === 'moi' ? '<label class="kcphu">cứ <input type="number" min="1" inputmode="numeric" data-kcn="' + i + '" value="' + (+n.n || '') + '" placeholder="vd 14"> ngày nhận 1 lần</label><label class="kcphu">lần nhận tới <input type="text" inputmode="numeric" data-ngay maxlength="10" data-kcd="' + i + '" value="' + esc(n.d || '') + '" placeholder="vd 23/12/2026"></label>' : '') +
+        (n.ky === 'bc' ? '<span class="kcbc">cứ 4 ngày, web tự tính</span>' : '<select data-kcky="' + i + '" aria-label="Chu kỳ">' + Object.keys(KC_KY).map(function (k) { return '<option value="' + k + '"' + (n.ky === k ? ' selected' : '') + '>' + KC_KY[k][0] + '</option>'; }).join('') + '</select>') +
+        (n.ky === 'moi' ? '<label class="kcphu">cứ <input type="number" min="1" inputmode="numeric" data-kcn="' + i + '" value="' + (+n.n || '') + '" placeholder="vd 14"> ngày nhận 1 lần</label>' : '') +
         (n.ky === 'tuan' ? '<label class="kcphu">nhận vào <select data-kcthu="' + i + '" aria-label="Ngày nhận">' + ['(chia đều)', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'].map(function (t, k) { return '<option value="' + k + '"' + ((+n.thu || 0) === k ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></label>' : '') +
         (n.ky === 'luc' ? '<label class="kcphu">nhận vào ngày <input type="text" inputmode="numeric" data-ngay maxlength="10" data-kcd="' + i + '" value="' + esc(n.d || '') + '" placeholder="vd 20/12/2026"></label>' : '') +
         '<button type="button" class="kcx" data-kcxoang="' + i + '" aria-label="Xóa nguồn">✕</button></div>';
@@ -2205,7 +2206,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
           '<p class="lbl" style="margin:10px 0 6px">Dự đoán theo bản Trung (ra ở VN sau khoảng 1 năm)</p><p class="muted small" style="margin:0 0 6px">Tên, chi phí và gói nạp (nếu có) lấy theo bản Trung. Khi về bản Việt, tên và số tiền có thể chênh một chút, ngày ra mắt cũng có thể lệch vài ngày.</p>' + ddHtml(now) +
           '<p class="lbl" style="margin:12px 0 6px">Hoặc tự nhập</p><div class="kcnhap"><input type="text" id="kcTen" placeholder="Tên sự kiện"><input type="text" id="kcNgay" inputmode="numeric" data-ngay maxlength="10" placeholder="Ngày mở, vd 15/01/2027"><input type="number" min="0" inputmode="numeric" id="kcCan" placeholder="KC ngày đầu"><input type="number" min="0" inputmode="numeric" id="kcCan2" placeholder="KC ngày cuối (nếu có)"><button type="button" class="btn primary" id="kcThem">Thêm</button></div><p class="small" id="kcLoi" style="color:var(--warn);margin:6px 0 0"></p>' +
         '</details>' +
-        '<p class="basenote" style="margin-top:12px">Số KC là ước tính: sự kiện có 2 mức thì tính cả ngày đầu (giá cao) và ngày cuối (giá thấp); giả sử bạn tích đều mỗi ngày; nguồn có lịch nhận (thứ 2, cứ … ngày) thì cộng đúng ngày nhận, tính cả ngày sự kiện mở, không tính lần nhận hôm nay (coi như đã có trong KC đang có). Sự kiện xếp theo ngày, KC tiêu cho sự kiện trước sẽ trừ đi trước khi tính sự kiện sau (nếu sự kiện trước chưa đủ thì tính là tiêu hết số đang có, sự kiện sau tích lại từ đầu). Dữ liệu chỉ lưu trên máy bạn.</p></div></div>';
+        '<p class="basenote" style="margin-top:12px">Số KC là ước tính: sự kiện có 2 mức thì tính cả ngày đầu (giá cao) và ngày cuối (giá thấp); giả sử bạn tích đều mỗi ngày; nguồn có lịch nhận (thứ 2, Khu Bình Chọn cứ 4 ngày) thì cộng đúng ngày nhận, tính cả ngày sự kiện mở, không tính lần nhận hôm nay (coi như đã có trong KC đang có). Sự kiện xếp theo ngày, KC tiêu cho sự kiện trước sẽ trừ đi trước khi tính sự kiện sau (nếu sự kiện trước chưa đủ thì tính là tiêu hết số đang có, sự kiện sau tích lại từ đầu). Dữ liệu chỉ lưu trên máy bạn.</p></div></div>';
   }
   /* Dự đoán theo bản Trung: file du-doan.txt (Tên | Loại | Ngày mở dự kiến VN | Bộ đồ | Tổng KC | mốc=số; …) */
   var DD = null, ddTai = false, DD_TXT = null;
