@@ -4729,7 +4729,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       if (TD.kho && TD.own === 'miss' && co) return;
       if (TD.o && (TD.o === 'Trang sức' ? !m.trangSuc : m.o !== TD.o)) return;
       if (pc >= 0 && !m.diem[pc]) return;
-      if (q && khongDau(m.ten).indexOf(q) < 0 && khongDau(m.o + ' ' + m.ten).indexOf(q) < 0) return; /* gõ kèm loại món ("giày thủy vân") vẫn ra (20/12/2026) */
+      if (q && khongDau(m.o + ' ' + m.ten).indexOf(q) < 0) return; /* gõ kèm loại món ("giày thủy vân") vẫn ra (20/12/2026) */
       ds.push(m);
     });
     if (TD.sort === 'pc' && pc >= 0) ds.sort(function (a, b) { return b.diem[pc] - a.diem[pc] || a.ten.localeCompare(b.ten, 'vi'); });
