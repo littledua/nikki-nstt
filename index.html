@@ -1074,6 +1074,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .steps code { font-size: .78rem; background: var(--sunk); padding: 1px 5px; border-radius: 5px; word-break: break-all; }
 .filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
 .filters .q { grid-column: 1 / -1; }
+.qnoi { position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--headh, 64px) + 4px); z-index: 17; width: min(640px, calc(100% - 32px)); box-shadow: 0 6px 18px rgba(0,0,0,.18); border-radius: 12px; } .qnoi input { width: 100%; } /* ô tìm nổi khi lướt Tủ đồ/Kho đồ (người chơi xin 21/12/2026) */
 .filters input { width: 100%; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 12px; margin-top: 12px; }
 .icard { overflow: hidden; display: flex; flex-direction: column; }
@@ -1507,6 +1508,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       <div class="tdtab" id="fChe" role="tablist" aria-label="Cách tìm"><button type="button" role="tab" data-che="mon" aria-selected="true">Tìm món</button><button type="button" role="tab" data-che="bo" aria-selected="false">Tìm theo bộ</button><button type="button" role="tab" data-che="hon" aria-selected="false">Hồn đom đóm</button></div>
       <div class="filters">
         <label class="q"><input type="search" id="fQ" placeholder="Tìm tên món hoặc tên bộ…" aria-label="Tìm tên món hoặc tên bộ"></label>
+        <div class="qnoi" id="fQNoi" hidden><input type="search" placeholder="Tìm tên món hoặc tên bộ…" aria-label="Tìm tên món hoặc tên bộ"></div>
         <select id="fO" aria-label="Lọc theo ô đồ"></select>
         <select id="fOwn" aria-label="Lọc theo đã có"><option value="all">Tất cả</option><option value="own">Đã có</option><option value="miss">Chưa có</option></select>
         <select id="fPc" aria-label="Lọc theo phong cách"></select>
@@ -5063,9 +5065,30 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var xa = e.target.closest('[data-xem]'); if (xa) { xemAnh(+xa.dataset.xem); return; }
     var bl = e.target.closest('[data-bo]'); if (bl) { chonBo(+bl.dataset.bo); return; }
   });
+  /* Ô tìm nổi: lướt qua ô tìm gốc thì hiện ô nổi dưới thanh đầu trang, gõ ở đâu cũng tìm như nhau */
+  (function () {
+    var goc = $('fQ'), noi = $('fQNoi'), o = noi.firstChild, hb = document.querySelector('.headbar');
+    function dat() { document.documentElement.style.setProperty('--headh', (hb ? hb.offsetHeight : 0) + 'px'); }
+    dat(); addEventListener('resize', dat);
+    new IntersectionObserver(function (es) { var e = es[0]; noi.hidden = e.isIntersecting || e.boundingClientRect.top > 0 || !goc.offsetParent; if (!noi.hidden) { o.value = goc.value; o.placeholder = goc.placeholder; } }, { rootMargin: '-' + ((hb ? hb.offsetHeight : 0) + 8) + 'px 0px 0px 0px' }).observe(goc);
+    o.addEventListener('input', function () { goc.value = o.value; goc.dispatchEvent(new Event('input', { bubbles: true })); });
+  })();
+  /* Món nâng cấp (người chơi xin 21/12/2026): lưu XX-Hiếm thì lưu luôn XX-Quý và XX; lưu XX-Quý thì lưu luôn XX. Cùng ô đồ, trùng tên thì lấy mã gần nhất bên dưới */
+  var KHO_BAC = null;
+  function bacDuoi(ma) {
+    if (!KHO_BAC) { KHO_BAC = {}; Object.keys(KHO.mon).forEach(function (i) { var m = KHO.mon[i]; (KHO_BAC[m.o + '|' + m.ten] = KHO_BAC[m.o + '|' + m.ten] || []).push(+i); }); }
+    var kq = [], m = KHO.mon[ma], r, ds;
+    while (m && (r = /^(.*)-(Quý|Hiếm)$/.exec(m.ten))) {
+      ds = [r[2] === 'Hiếm' ? r[1] + '-Quý' : null, r[1]].reduce(function (a, t) { return a.length || !t ? a : (KHO_BAC[m.o + '|' + t] || []).filter(function (i) { return i < m.ma; }); }, []);
+      if (!ds.length) break;
+      m = KHO.mon[Math.max.apply(null, ds)]; kq.push(m.ma);
+    }
+    return kq;
+  }
+  function kemBac(ds) { var kq = ds.slice(); ds.forEach(function (i) { kq.push.apply(kq, bacDuoi(i)); }); return kq; }
   function themCaBo(k) {
     var bo = KHO.bo[k], s = new Set(TU ? Array.from(TU) : []), n = 0;
-    bo[1].forEach(function (i) { if (!s.has(i)) { s.add(i); n++; } });
+    kemBac(bo[1]).forEach(function (i) { if (!s.has(i)) { s.add(i); n++; } });
     if (!n) { toast('Bạn đã có đủ bộ ' + bo[0]); return; } /* đủ bộ rồi thì không bỏ cả bộ, tránh bấm nhầm mất hết */
     datTu(Array.from(s), true); veChip(); veThe(); toast('Đã lưu cả bộ ' + bo[0] + ' (' + n + ' món) vào tủ'); track('bam', 'them-ca-bo', bo[0]);
   }
@@ -5074,9 +5097,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (s.has(ma)) { s.delete(ma); datTu(Array.from(s), true); veChip(); veThe(); return; } /* bỏ: chỉ món này */
     /* thêm: lưu cả bộ chứa món này (người dùng xin: có đủ bộ mà lưu từng món mệt) */
     if (b.hasAttribute('data-mot')) bo = null; /* chỉ lưu món này */
-    var n = 0; (bo ? bo[1] : [ma]).forEach(function (i) { if (!s.has(i)) { s.add(i); n++; } });
+    var n = 0, goc = bo ? bo[1] : [ma]; kemBac(goc).forEach(function (i) { if (!s.has(i)) { s.add(i); n++; } });
     datTu(Array.from(s), true); veChip(); veThe();
-    if (bo && n > 1) toast('Đã lưu cả bộ ' + bo[0] + ' (' + n + ' món) vào tủ');
+    if (bo && n > 1) toast('Đã lưu cả bộ ' + bo[0] + ' (' + n + ' món) vào tủ'); else if (n > 1) toast('Đã lưu món này + ' + (n - 1) + ' món bậc dưới (bản thường / Quý)');
     track('bam', bo ? 'them-ca-bo' : 'them-vao-tu', bo ? bo[0] : null);
   }
   $('tdInfo').addEventListener('click', function (e) {
