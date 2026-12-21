@@ -2128,11 +2128,13 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     $('live').textContent = countTxt.replace(/<[^>]+>/g, '').replace(/^Năm đang chọnTất cả các năm /, '');
   }
   /* ---------- Tích KC: KC đang có + KC kiếm được mỗi ngày → tới ngày sự kiện có đủ không ---------- */
-  var KC_NGUON = [['Nhiệm vụ hằng ngày', 'ngay'], ['Thẻ tháng', 'ngay'], ['Khu Thi Đấu', 'tuan'], ['Hội', 'tuan'], ['Nguồn khác', 'thang']];
+  var KC_NGUON = [['Nhiệm vụ hằng ngày', 'ngay'], ['Thẻ tháng', 'ngay'], ['Khu Thi Đấu', 'tuan'], ['Nguồn khác', 'thang']]; /* Hội không có KC (bà chốt 21/12/2026) */
+  var KC_MAU = [['Nhiệm vụ hằng ngày', 'ngay'], ['Thẻ tháng', 'ngay'], ['Khu Thi Đấu', 'tuan', 1], ['Khu Bình Chọn', 'bc']]; /* nút Thêm nguồn: chọn nguồn có sẵn, tự đúng chu kỳ */
   var KC = LS.get('kc', null) || { co: 0, nguon: KC_NGUON.map(function (n) { return { ten: n[0], so: 0, ky: n[1], bat: true }; }), muc: [] };
   /* Lịch nhận cố định (bà chốt 20/12/2026): Khu Thi Đấu + Hội stylist trả thứ 2; Khu Bình Chọn cứ 4 ngày trả 1 lần (23/12/2026, 27/12…). Máy đã lưu từ trước: chuyển 1 lần */
   if (!KC.v) { KC.v = 2; KC.nguon.forEach(function (n) { if (n.ky === 'tuan' && !n.thu && /^(Khu Thi Đấu|Hội)$/.test(n.ten)) n.thu = 1; });
     if (!KC.nguon.some(function (n) { return /bình chọn/i.test(n.ten); })) KC.nguon.splice(Math.max(0, KC.nguon.length - 1), 0, { ten: 'Khu Bình Chọn', so: 0, ky: 'bc', bat: true }); }
+  if (KC.v < 3) { KC.v = 3; KC.nguon = KC.nguon.filter(function (n) { return !(/^hội$/i.test(n.ten) && !+n.so); }); } /* bỏ nguồn Hội chưa điền số */
   function kcLuu() { LS.set('kc', KC); }
   /* Chu kỳ nguồn KC: đều đặn (ngày/tuần/tháng/mỗi N ngày) hoặc một lần (tích sẵn bây giờ / nhận vào 1 ngày) — bà xin thêm 14/11/2026 */
   var KC_KY = { ngay: ['mỗi ngày', 1], tuan: ['mỗi tuần', 7], thang: ['mỗi tháng', 30], moi: ['mỗi … ngày', 0], lan: ['tích sẵn', -1], luc: ['nhận 1 lần', -2] };
@@ -2186,7 +2188,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       '<div class="panel pin kccol"><h2 class="sec">1. Kim cương của bạn</h2>' +
         '<label class="field"><span>KC đang có</span><input type="number" min="0" inputmode="numeric" id="kcCo" value="' + (+KC.co || '') + '" placeholder="vd 12000"></label>' +
         '<p class="lbl" style="margin:14px 0 6px">KC kiếm được (bỏ tick nguồn bạn không có)</p>' + nguon +
-        '<button type="button" class="btn ghost" id="kcThemNguon" style="margin-top:6px">＋ Thêm nguồn</button>' +
+        '<select class="btn ghost" id="kcThemNguon" style="margin-top:6px" aria-label="Thêm nguồn"><option value="">＋ Thêm nguồn…</option>' + KC_MAU.map(function (m, k) { return KC.nguon.some(function (n) { return n.ten.toLowerCase() === m[0].toLowerCase() && n.ky === m[1]; }) ? '' : '<option value="' + k + '">' + m[0] + '</option>'; }).join('') + '<option value="khac">Nguồn khác (tự gõ tên)</option></select>' +
         '<div class="kcsum">Khoảng <b class="num">' + fmt(ngay) + '</b> KC mỗi ngày · <b class="num">' + fmt(ngay * 30) + '</b> KC mỗi tháng' +
           KC.nguon.map(function (n) { if (!n.bat || !kcCoLich(n) || !(+n.so)) return ''; var toi = kcToi(n, now);
             return '<br>＋ <b class="num">' + fmt(+n.so) + '</b> KC ' + (n.ky === 'tuan' ? 'mỗi ' + ['Chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'][+n.thu % 7] : 'mỗi ' + kcChuKy(n) + ' ngày') + (toi ? ', lần tới ' + stDM(toi) : '') + ' (' + esc(n.ten) + ')'; }).join('') +
@@ -2413,6 +2415,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   $('evBody').addEventListener('change', function (e) {
     var t = e.target, d = t.dataset;
     if (t.id === 'kcCo') KC.co = +t.value || 0;
+    else if (t.id === 'kcThemNguon') { var mu = KC_MAU[t.value]; if (!t.value) return; KC.nguon.push(mu ? { ten: mu[0], so: 0, ky: mu[1], thu: mu[2], bat: true } : { ten: 'Nguồn mới', so: 0, ky: 'ngay', bat: true }); }
     else if (d.kcso !== undefined) KC.nguon[+d.kcso].so = +t.value || 0;
     else if (d.kcten !== undefined) KC.nguon[+d.kcten].ten = t.value.trim() || 'Nguồn';
     else if (d.kcky !== undefined) KC.nguon[+d.kcky].ky = t.value;
@@ -2429,9 +2432,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (tx && !e.target.closest('a, summary, details, [data-more], [data-ddxem]')) { evXem(+tx.dataset.evxem); return; }
     var xem = e.target.closest('[data-ddxem]'); if (xem) { ddXem(+xem.dataset.ddxem, !!xem.dataset.lich, !!xem.dataset.cb); if (DD[+xem.dataset.ddxem]) track('bam', 'chi-tiet-sap', ddMa(DD[+xem.dataset.ddxem])); return; }
     if (e.target.closest('#ddThem')) { DD_HIEN += 10; KC_ADD_MO = true; var y = window.scrollY; kcVe(); window.scrollTo(0, y); return; }
-    var b = e.target.closest('#kcThemNguon,#kcThem,[data-kcxoa],[data-kcxoang],[data-kcsap]'); if (!b) return;
-    if (b.id === 'kcThemNguon') KC.nguon.push({ ten: 'Nguồn mới', so: 0, ky: 'ngay', bat: true });
-    else if (b.hasAttribute('data-kcxoang')) KC.nguon.splice(+b.dataset.kcxoang, 1);
+    var b = e.target.closest('#kcThem,[data-kcxoa],[data-kcxoang],[data-kcsap]'); if (!b) return;
+    if (b.hasAttribute('data-kcxoang')) KC.nguon.splice(+b.dataset.kcxoang, 1);
     else if (b.hasAttribute('data-kcxoa')) KC.muc.splice(+b.dataset.kcxoa, 1);
     else if (b.hasAttribute('data-kcsap')) { var x = kcSapToi(today())[+b.dataset.kcsap]; if (x) { KC.muc.push({ ten: x.ten, ngay: x.ngay, kc: x.kc, kc2: x.kc2 }); track('bam', 'de-danh', x.ten); } }
     else if (b.id === 'kcThem') {
