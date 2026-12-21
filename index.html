@@ -2170,10 +2170,13 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function kcHtml(now) {
     var ngay = kcMoiNgay(), sap = kcSapToi(now);
+    /* KC đang có tính từ ngày điền (bà dặn 21/12/2026): số điền = sau khi xong nhiệm vụ/điểm danh/share ngày đó; tick "chưa xong" thì cộng cả KC ngày đó. b0 = ngày cuối đã tính vào số điền */
+    var B = evDate(KC.coAt) || now, b0 = new Date(B.getFullYear(), B.getMonth(), B.getDate() - (KC.chua ? 1 : 0)), b1 = new Date(b0.getFullYear(), b0.getMonth(), b0.getDate() + 1);
+    var coNay = (+KC.co || 0) + ngay * Math.max(0, Math.round((now - b0) / DAY)) + kcLuc(b1, now) + kcLich(b0, now);
     var muc = KC.muc.map(function (m, i) { var a = +m.kc || 0, b = +m.kc2 || 0; return { i: i, ten: m.ten, d: evDate(m.ngay), ngay: m.ngay, kc: a, kc2: b && b < a ? b : a }; }).filter(function (m) { return m.d; }).sort(function (a, b) { return a.d - b.d; });
     /* tính song song 2 mức: ngày đầu (kc) và ngày cuối (kc2) */
     var daChi = 0, daChi2 = 0, kq = muc.map(function (m) {
-      var co = (+KC.co || 0) + kcSan() + ngay * Math.max(0, Math.round((m.d - now) / DAY)) + kcLuc(now, m.d) + kcLich(now, m.d), conLai = co - daChi, conLai2 = co - daChi2;
+      var co = (+KC.co || 0) + kcSan() + ngay * Math.max(0, Math.round((m.d - b0) / DAY)) + kcLuc(b1, m.d) + kcLich(b0, m.d), conLai = co - daChi, conLai2 = co - daChi2;
       var du = conLai >= m.kc, du2 = conLai2 >= m.kc2, thieu = m.kc - conLai, thieu2 = m.kc2 - conLai2;
       var r = { m: m, coLuc: Math.floor(conLai), coLuc2: Math.floor(conLai2), du: du, du2: du2, thieu: Math.ceil(thieu), thieu2: Math.ceil(thieu2), them: ngay > 0 && !du ? Math.ceil(thieu / ngay) : 0, them2: ngay > 0 && !du2 ? Math.ceil(thieu2 / ngay) : 0 };
       /* sự kiện trước luôn được tiêu trước: đủ thì trừ đúng số cần, thiếu thì coi như tiêu hết số đang có rồi tích lại từ 0 cho sự kiện sau (bà chốt 13/12/2026) */
@@ -2193,6 +2196,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     return '<div class="kcwrap">' +
       '<div class="panel pin kccol"><h2 class="sec">1. Kim cương của bạn</h2>' +
         '<label class="field"><span>KC đang có</span><input type="number" min="0" inputmode="numeric" id="kcCo" value="' + (+KC.co || '') + '" placeholder="vd 12000"></label>' +
+        '<p class="basenote" style="margin:6px 0 4px">Điền số KC sau khi đã làm xong nhiệm vụ, nhận điểm danh và share hôm nay.</p>' +
+        '<label class="check"><input type="checkbox" id="kcChua"' + (KC.chua ? ' checked' : '') + '> Hôm nay chưa làm xong (web cộng cả KC hôm nay)</label>' +
+        (KC.co && Math.floor(coNay) !== +KC.co ? '<div class="kcsum">Điền ngày ' + stDM(B) + ': <b class="num">' + fmt(+KC.co) + '</b> KC · ước tính hôm nay ' + stDM(now) + ': <b class="num">' + fmt(Math.floor(coNay)) + '</b> KC<br><span class="muted small">Khác KC thật trong game thì sửa lại ô trên.</span></div>' : '') +
         '<p class="lbl" style="margin:14px 0 6px">KC kiếm được (bỏ tick nguồn bạn không có)</p>' + nguon +
         '<select class="btn ghost" id="kcThemNguon" style="margin-top:6px" aria-label="Thêm nguồn"><option value="">＋ Thêm nguồn…</option>' + KC_MAU.map(function (m, k) { return KC.nguon.some(function (n) { return n.ten.trim().toLowerCase() === m[0].toLowerCase(); }) ? '' : '<option value="' + k + '">' + m[0] + '</option>'; }).join('') + '<option value="khac">Nguồn khác (tự gõ tên)</option></select>' +
         '<div class="kcsum">Khoảng <b class="num">' + fmt(ngay) + '</b> KC mỗi ngày · <b class="num">' + fmt(ngay * 30) + '</b> KC mỗi tháng' +
@@ -2421,7 +2427,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   $('evBody').addEventListener('change', function (e) {
     var t = e.target, d = t.dataset;
-    if (t.id === 'kcCo') KC.co = +t.value || 0;
+    if (t.id === 'kcCo') { KC.co = +t.value || 0; KC.coAt = evFmt(today()); }
+    else if (t.id === 'kcChua') KC.chua = t.checked;
     else if (t.id === 'kcThemNguon') { var mu = KC_MAU[t.value]; if (!t.value) return; KC.nguon.push(mu ? { ten: mu[0], so: 0, ky: mu[1], thu: mu[2], bat: true } : { ten: 'Nguồn mới', so: 0, ky: 'ngay', bat: true }); }
     else if (d.kcso !== undefined) KC.nguon[+d.kcso].so = +t.value || 0;
     else if (d.kcten !== undefined) KC.nguon[+d.kcten].ten = t.value.trim() || 'Nguồn';
