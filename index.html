@@ -2412,19 +2412,72 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function kcVe() { if (EV.tab === 'kc' || EV.tab === 'sap') renderEvents(); }
   /* Tab "Sắp ra mắt": thẻ có banner, bấm mở khung chi tiết (banner, các bộ, khung, cách chơi, để dành KC) */
-  function sapHtml(now) {
-    if (!DD) { ddNap(); return '<p class="muted">Đang tải…</p>'; }
-    var ds = DD.map(function (e, i) { e.i = i; return e; }).filter(function (e) { return ddHien(e) && ddSap(e, now); }).sort(ddXep);
-    if (!ds.length) return '<div class="empty"><b>Chưa có sự kiện sắp ra mắt.</b></div>';
-    return '<p class="muted small" style="margin:0 0 10px">' + ds.length + ' sự kiện · theo thông tin bản Trung (page Kỳ Tích Noãn Noãn), về bản Việt tên, giá và ngày có thể chênh một chút. Bấm vào thẻ để xem các bộ và để dành KC.</p>' +
-      '<div class="evtop">' + ds.map(function (e) {
+  /* Tab Sắp ra mắt: bộ lọc y như Lịch sử (bà dặn 21/12/2026): Đi đến Năm/Tháng, Loại, ô tìm, gom theo tháng */
+  var SAP = { nam: null, thang: 0, loai: '', q: '', all: false, mo: {} };
+  function sapThe(e) {
         var dem = {}; e.bos.forEach(function (b) { var k = /^Khung/.test(b.loai) ? 'khung' : 'bộ'; dem[k] = (dem[k] || 0) + 1; });
         return '<button type="button" class="evcard sapthe" data-ddxem="' + e.i + '">' + (e.anh ? '<img class="evimg" loading="lazy" decoding="async" alt="" src="dd/' + e.anh + '" onerror="this.remove()">' : '') +
           '<span class="t">' + esc(e.ten) + '</span><span class="meta"><span class="evtype">' + esc(e.loai) + '</span>' + (ddKC(e) ? '<span class="evcost">' + ddKC(e) + '</span>' : '') + '</span>' +
           '<span class="d">Dự kiến: ' + esc(ddNgay(e).replace(/^~/, '')) + '</span>' +
           ((dem['bộ'] || dem.khung) ? '<span class="muted small">' + [dem['bộ'] && dem['bộ'] + ' bộ', dem.khung && dem.khung + ' khung'].filter(Boolean).join(' · ') + '</span>' : '') + '</button>';
-      }).join('') + '</div>';
   }
+  function sapHtml(now) {
+    if (!DD) { ddNap(); return '<p class="muted">Đang tải…</p>'; }
+    var tat = DD.map(function (e, i) { e.i = i; return e; }).filter(function (e) { return ddHien(e) && ddSap(e, now); }).sort(ddXep);
+    if (!tat.length) return '<div class="empty"><b>Chưa có sự kiện sắp ra mắt.</b></div>';
+    var nam = function (e) { return e.nam ? +e.nam : e.d ? e.d.getFullYear() : 0; };
+    var loais = []; tat.forEach(function (e) { if (loais.indexOf(e.loai) < 0) loais.push(e.loai); }); loais.sort();
+    var q = SAP.q.trim().toLowerCase();
+    var list = tat.filter(function (e) { return (!SAP.loai || e.loai === SAP.loai) && (!q || (e.ten + ' ' + e.bos.map(function (b) { return b.ten; }).join(' ')).toLowerCase().indexOf(q) >= 0); });
+    var years = []; tat.forEach(function (e) { var y = nam(e); if (years.indexOf(y) < 0) years.push(y); });
+    years.sort(function (a, b) { return (a || 9999) - (b || 9999); });
+    if (years.indexOf(SAP.nam) < 0) SAP.nam = years[0];
+    var allYears = q && SAP.all, shown = allYears ? list : list.filter(function (e) { return nam(e) === SAP.nam; });
+    var nhom = [], theo = {};
+    shown.forEach(function (e) {
+      var m = e.d && !e.nam ? 'Tháng ' + (e.d.getMonth() + 1) + '/' + e.d.getFullYear() : nam(e) ? 'Năm ' + nam(e) + ' (chưa rõ tháng)' : 'Chưa rõ ngày';
+      if (!theo[m]) { theo[m] = { ten: m, t: e.d && !e.nam ? e.d.getMonth() + 1 : 13, ds: [] }; nhom.push(theo[m]); }
+      theo[m].ds.push(e);
+    });
+    if (SAP.thang > 0 && !nhom.some(function (g) { return g.t === SAP.thang; })) SAP.thang = 0;
+    var yTxt = SAP.nam ? 'năm ' + SAP.nam : 'mục chưa rõ ngày';
+    var countTxt = q ? shown.length + ' sự kiện khớp "' + esc(SAP.q.trim()) + '" (' + (allYears ? 'mọi năm' : yTxt) + ')' : shown.length + ' sự kiện trong ' + yTxt;
+    if (q) countTxt = '<span class="seg evscope" role="group" aria-label="Tìm trong"><button type="button" data-sapscope="nam" aria-pressed="' + !allYears + '">Năm đang chọn</button><button type="button" data-sapscope="all" aria-pressed="' + !!allYears + '">Tất cả các năm</button></span> ' + countTxt;
+    var html = (allYears ? '' : '<div class="evgo"><span>Đi đến:</span><select id="sapNam" aria-label="Năm">' + years.map(function (y) { return '<option value="' + y + '"' + (y === SAP.nam ? ' selected' : '') + '>' + (y || 'Chưa rõ') + '</option>'; }).join('') + '</select>' +
+      '<select id="sapThang" aria-label="Tháng"><option value="0"' + (!SAP.thang ? ' selected' : '') + '>Tháng gần nhất</option><option value="-1"' + (SAP.thang === -1 ? ' selected' : '') + '>Cả năm</option>' + nhom.map(function (g) { return g.t < 13 ? '<option value="' + g.t + '"' + (SAP.thang === g.t ? ' selected' : '') + '>Tháng ' + g.t + '</option>' : ''; }).join('') + '</select></div>') +
+      '<div class="evbar"><select id="sapLoai" aria-label="Loại sự kiện"><option value="">Tất cả loại (' + loais.length + ')</option>' + loais.map(function (l) { return '<option' + (SAP.loai === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>' +
+      '<div class="evq"><input type="search" id="sapQ" placeholder="Tìm tên sự kiện hoặc bộ đồ…" value="' + esc(SAP.q) + '" aria-label="Tìm sự kiện">' + (SAP.q ? '<button type="button" id="sapQx" aria-label="Xóa từ khóa">✕</button>' : '') + '</div>' +
+      '<div class="evcount">' + countTxt + ((SAP.q || SAP.loai) ? ' · <button type="button" id="sapXoa">Xóa bộ lọc</button>' : '') + '</div></div>' +
+      '<p class="muted small" style="margin:0 0 10px">Theo thông tin bản Trung (page Kỳ Tích Noãn Noãn), về bản Việt tên, giá và ngày có thể chênh một chút. Bấm vào thẻ để xem các bộ và để dành KC.</p>';
+    var moHet = allYears || q || SAP.loai || SAP.thang === -1;
+    nhom.forEach(function (g, k) {
+      var mo = SAP.mo[g.ten] === false ? false : (moHet || (SAP.thang ? g.t === SAP.thang : k === 0) || SAP.mo[g.ten]);
+      html += mo ? '<button type="button" class="evmonth evmo" data-sapmo="' + esc(g.ten) + '" aria-expanded="true">' + g.ten + ' <small>· ' + g.ds.length + '</small></button><div class="evtop">' + g.ds.map(sapThe).join('') + '</div>'
+        : '<button type="button" class="evthu" data-sapmo="' + esc(g.ten) + '" aria-expanded="false">▸ ' + g.ten + ' <small>· ' + g.ds.length + ' sự kiện</small></button>';
+    });
+    if (!nhom.length) html += '<div class="empty"><b>Không có sự kiện nào khớp</b>Bạn thử bỏ bớt bộ lọc nhé.</div>';
+    return html;
+  }
+  $('evBody').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sapmo],[data-sapscope],#sapQx,#sapXoa'); if (!b) return;
+    if (b.dataset.sapmo) { var tk = b.dataset.sapmo; SAP.mo[tk] = b.getAttribute('aria-expanded') !== 'true'; if (!SAP.mo[tk] && SAP.thang > 0) SAP.thang = 0; }
+    else if (b.dataset.sapscope) SAP.all = b.dataset.sapscope === 'all';
+    else if (b.id === 'sapQx') SAP.q = '';
+    else { SAP.q = ''; SAP.loai = ''; }
+    renderEvents();
+  });
+  $('evBody').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'sapNam') { SAP.nam = +t.value; SAP.thang = 0; SAP.mo = {}; SAP.all = false; }
+    else if (t.id === 'sapThang') { SAP.thang = +t.value; SAP.mo = {}; }
+    else if (t.id === 'sapLoai') SAP.loai = t.value;
+    else return;
+    renderEvents(); var g = document.querySelector('.evmo'); if (t.id === 'sapThang' && g && SAP.thang > 0) g.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+  var sapTimer; $('evBody').addEventListener('input', function (e) {
+    if (e.target.id !== 'sapQ') return;
+    clearTimeout(sapTimer); sapTimer = setTimeout(function () { SAP.q = e.target.value; renderEvents(); var i = $('sapQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250);
+  });
   $('evBody').addEventListener('change', function (e) {
     var t = e.target, d = t.dataset;
     if (t.id === 'kcCo') { KC.co = +t.value || 0; KC.coAt = evFmt(today()); }
