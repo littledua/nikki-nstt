@@ -1309,6 +1309,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .tdtab { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin: 0 0 10px; padding: 4px; border-radius: 999px; background: var(--sunk); }
 .tdtab button { min-height: 44px; border: 0; border-radius: 999px; font: 700 .95rem/1 inherit; font-family: inherit; background: transparent; color: var(--muted); cursor: pointer; }
 @media (max-width: 480px) { .tdtab button { font-size: .84rem; white-space: nowrap; } }
+.natab { grid-template-columns: 1fr 1fr; margin-top: 10px; }
+.naanh { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .9rem; } .naanh select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); } .naanh .loi { color: var(--hot); font-weight: 700; }
+.namon { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin: 8px 0 12px; max-height: 420px; overflow: auto; }
+.namon label { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 12px; font-size: .74rem; line-height: 1.25; text-align: center; cursor: pointer; opacity: .6; } .namon label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); opacity: 1; }
+.namon img { width: 52px; height: 52px; object-fit: contain; } .namon input { position: absolute; top: 6px; left: 6px; margin: 0; } .namon .nghi { color: var(--warn); font-weight: 700; }
 .tdtab button[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
 .dongds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .dong { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 4px 4px 4px 6px; min-height: 58px; }
@@ -1503,11 +1508,20 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       <div class="panel pin">
         <h2 class="sec">Nhập tủ đồ</h2>
         <div id="tdInfo"></div>
+        <div class="tdtab natab" id="naTab" role="tablist" aria-label="Cách nhập tủ đồ"><button type="button" role="tab" data-na="file" aria-selected="true">File clothes_date</button><button type="button" role="tab" data-na="anh" aria-selected="false">Ảnh chụp</button></div>
+        <div id="naFile">
         <a class="btn ghost hdmo" href="#huong-dan">📖 Cách lấy file tủ đồ (có ảnh từng bước)</a>
         <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn file clothes_date">
           <span><b>Kéo thả file clothes_date vào đây</b><span class="muted small">hoặc bấm để chọn. File chỉ đọc trên máy bạn, không gửi đi đâu.</span></span>
         </div>
         <input type="file" id="fileIn" hidden>
+        </div>
+        <div id="naAnh" hidden>
+          <p class="small muted" style="margin:0">Vào Tủ đồ trong game, để game chỉ hiện món <b>đã nhận</b>, chụp màn hình rồi kéo xuống chụp tiếp. Mỗi ảnh khoảng 16 món, dùng ảnh gốc (đừng gửi qua Messenger, Zalo vì ảnh bị mờ). Tủ nhiều đồ thì nhập bằng file nhanh hơn.</p>
+          <div class="drop" id="naDrop" tabindex="0" role="button" aria-label="Chọn ảnh chụp tủ đồ"><span><b>Chọn ảnh chụp tủ đồ</b><span class="muted small">Chọn nhiều ảnh cùng lúc được. Ảnh chỉ đọc trên máy bạn, không gửi đi đâu.</span></span></div>
+          <input type="file" id="naIn" accept="image/*" multiple hidden>
+          <div id="naKq" aria-live="polite"></div>
+        </div>
       </div>
     </div>
     <div class="panel">
@@ -5140,6 +5154,60 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   ['dragenter', 'dragover'].forEach(function (t) { $('drop').addEventListener(t, function (e) { e.preventDefault(); this.classList.add('over'); }); });
   ['dragleave', 'drop'].forEach(function (t) { $('drop').addEventListener(t, function (e) { e.preventDefault(); this.classList.remove('over'); }); });
   $('drop').addEventListener('drop', function (e) { docFile(e.dataTransfer.files[0]); });
+
+  /* Nhập tủ đồ bằng ảnh chụp (bà duyệt 22/12/2026): doc-anh.js đọc số trên thẻ, người chơi xem lại rồi mới thêm; chỉ thêm, không xóa món đã có */
+  var NA = { anh: [], bo: {}, dang: 0, tong: 0 }, naMo = null; /* anh: [{ ten, kq, mon }]; bo: mã → đổi tick tay */
+  $('naTab').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-na]'); if (!b) return;
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+    $('naFile').hidden = b.dataset.na !== 'file'; $('naAnh').hidden = b.dataset.na !== 'anh';
+  });
+  function naTen(ma) { var m = KHO && KHO.mon[ma], h = m || (HON || []).filter(function (x) { return x.ma === ma; })[0]; return h ? h.ten : ''; }
+  function naGom() { /* mỗi mã 1 lần; tick = đọc chắc và web có món này, trừ khi người chơi tự đổi */
+    var g = {}; NA.anh.forEach(function (a) { (a.mon || []).forEach(function (m) { var chac = m.chac && !!naTen(m.ma); if (!g[m.ma] || chac) g[m.ma] = { ma: m.ma, ten: naTen(m.ma), chac: chac, co: !!(TU && TU.has(m.ma)) }; }); });
+    return Object.keys(g).map(function (k) { var x = g[k]; x.chon = !x.co && (NA.bo[k] != null ? NA.bo[k] : x.chac) && !!x.ten; return x; }).sort(function (a, b) { return a.co - b.co || a.chac - b.chac || a.ma - b.ma; });
+  }
+  function naVe() {
+    var ds = naGom(), n = ds.filter(function (x) { return x.chon; }).length, co = ds.filter(function (x) { return x.co; }).length, xem = $('naKq').querySelector('.namon'), y = xem ? xem.scrollTop : 0;
+    $('naKq').innerHTML = (NA.dang ? '<p class="small" style="margin:10px 0">Đang đọc ảnh ' + NA.dang + '/' + NA.tong + '…</p>' : '') +
+      NA.anh.map(function (a, i) {
+        return '<div class="naanh"><span><b>Ảnh ' + (i + 1) + '</b>' + (a.kq.loi ? '' : ' · <select data-natab="' + i + '" aria-label="Tab của ảnh ' + (i + 1) + '">' + (a.kq.tab < 0 ? '<option value="-1">Chọn tab…</option>' : '') + DocAnh.TAB.map(function (t, k) { return '<option value="' + k + '"' + (k === a.kq.tab ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>') + '</span>' +
+          (a.kq.loi ? '<span class="loi">' + esc(a.kq.loi) + '</span>' : a.kq.tab < 0 ? '<span class="loi">Chưa rõ tab nào</span>' : '<span><b class="num">' + a.kq.the.length + '</b> thẻ</span>') + '</div>'; }).join('') +
+      (ds.length ? '<div class="namon">' + ds.map(function (x) {
+        return '<label><input type="checkbox" data-namon="' + x.ma + '"' + (x.chon || x.co ? ' checked' : '') + (x.co || !x.ten ? ' disabled' : '') + '><img loading="lazy" decoding="async" alt="" src="img/' + x.ma + '.webp" onerror="this.remove()"><span>' + esc(x.ten || 'Mã ' + x.ma) + '</span>' + (x.co ? '<span class="muted">đã có</span>' : !x.ten ? '<span class="nghi">web chưa có</span>' : !x.chac ? '<span class="nghi">? xem lại</span>' : '') + '</label>'; }).join('') + '</div>' : '') +
+      (NA.anh.length && !NA.dang ? '<button type="button" class="btn primary" id="naThem"' + (n ? '' : ' disabled') + '>Thêm ' + fmt(n) + ' món vào tủ</button> <button type="button" class="btn ghost" id="naBo">Bỏ hết ảnh</button><p class="muted small" style="margin:8px 0 0">Chỉ thêm, không xóa món đã có trong tủ' + (co ? ' · ' + fmt(co) + ' món đã có sẵn' : '') + '.</p>' : '');
+    xem = $('naKq').querySelector('.namon'); if (xem) xem.scrollTop = y;
+  }
+  function naDoc(fs) {
+    fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
+    NA.dang = 1; NA.tong = fs.length; naVe0();
+    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261222a'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
+    Promise.all([naMo, new Promise(moDuLieu), new Promise(function doi(ok) { if (honTai && !HON) setTimeout(function () { doi(ok); }, 200); else moHon(ok); })]).then(function () {
+      var i = 0, tab = null;
+      return (function tiep() {
+        if (i >= fs.length) return;
+        NA.dang = i + 1; naVe();
+        return DocAnh.doc(fs[i++], tab).then(function (kq) { var a = { kq: kq }; NA.anh.push(a); if (kq.loi) return; if (kq.tab >= 0) tab = kq.tab; return DocAnh.mon(kq).then(function (m) { a.mon = m; }); }).then(tiep);
+      })();
+    }).then(function () { NA.dang = 0; naVe(); track('bam', 'nhap-anh', fs.length < 10 ? 'dưới 10 ảnh' : 'từ 10 ảnh'); }, function () { NA.dang = 0; $('naKq').innerHTML = '<div class="note">Không đọc được ảnh, bạn thử lại nhé.</div>'; });
+  }
+  function naVe0() { $('naKq').innerHTML = '<p class="small" style="margin:10px 0">Đang chuẩn bị…</p>'; }
+  $('naDrop').addEventListener('click', function () { $('naIn').click(); });
+  $('naDrop').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('naIn').click(); } });
+  $('naIn').addEventListener('change', function () { naDoc(this.files); this.value = ''; });
+  $('naDrop').addEventListener('dragover', function (e) { e.preventDefault(); this.classList.add('over'); });
+  $('naDrop').addEventListener('dragleave', function () { this.classList.remove('over'); });
+  $('naDrop').addEventListener('drop', function (e) { e.preventDefault(); this.classList.remove('over'); naDoc(e.dataTransfer.files); });
+  $('naKq').addEventListener('change', function (e) {
+    var d = e.target.dataset; if (d.namon) { NA.bo[d.namon] = e.target.checked; naVe(); }
+    else if (d.natab) { var a = NA.anh[+d.natab]; a.kq.tab = +e.target.value; DocAnh.mon(a.kq).then(function (m) { a.mon = m; naVe(); }); }
+  });
+  $('naKq').addEventListener('click', function (e) {
+    if (e.target.id === 'naBo') { NA.anh = []; NA.bo = {}; naVe(); return; }
+    if (e.target.id !== 'naThem') return;
+    var ds = naGom().filter(function (x) { return x.chon; }).map(function (x) { return x.ma; });
+    datTu((TU ? Array.from(TU) : []).concat(ds), true); NA.anh = []; NA.bo = {}; naVe(); veChip(); PD.ov = {}; veTuInfo(); TD.page = 0; veThe(); toast('Đã thêm ' + fmt(ds.length) + ' món vào tủ');
+  });
 
   route();
 })();
