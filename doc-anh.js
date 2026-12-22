@@ -112,7 +112,7 @@ var DocAnh = (function () {
       var the = timThe(a).map(function (t) { t.so = docSo(a, t); return t; }).filter(function (t) { return t.so; });
       if (!the.length) return { loi: 'Không thấy thẻ món nào' };
       the.forEach(function (t) { t.van = t.y + 58 + 135 <= a.height ? vanThe(a, t) : null; });
-      var mau = the.filter(function (t) { return t.van; }).slice(0, 6);
+      var mau = the.filter(function (t) { return t.van; }).slice(0, 3); /* 3 thẻ đủ nhận tab, đỡ tải icon */
       return (tabDoan != null ? thuTab(mau, tabDoan) : Promise.resolve({ diem: 0 })).then(function (r) {
         return r.diem >= DUNG ? r : Promise.all(TAB.map(function (_, k) { return thuTab(mau, k); })).then(function (ds) { return ds.sort(function (p, q) { return q.diem - p.diem; })[0]; });
       }).then(function (r) { return { tab: r.diem >= DUNG ? r.k : -1, the: the }; });
