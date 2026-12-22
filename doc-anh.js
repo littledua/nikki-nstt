@@ -1,0 +1,124 @@
+/* Đọc ảnh chụp tủ đồ trong game (Nhập tủ đồ › Ảnh chụp). Chạy trên máy người dùng, không gửi ảnh đi đâu.
+   Mỗi thẻ có số thứ tự; mã món = gốc của tab + số (Tóc 004 → 10004). Tab được nhận bằng cách so hình thẻ với icon của web. */
+var DocAnh = (function () {
+  var RONG = 1284, COT = [219, 750], BUOC = 308.3, NHO_NHAT = 750; /* mọi ảnh đưa về ngang 1284 rồi đọc theo tỉ lệ 2 cột thẻ */
+  var TAB = [['Tóc', [10000]], ['Đầm', [20000]], ['Khoác', [30000]], ['Áo', [40000]], ['Quần', [50000]], ['Vớ', [60000]], ['Giày', [70000]], ['T.Sức', [80000, 180000, 170000]], ['Mặt', [90000]], ['Hồn Đom Đóm', [880000]]];
+  var MAU = ['668beghgda8669dfhgggggb87ciihedfijfb9ekgca9aeihebgke8666bfihdgjc66669ejiehic66669djjfhib66668cijghib66668cijgiib66668biifijc66668ciiehkc66669dhhdhkd7666aehgbgle8666bghe9ekhc878digc7ciigcbcgjea69dhkjjjigb7679dhhihfc86 8.4',
+    '77789bdfffed9aabdfhjjhgfdddeghjkkiggefffgikkkihgcccdegijjigg7778acgiiigg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568behihgf55568adghgff 4.3',
+    '67adghihfc868beghhgghgd9afjjgedegjicdiifb99achjfehfb76679gkhbdb86666agkh89876668cikg6766668bgjjd666679cfiifa6668behihea7679cfhigda7669dhjheb87668dhigda76666bgkhc8766666eijfb8888887gkjgdcccccbahmmlkkjkkjifeiiiiiiiiihf 8.0',
+    '67beghgec9768cfhhgffffc9bgihfdcehjhbeihda88aejjcdgd97668djjd9a87667agjib66668acfjjf95668cgjllhc85568bfikkie966668bdgikid6666689bejkf99766667agkhefb765569fkhhje96667agjhfjgc8679dikfchigcbcehjid9eikkkklkhd97aeghhhhfd97 7.9',
+    '6666679cgfa8666668chjhb866667afklib86667adgjljc86669dffhljc8668bffdekjc867begeacjjc879egeb9cjjc89cggb88cjjc8cgge977cjjc8fjhebabfkkebhljhffgimlifgjihhhhjmmjgdffffffillif9bbbbbcfkkfc7777778cjjc96666667cjjc86666667biib8 8.0',
+    '7cghgggggfb59fihfffffea5bgifcccccb95cggc87777765dggc99987655fhgfeeeca755hijhghhhfc85hkkigghjkhc6fhgeccdgjkg9bba8778bflib87765557dkjd77655556bkjeba765556ckjegea75568dkjcjifa668chlh9ijiebbdhjie7cgjjkkllje958beghhhgd975 7.9',
+    '458bfgigd86458dffffgfea57biifcbdgjd5afhe9878bfb6dhfb77778a86eidbabba9765fjedefffda75glihihhjjgb5hmkifeegjke7hmje888aelgahmhc5446bkhcglfa5445ajhdgkfa54449jhdejgb5555akhcchie7668dlg99ejhb99cgke67agiiihiifa557cgijiifa74 8.5',
+    'iiiiiiiiijigihihiiiijllifffffffhjmlhbbbbbbcgjkid888889chjhea77778aejjea877779dhkic877778bhkifa877789cjmgc977778bflle9877779dhljc877777agkjhb877778biliea877789dkmgb977778aelmf9877778cglld8777779diljc8777779eikic877777 7.8',
+    '3469cefdb85458cedddeedb78cggdbacfhfaafge9768cgicbgge8557bgic9ehga769ehhb7bgifdcfihe858fjjjijkhc76agjjihijhd89fihecbdgihbcjhe9768chjdelgb64457ejfflf953336djgflf954346djgekhd85469fjebhhgc99aehic7bfhiiiijhd857beghhhgd96 8.0',
+    '459dgiigd9647beggfffgeb8agihdbbdgigadkhd9768chjdfmfa64469gkegmf854458fkfflfa6446aglgekhc7558dilhbhihdbbdhklg8chjihghiklf68cfgggffikf568abccaafje798777779fjd9da85447bgicaffc756aegf9afhgbabehfb77bgiiijjhc7557befggfd854 8.0'].map(function (s) { var p = s.split(' '), v = p[0].split('').map(function (c) { return parseInt(c, 36) / 5 - 2.5; }); v.push(+p[1]); return v; }); /* mẫu 10 chữ số 12×18, lấy từ ảnh chụp thật */
+  var DUNG = 0.65, NGHI = 0.5; /* điểm khớp icon: đúng tab ~0,85; sai tab ≤0,4 */
+
+  function mo(nguon) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i.naturalWidth ? i : null); }; i.onerror = function () { ok(null); }; i.src = nguon; }); }
+  function ve(anh, w, h, nen) { var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d', { willReadFrequently: true }); if (nen) { g.fillStyle = nen; g.fillRect(0, 0, w, h); } g.imageSmoothingQuality = 'high'; g.drawImage(anh, 0, 0, w, h); return g.getImageData(0, 0, w, h); }
+
+  /* Thanh tên của thẻ: đoạn dọc toàn màu kem ở mép trái thanh, trước con số */
+  function timThe(a) {
+    var W = a.width, H = a.height, d = a.data, ds = [];
+    COT.forEach(function (x0) {
+      var dau = -1;
+      for (var y = 0; y <= H; y++) {
+        var n = 0;
+        if (y < H) for (var x = x0 + 19; x < x0 + 37; x++) { var p = (y * W + x) * 4, r = d[p], b = d[p + 2]; if (r > 230 && d[p + 1] > 228 && r - b >= -6 && r - b <= 34) n++; }
+        if (n >= 12) { if (dau < 0) dau = y; } else if (dau >= 0) { if (y - dau > 25 && y - dau < 75) ds.push({ x: x0, y: Math.round((y + dau) / 2) }); dau = -1; }
+      }
+    });
+    /* các hàng thẻ cách đều BUOC: giữ nhịp có nhiều thanh nhất, bỏ mảng nền trông giống thanh */
+    var tot = []; ds.forEach(function (g) { var c = ds.filter(function (t) { var e = (t.y - g.y) / BUOC; return Math.abs(e - Math.round(e)) * BUOC < 9; }); if (c.length > tot.length) tot = c; });
+    return tot.sort(function (p, q) { return Math.round(p.y / 128) - Math.round(q.y / 128) || p.x - q.x; });
+  }
+  /* Các chữ số trong thanh: vùng chữ xám liền nhau, cao đều; gặp khoảng trống lớn (trước tên món) thì dừng */
+  function chuSo(a, t) {
+    var NG = 175; /* sáng hơn mức này là nền */
+    var w = 88, h = 48, x0 = t.x + 22, y0 = t.y - 24, s = new Float32Array(w * h), da = new Uint8Array(w * h), kq = [];
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var p = ((y0 + y) * a.width + x0 + x) * 4; s[y * w + x] = y0 + y < 0 || y0 + y >= a.height ? 255 : (a.data[p] + a.data[p + 1] + a.data[p + 2]) / 3; }
+    for (var i = 0; i < w * h; i++) {
+      if (da[i] || s[i] >= NG) continue;
+      var ngan = [i], xa = w, xb = 0, ya = h, yb = 0; da[i] = 1;
+      while (ngan.length) {
+        var k = ngan.pop(), kx = k % w, ky = (k - kx) / w; xa = Math.min(xa, kx); xb = Math.max(xb, kx); ya = Math.min(ya, ky); yb = Math.max(yb, ky);
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var nx = kx + dx, ny = ky + dy, m = ny * w + nx; if (nx >= 0 && nx < w && ny >= 0 && ny < h && !da[m] && s[m] < NG) { da[m] = 1; ngan.push(m); } }
+      }
+      var cw = xb - xa + 1, ch = yb - ya + 1; 
+      if (ch < 13 || ch > 22 || cw > 66) continue;
+      /* ảnh mờ, chữ số dính nhau (cách đều 13px): cắt ở cột nhạt nhất gần ranh giới */
+      var sc = cw > 15 ? Math.round((cw + 3) / 13) : 1, cat = [xa];
+      for (var q = 1; q < sc; q++) {
+        var g = xa + q * cw / sc, tot = 0, max = -1;
+        for (var u = Math.round(g) - 3; u <= Math.round(g) + 3; u++) { var sang = 0; for (var z = ya; z <= yb; z++) sang += s[z * w + u]; if (sang > max) { max = sang; tot = u; } }
+        cat.push(tot);
+      }
+      cat.push(xb + 1);
+      for (q = 0; q < sc; q++) { /* ôm sát từng chữ số */
+        var l1 = w, l2 = 0, t1 = h, t2 = 0;
+        for (z = ya; z <= yb; z++) for (u = cat[q]; u < cat[q + 1]; u++) if (s[z * w + u] < NG) { l1 = Math.min(l1, u); l2 = Math.max(l2, u); t1 = Math.min(t1, z); t2 = Math.max(t2, z); }
+        if (l2 >= l1) kq.push({ x: l1, y: t1, w: l2 - l1 + 1, h: t2 - t1 + 1 });
+      }
+    }
+    kq.sort(function (p, q) { return p.x - q.x; });
+    for (var j = 1; j < kq.length; j++) if (kq[j].x - kq[j - 1].x - kq[j - 1].w > 12) { kq.length = j; break; }
+    return kq.map(function (o) { /* co về 12×18 rồi chuẩn hóa; số 217 là tỉ lệ ngang/cao (phân biệt số 1) */
+      var v = [], tb = 0, l = 0;
+      for (var r = 0; r < 18; r++) for (var c = 0; c < 12; c++) {
+        var fx = Math.max(0, Math.min(o.w - 1, (c + .5) * o.w / 12 - .5)), fy = Math.max(0, Math.min(o.h - 1, (r + .5) * o.h / 18 - .5)), ix = Math.floor(fx), iy = Math.floor(fy), ax = fx - ix, ay = fy - iy;
+        var L = function (X, Y) { return 255 - s[(o.y + Math.min(Y, o.h - 1)) * w + o.x + Math.min(X, o.w - 1)]; };
+        v.push((L(ix, iy) * (1 - ax) + L(ix + 1, iy) * ax) * (1 - ay) + (L(ix, iy + 1) * (1 - ax) + L(ix + 1, iy + 1) * ax) * ay);
+      }
+      v.forEach(function (q) { tb += q / 216; }); v.forEach(function (q) { l += (q - tb) * (q - tb) / 216; }); l = Math.sqrt(l) || 1;
+      v = v.map(function (q) { return (q - tb) / l; }); v.push(o.w / o.h * 12); return v;
+    });
+  }
+  function docSo(a, t) {
+    var ds = chuSo(a, t); if (ds.length < 3 || ds.length > 5) return 0;
+    return +ds.map(function (v) {
+      var tot = 0, min = 1e9; MAU.forEach(function (m, so) { var e = 0; for (var i = 0; i < 217; i++) e += (m[i] - v[i]) * (m[i] - v[i]); if (e < min) { min = e; tot = so; } }); return tot;
+    }).join('');
+  }
+  /* Vân hình 16×13 (bỏ phần dưới có tim), tương quan 1 = giống hệt */
+  function van(a, x0, y0, c) {
+    var v = [], tb = 0, l = 0;
+    for (var r = 0; r < 13; r++) for (var k = 0; k < 16; k++) for (var m = 0; m < 3; m++) {
+      var t = 0, n = 0, yb = Math.round(y0 + (r + 1) * c / 16), xb = Math.round(x0 + (k + 1) * c / 16);
+      for (var y = Math.max(0, Math.round(y0 + r * c / 16)); y < yb && y < a.height; y += 2) for (var x = Math.round(x0 + k * c / 16); x < xb; x += 2) { t += a.data[(y * a.width + x) * 4 + m]; n++; }
+      v.push(n ? t / n : 232);
+    }
+    v.forEach(function (q) { tb += q / v.length; }); v = v.map(function (q) { return q - tb; }); v.forEach(function (q) { l += q * q; }); l = Math.sqrt(l) || 1;
+    return Float32Array.from(v, function (q) { return q / l; });
+  }
+  var ICON = {};
+  function icon(ma) { return ICON[ma] || (ICON[ma] = mo('img/' + ma + '.webp').then(function (i) { return i && van(ve(i, 128, 128, '#e8e8e8'), 0, 0, 128); })); }
+  function vanThe(a, t) { var ds = [];[134, 142, 150].forEach(function (c) { [-6, 0, 6].forEach(function (x) { [-6, 0, 6].forEach(function (y) { ds.push(van(a, t.x + 25 + x, t.y + 58 + y, c)); }); }); }); return ds; }
+  /* điểm khớp của thẻ với mã món; null = web chưa có icon món đó hoặc hình thẻ bị cắt */
+  function khop(t, ma) { return t.van ? icon(ma).then(function (v) { return v && Math.max.apply(null, t.van.map(function (q) { var s = 0; for (var i = 0; i < v.length; i++) s += q[i] * v[i]; return s; })); }) : Promise.resolve(null); }
+  /* mã khớp nhất của thẻ trong các gốc cho trước */
+  function maTot(t, goc) { return Promise.all(goc.map(function (g) { return khop(t, g + t.so); })).then(function (d) { var k = 0; d.forEach(function (x, i) { if (x != null && (d[k] == null || x > d[k])) k = i; }); return { ma: goc[k] + t.so, diem: d[k] }; }); }
+  function thuTab(the, k) { return Promise.all(the.map(function (t) { return maTot(t, TAB[k][1]); })).then(function (r) { r = r.filter(function (x) { return x.diem != null; }); return { k: k, diem: r.length ? r.reduce(function (s, x) { return s + x.diem; }, 0) / r.length : 0 }; }); }
+
+  /* Đọc 1 ảnh → { loi } hoặc { tab, the: [{ so, van }] }; tabDoan = tab của ảnh trước, thử trước cho nhanh */
+  function doc(f, tabDoan) {
+    var u = URL.createObjectURL(f);
+    return mo(u).then(function (i) {
+      URL.revokeObjectURL(u);
+      if (!i) return { loi: 'Không mở được ảnh' };
+      if (i.naturalWidth > i.naturalHeight) return { loi: 'Cần ảnh chụp màn hình dọc' };
+      if (i.naturalWidth < NHO_NHAT) return { loi: 'Ảnh quá nhỏ, dùng ảnh gốc' };
+      var a = ve(i, RONG, Math.round(i.naturalHeight * RONG / i.naturalWidth));
+      var the = timThe(a).map(function (t) { t.so = docSo(a, t); return t; }).filter(function (t) { return t.so; });
+      if (!the.length) return { loi: 'Không thấy thẻ món nào' };
+      the.forEach(function (t) { t.van = t.y + 58 + 135 <= a.height ? vanThe(a, t) : null; });
+      var mau = the.filter(function (t) { return t.van; }).slice(0, 6);
+      return (tabDoan != null ? thuTab(mau, tabDoan) : Promise.resolve({ diem: 0 })).then(function (r) {
+        return r.diem >= DUNG ? r : Promise.all(TAB.map(function (_, k) { return thuTab(mau, k); })).then(function (ds) { return ds.sort(function (p, q) { return q.diem - p.diem; })[0]; });
+      }).then(function (r) { return { tab: r.diem >= DUNG ? r.k : -1, the: the }; });
+    });
+  }
+  /* Các món của ảnh theo tab đã chọn: [{ ma, chac }]; món web chưa có icon thì tin con số, trừ T.Sức (số có nhiều cách ra mã) */
+  function mon(kq) { return kq.tab < 0 ? Promise.resolve([]) : Promise.all(kq.the.map(function (t) { return maTot(t, TAB[kq.tab][1]).then(function (r) { return { ma: r.ma, chac: r.diem == null ? TAB[kq.tab][1].length === 1 : r.diem >= NGHI }; }); })); }
+  return { TAB: TAB.map(function (t) { return t[0]; }), doc: doc, mon: mon, _: { ve: ve, mo: mo, timThe: timThe, chuSo: chuSo } };
+})();
