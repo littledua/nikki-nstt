@@ -2141,7 +2141,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   var KC_NGUON = [['Nhiệm vụ hằng ngày', 'ngay'], ['Thẻ tháng', 'ngay'], ['Khu Thi Đấu', 'tuan'], ['Điểm danh tháng', 'dd'], ['Nguồn khác', 'thang']]; /* Hội không có KC (bà chốt 21/12/2026) */
   var KC_MAU = [['Nhiệm vụ hằng ngày', 'ngay'], ['Thẻ tháng', 'ngay'], ['Khu Thi Đấu', 'tuan', 1], ['Khu Bình Chọn', 'bc'], ['Điểm danh tháng', 'dd']]; /* nút Thêm nguồn: chọn nguồn có sẵn, tự đúng chu kỳ */
   var KC = LS.get('kc', null) || { co: 0, nguon: KC_NGUON.map(function (n) { return { ten: n[0], so: 0, ky: n[1], bat: true }; }), muc: [] };
-  /* Lịch nhận cố định (bà chốt 20/12/2026): Khu Thi Đấu + Hội stylist trả thứ 2; Khu Bình Chọn cứ 4 ngày trả 1 lần (23/12/2026, 27/12…). Máy đã lưu từ trước: chuyển 1 lần */
+  /* Lịch nhận cố định (bà chốt 20/12/2026): Khu Thi Đấu + Hội stylist trả thứ 2; Khu Bình Chọn cứ 4 ngày trả 1 lần (22/12/2026, 26/12…). Máy đã lưu từ trước: chuyển 1 lần */
   if (!KC.v) { KC.v = 2; KC.nguon.forEach(function (n) { if (n.ky === 'tuan' && !n.thu && /^(Khu Thi Đấu|Hội)$/.test(n.ten)) n.thu = 1; });
     if (!KC.nguon.some(function (n) { return /bình chọn/i.test(n.ten); })) KC.nguon.splice(Math.max(0, KC.nguon.length - 1), 0, { ten: 'Khu Bình Chọn', so: 0, ky: 'bc', bat: true }); }
   if (KC.v < 3) { KC.v = 3; KC.nguon = KC.nguon.filter(function (n) { return !(/^hội$/i.test(n.ten) && !+n.so); }); } /* bỏ nguồn Hội chưa điền số */
@@ -2153,7 +2153,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function kcLuu() { LS.set('kc', KC); }
   /* Chu kỳ nguồn KC: đều đặn (ngày/tuần/tháng/mỗi N ngày) hoặc một lần (tích sẵn bây giờ / nhận vào 1 ngày) — bà xin thêm 14/11/2026 */
   var KC_KY = { ngay: ['mỗi ngày', 1], tuan: ['mỗi tuần', 7], thang: ['mỗi tháng', 30], moi: ['mỗi … ngày', 0], lan: ['tích sẵn', -1], luc: ['nhận 1 lần', -2] };
-  var KC_BC = '23/12/2026'; /* Khu Bình Chọn tự trả thưởng cứ 4 ngày, mốc 23/12/2026 (người chơi chỉ điền số KC) */
+  var KC_BC = '22/12/2026'; /* Khu Bình Chọn tự trả thưởng cứ 4 ngày, vào ngày cuối kỳ, mốc 22/12/2026 (người chơi chỉ điền số KC) */
   function kcChuKy(n) { return n.ky === 'bc' ? 4 : n.ky === 'moi' ? Math.max(1, +n.n || 0) : (KC_KY[n.ky] || KC_KY.ngay)[1]; }
   function kcCoLich(n) { return n.ky === 'tuan' ? !!+n.thu : n.ky === 'bc' || n.ky === 'dd'; } /* nguồn có ngày nhận cố định: cộng đúng ngày, không chia đều */
   function kcMoiNgay() { return KC.nguon.reduce(function (t, n) { var k = kcChuKy(n); return t + (n.bat && k > 0 && !kcCoLich(n) ? (+n.so || 0) / k : 0); }, 0); }
