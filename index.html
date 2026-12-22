@@ -2255,7 +2255,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
           mota: (c[8] || '').split('¶').map(function (x) { return x.trim(); }).filter(Boolean),
           bos: boDoc(c[7]) };
       });
-      DD.forEach(ddLui);
+      DD.forEach(ddLui); kcDoiNgay();
       kcVe(); chaoVe(); if (EV.list && EV.tab !== 'kc') try { renderEvents(); } catch (x) {} if (document.body.classList.contains('admin-mode') && (AD.tab === 'tong-quan' || AD.tab === 'su-kien' || AD.tab === 'thong-ke')) adRender();
     }).catch(function () { DD = []; kcVe(); });
   }
@@ -2315,6 +2315,15 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   /* sự kiện đã để dành lấy từ dự đoán (tên dạng "Tên sự kiện (mốc)") → đổi mốc ngay trong dòng, khỏi xóa chọn lại (bà xin 15/12/2026) */
   function kcDD(m) { return (DD || []).filter(function (x) { return m.ten.indexOf(x.ten + ' (') === 0; })[0]; }
+  /* lịch dự đoán đổi ngày → sự kiện đã để dành đổi theo (bà chốt 22/12/2026); dòng đã ẩn hoặc trùng tên thì giữ ngày cũ */
+  function kcDoiNgay() {
+    var doi = false;
+    KC.muc.forEach(function (m) {
+      var ds = DD.filter(function (x) { return !x.an && x.d && m.ten.indexOf(x.ten + ' (') === 0; }), n = ds.length === 1 && efISO(ds[0].d);
+      if (n && n !== m.ngay) { m.ngay = n; doi = true; }
+    });
+    if (doi) kcLuu();
+  }
   /* ảnh thu nhỏ: ảnh sự kiện + ảnh bộ của mốc đang chọn (bộ có giá = số KC mốc, ưu tiên bộ chính) — bà xin 15/12/2026 */
   function kcAnh(m) {
     var e = kcDD(m); if (!e) return '';
