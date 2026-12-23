@@ -1908,7 +1908,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
      Dữ liệu: file su-kien.txt (mỗi dòng: Tên | Loại | Ngày mở | Ngày đóng | Bộ đồ | Cách chơi | Bản tin | Link | Lần mở). Dòng # là ghi chú.
      Comeback tính theo đúng tên sự kiện (cột 9 "Lần mở": Ra mắt / Comeback, không bắt buộc). */
   var EV = { list: null, type: '', q: '', lckg: {}, vcqg: {}, nvdb: {}, tab: 'now', year: null, more: {}, month: 0, thangMo: {} };
-  var EV_TYPES = ['Big Event', 'Túi Phúc', 'Event ngày lễ', 'Linh Cảm Không Gian', 'Sự kiện 100 ngày', 'Sự kiện 150 ngày', 'Vô Cùng Quý Giá', 'Gacha', 'Hồn Đom Đóm', '6 Bước Chọn', 'Đóng gói', 'Tiêu tim', 'Tiêu kim cương', 'Đồng Thoại Mộng Ảo', 'Bảo Tàng Kỳ Diệu', 'Event lẻ'];
+  var EV_TYPES = ['Big Event', 'Túi Phúc', 'Event ngày lễ', 'Linh Cảm Không Gian', 'Sự kiện 100 ngày', 'Sự kiện 150 ngày', 'Vô Cùng Quý Giá', 'Gacha', 'Hồn Đom Đóm', '6 Bước Chọn', 'Đóng gói', 'Tiêu tim', 'Tiêu kim cương', 'Đồng Thoại Mộng Ảo', 'Biển Sao', 'Bảo Tàng Kỳ Diệu', 'Event lẻ'];
   var DAY = 86400000;
   /* Event dài ngày: số ngày + số Nhiệm vụ đặc biệt (NVĐB) đi kèm lần ra mắt */
   var EV_DAI = { 'Sự kiện 100 ngày': { ngay: 100, nv: 3 }, 'Sự kiện 150 ngày': { ngay: 150, nv: 5 } };
@@ -2579,6 +2579,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     ['Hồn Đom Đóm', /hồn đom đóm|đảo mơ/, 'có "Hồn Đom Đóm" / "Đảo Mơ"'],
     ['6 Bước Chọn', /(6|sáu) bước chọn/, 'có "6 bước chọn"'],
     ['Đồng Thoại Mộng Ảo', /đồng thoại mộng ảo/, 'có "Đồng Thoại Mộng Ảo"'],
+    ['Biển Sao', /(^|\n|trở lại:? |sự kiện:? )["“]?biển sao(?! ban đầu)/, 'có sự kiện "Biển Sao"'],
     ['Bảo Tàng Kỳ Diệu', /bảo tàng kỳ diệu|bảo tàng kì diệu/, 'có "Bảo Tàng Kỳ Diệu"'],
     ['Event ngày lễ', /đăng nhập[^.\n]{0,40}(nhận|quà)|nhận quà đăng nhập|trang sự kiện[^.\n]{0,30}(trên )?web|sự kiện web/, 'đăng nhập nhận quà / trang sự kiện web'],
     ['Tiêu kim cương', /tích lũy tiêu(?! phí)[^.\n]{0,20}(kim cương|kc)|tiêu tích lũy (kim cương|kc)|tiêu (đủ |đạt |tích lũy )?\d[\d.,]* ?(kim cương|kc)|tiêu kim cương nhận|nhận giao diện/, 'tiêu Kim Cương đạt mốc'],

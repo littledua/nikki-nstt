@@ -3,7 +3,7 @@
 # Tên sự kiện | Loại | Ngày mở | Ngày đóng | Bộ đồ | Cách chơi | Bản tin | Link bài đăng | Lần mở | Ảnh (tự điền) | Chi phí (ước tính cho người chưa chơi) | ẩn | Thuộc | Chi tiết bộ
 # Lần mở (không bắt buộc): Ra mắt hoặc Comeback.
 #
-# Loại: Big Event, Túi Phúc, Event ngày lễ, Linh Cảm Không Gian, Sự kiện 100 ngày, Vô Cùng Quý Giá, Gacha, Hồn Đom Đóm, 6 Bước Chọn, Đóng gói, Tiêu tim, Tiêu kim cương, Đồng Thoại Mộng Ảo, Bảo Tàng Kỳ Diệu, Event lẻ
+# Loại: Big Event, Túi Phúc, Event ngày lễ, Linh Cảm Không Gian, Sự kiện 100 ngày, Vô Cùng Quý Giá, Gacha, Hồn Đom Đóm, 6 Bước Chọn, Đóng gói, Tiêu tim, Tiêu kim cương, Đồng Thoại Mộng Ảo, Biển Sao, Bảo Tàng Kỳ Diệu, Event lẻ
 # Ngày dạng dd/mm/yyyy. Cột nào chưa biết thì để trống (vẫn giữ dấu |).
 # Sự kiện mở lại (comeback): thêm một dòng mới, GIỮ Y HỆT tên cũ.
 # Sự kiện được đưa vào Linh Cảm Không Gian: ghi ở cột Cách chơi của dòng Linh Cảm Không Gian, ví dụ "Gồm: Tên sự kiện A, Tên sự kiện B".
@@ -14,7 +14,7 @@
 # Không ghi: Lầu, Shop Vạn Năng, Mở Bán Shop Thần Bí, cập nhật chặng mới, event nạp Kim Cương/Webshop chỉ có gói ưu đãi (không có bộ đồ).
 # Dòng bắt đầu bằng # là ghi chú, web bỏ qua.
 
-SỰ KIỆN TRỞ LẠI: BIỂN SAO | Event lẻ | 23/12/2026 | 29/12/2026 | Giác Mộc Giao, Tất Nguyệt Ô | Lập tổ đội với 1 Cộng Sự (NPC), tiến hành phối đồ và tham gia thi đấu 2vs2 với những người chơi khác để tích lũy Tinh Thạch. Mỗi lượt thi đấu, thắng nhận Tinh Thạch 5, thua nhận Tinh Thạch 3. Mua thêm lượt tốn 24 Kim Cương/lượt. | Kỳ 11 - 11.7.0 | https://www.facebook.com/share/p/1TAyRUQooX/ | Comeback | su-kien-tro-lai-bien-sao-2026.webp |  |  |  | Chính^Giác Mộc Giao^1896^su-kien-tro-lai-bien-sao-2026-1.webp ;; Chính^Tất Nguyệt Ô^1987^su-kien-tro-lai-bien-sao-2026-2.webp
+SỰ KIỆN TRỞ LẠI: BIỂN SAO | Biển Sao | 23/12/2026 | 29/12/2026 | Giác Mộc Giao, Tất Nguyệt Ô | Lập tổ đội với 1 Cộng Sự (NPC), tiến hành phối đồ và tham gia thi đấu 2vs2 với những người chơi khác để tích lũy Tinh Thạch. Mỗi lượt thi đấu, thắng nhận Tinh Thạch 5, thua nhận Tinh Thạch 3. Mua thêm lượt tốn 24 Kim Cương/lượt. | Kỳ 11 - 11.7.0 | https://www.facebook.com/share/p/1TAyRUQooX/ | Comeback | su-kien-tro-lai-bien-sao-2026.webp |  |  |  | Chính^Giác Mộc Giao^1896^su-kien-tro-lai-bien-sao-2026-1.webp ;; Chính^Tất Nguyệt Ô^1987^su-kien-tro-lai-bien-sao-2026-2.webp
 MỪNG SINH NHẬT NIKKI - ĐĂNG NHẬP NHẬN QUÀ | Event ngày lễ | 06/12/2026 | 12/12/2026 | Mộng Ngọt Phủ Đường | 🎂💖 MỪNG SINH NHẬT NIKKI - ĐĂNG NHẬP NHẬN QUÀ 💖🎂 ⏰ Thời gian: 00h00 06/12/2026 - 23h59 12/12/2026 🎀 STAR ơiiii~ Sinh nhật Nikki sắp đến rùi đây! 🎉 Trong không khí ngập tràn sắc hồng ngọt ngào, Nikki cùng những người bạn thân yêu đón chào tuổi mới thật ấm áp và hạnh phúc. 💗✨ 🌷 Giữa vòng tay yêu thương của những người bạn, Nikki chắp hai tay, thầm gửi gắm điều ước của mình: 💌 “Mong rằng ánh sáng hạnh phúc sẽ soi rọi khắp mọi ngóc ngách của Lục Địa Ảo Ảnh.” 🎁 Nhân dịp đặc biệt này, Nikki và Mumu dành tặng các STAR bộ trang phục [Mộng Ngọt Phủ Đường] siêu xinh iu! STAR nhớ đăng nhập trong thời gian sự kiện để rinh món quà ngọt ngào này về tủ đồ nha~ 🍰🎀 💕 Cảm ơn các STAR đã luôn đồng hành cùng Nikki. Mong rằng chúng mình sẽ còn bên nhau, cùng tạo nên thật nhiều kỷ niệm đẹp trong những mùa sinh nhật tiếp theo nhaaa~ 💖✨ Các bộ: Chính: Mộng Ngọt Phủ Đường. |  | https://www.facebook.com/share/p/1AJNNd3B56/ | Ra mắt | mung-sinh-nhat-nikki-dang-nhap-nhan-qua-2026.webp |  |  |  | Chính^Mộng Ngọt Phủ Đường^^mung-sinh-nhat-nikki-dang-nhap-nhan-qua-2026-1.webp | skznhz55
 LẦU NỘI THẤT HẠN GIỜ - KHU VUI CHƠI CẦU VỒNG | Gacha | 04/12/2026 | 10/12/2026 |  | Bước 1: Chọn "Đến Nhà Nhỏ" nằm dưới góc phải của giao diện game. Bước 2: Chọn "Nhà Hạnh Phúc", mục "Thời Hạn". Bước 3: Nhấn vào "Khu Vui Chơi Cầu Vồng" để tiến hành quay lầu. *Có 2 lựa chọn quay lầu: Quay 1 lần và Quay 5 lần. Quay 1 lần: tốn 40 Kim Cương. Quay lần đầu miễn phí, mỗi 48 giờ sẽ reset 1 lần quay miễn phí. Quay 5 lần: tốn 200 Kim Cương. Quay lần đầu giảm 50% còn 100 Kim Cương, mỗi 48 giờ sẽ reset 1 lần giảm 50%. 🌟 Vì đây là sự kiện có yếu tố gacha nhân phẩm, Mumu chỉ ước lượng mức tổn thất trung bình cho STAR khoảng 3000 - 6000 💎 thui nèee Con số này chỉ mang tính tham khảo, tổn thất thực tế có thể thấp hơn hoặc cao hơn tùy vào vận may của STAR nha! 💗✨ 🎠 Mau cùng Mumu trang trí khu vui chơi thật lung linh và mời bạn bè ghé chơi thôi nàooo~ 🥰 | Kỳ 7 - 11.7.0 | https://web.facebook.com/share/p/1EAYkQcv1k/ | Ra mắt | lau-noi-that-han-gio-khu-vui-choi-cau-vong-2026.webp | ~3.000–6.000 KC
 『Miracle Nikki x The Adventures of Little Carp』 Cuộc Phiêu Lưu Của Cá Chép Nhỏ | Gacha | 01/01/2027 | 10/01/2027 | Đạp Lãng Hành Ca, Tâm Hải Mộng Khúc, Uyên Bích Lôi Minh | ☁️ Thời gian: 24/08 - 02/09 (10 Ngày). ☁️ Giá 1 lượt: 100💎. (Lượt đầu 50💎). Nhớ mua Gói 500💎 được 6 lượt. ☁️ Quy tắc đảm bảo: Sau lượt 20, trong vòng 3 lượt đảm bảo ra mới. ☁️ Tổn thất Trung Bình 2 bộ - Tham khảo cộng đồng: 5.700 - 7.500 💎. ☁️ Dựa trên xác suất thì bộ Tâm Hải Mộng Khúc sẽ hoàn thành sau. Các bộ: Chính: Đạp Lãng Hành Ca (5700); Chính: Tâm Hải Mộng Khúc (7500); Nạp: Uyên Bích Lôi Minh (nạp 200k). |  | https://www.facebook.com/share/p/1JBWZTHtRJ/ | Ra mắt | miracle-nikki-x-the-adventures-of-little-carp-cuoc-phieu-luu-2027.webp | khoảng 5.700–7.500 KC |  |  | Chính^Đạp Lãng Hành Ca^5700^miracle-nikki-x-the-adventures-of-little-carp-cuoc-phieu-luu-2027-1.webp ;; Chính^Tâm Hải Mộng Khúc^7500^miracle-nikki-x-the-adventures-of-little-carp-cuoc-phieu-luu-2027-2.webp ;; Nạp^Uyên Bích Lôi Minh^nạp 200k^miracle-nikki-x-the-adventures-of-little-carp-cuoc-phieu-luu-2027-3.webp | skya6xss
@@ -205,11 +205,11 @@ Bảo Tàng Kỳ Diệu - Hình Bóng Thiên Yết | Bảo Tàng Kỳ Diệu | 2
 Ánh Sáng Lấp Lánh Kỳ 2 | Sự kiện 100 ngày | 25/07/2024 | 13/11/2024 | Hoàng Kim Phù Du |  |  | https://www.facebook.com/841170968126165 |  | anh-sang-lap-lanh-ky-3.webp
 Nạp Túi Phúc 2024 | Túi Phúc | 26/01/2024 | 15/02/2024 |  | Nạp tích lũy nhận Túi Phúc. |  | https://www.facebook.com/731037542472842 |  | tui-phuc-2024.webp | Nạp
 Hồn Đom Đóm - Ước Nguyện Mùa Đông | Hồn Đom Đóm | 27/07/2026 | 29/07/2026 | Kho Báu Chân Thành | Đảo Mơ tìm Hồn Đom Đóm, nâng cấp qua thợ dệt. |  | https://www.facebook.com/1571852760972889 | Comeback | hdd-kho-bau-chan-thanh.webp
-Biển Sao | Event lẻ | 28/03/2026 | 03/04/2026 |  | Ghép 2v2 với NPC, nhận Đá Ngôi Sao đổi tự do. |  | https://www.facebook.com/1473938767430956 | Comeback | 1453462043563718.webp
+Biển Sao | Biển Sao | 28/03/2026 | 03/04/2026 |  | Ghép 2v2 với NPC, nhận Đá Ngôi Sao đổi tự do. |  | https://www.facebook.com/1473938767430956 | Comeback | 1453462043563718.webp
 Hồn Đom Đóm - Chim Hót Ban Mai | Hồn Đom Đóm | 17/03/2026 | 19/03/2026 | Chim Hót Ban Mai | Đảo Mơ tìm Hồn Đom Đóm, nâng cấp qua thợ dệt. |  | https://www.facebook.com/1465453364946163 | Comeback | hdd-chim-hot-ban-mai-2026.webp
 Giáng Sinh An Lành | Gacha | 24/12/2025 | 30/12/2025 |  | Mua vé quay lầu kim cương, nhận món trang phục. |  | https://www.facebook.com/1404242854400548 | Comeback | 1323243286585595.webp
 Hồn Đom Đóm - Ước Hẹn Tương Lai | Hồn Đom Đóm | 10/12/2025 | 12/12/2025 | Ước Hẹn Tương Lai | Đảo Mơ tìm Hồn Đom Đóm, nâng cấp qua thợ dệt. |  | https://www.facebook.com/1391539522337548 | Comeback | 1301229608786963.webp
-Biển Sao | Event lẻ | 17/10/2025 | 23/10/2025 |  | Ghép 2v2 với NPC, nhận Đá Ngôi Sao đổi tự do. |  | https://www.facebook.com/1349106523247515 | Comeback | 1228505156059409.webp
+Biển Sao | Biển Sao | 17/10/2025 | 23/10/2025 |  | Ghép 2v2 với NPC, nhận Đá Ngôi Sao đổi tự do. |  | https://www.facebook.com/1349106523247515 | Comeback | 1228505156059409.webp
 Tháng Năm Kỳ Diệu | Gacha | 29/09/2025 | 05/10/2025 | Lễ Hội Kỳ Ảo | Mua vé quay lầu, đổi phần thưởng ở Khu Đổi Thưởng. |  | https://www.facebook.com/1333549751469859 | Comeback | 1203235578586367.webp
 Hồn Đom Đóm - Hươu Cửu Sắc | Hồn Đom Đóm | 21/09/2025 | 23/09/2025 | Hươu Cửu Sắc | Đảo Mơ tìm Hồn Đom Đóm, nâng cấp qua thợ dệt. |  | https://www.facebook.com/1325350312289803 | Comeback | 1191713856405206.webp
 Ảo Cảnh Lưu Ly | Event lẻ | 07/09/2025 | 13/09/2025 |  | Phối đồ vượt 3 ải, nhận Nụ Bình Minh đổi trang phục. |  | https://www.facebook.com/1315818979909603 | Comeback | 1176583724584886.webp
@@ -233,12 +233,12 @@ Giáng Sinh An Lành | Gacha | 23/12/2022 | 29/12/2022 |  | Mua vé quay lầu k
 Quỷ Diện Yến Vũ | Gacha | 24/11/2022 | 30/11/2022 |  | Mua vé quay lầu, lần đầu không giảm 50%. |  | https://www.facebook.com/676834347141406 | Comeback | 3386063864993153.webp
 Hồn Đom Đóm - Ước Hẹn Tương Lai | Hồn Đom Đóm | 05/11/2022 | 07/11/2022 | Ước Hẹn Tương Lai | Đảo Mơ tìm Hồn Đom Đóm, nâng cấp qua thợ dệt. |  | https://www.facebook.com/663662555125252 | Comeback | hdd-uoc-hen-tuong-lai-2022.webp
 Tháng Năm Kỳ Diệu | Gacha | 07/10/2022 | 13/10/2022 |  | Mua vé quay lầu, đổi phần thưởng ở Khu Đổi Thưởng. |  | https://www.facebook.com/641708590653982 | Comeback | thang-nam-ky-dieu-2022.webp
-Biển Sao | Event lẻ | 19/07/2022 | 25/07/2022 |  | Ghép 2v2 với NPC, nhận Đá Ngôi Sao đổi tự do. |  | https://www.facebook.com/588022442689264 | Comeback | bien-sao-2022-07.webp
+Biển Sao | Biển Sao | 19/07/2022 | 25/07/2022 |  | Ghép 2v2 với NPC, nhận Đá Ngôi Sao đổi tự do. |  | https://www.facebook.com/588022442689264 | Comeback | bien-sao-2022-07.webp
 Nhật Ký Dạo Chơi | Gacha | 27/06/2022 | 03/07/2022 | Đảo Dừa Ngập Nắng, Thám Hiểm Sông Băng | Chọn 1 trong 2 lầu, mua vé quay 50 kim cương. |  | https://www.facebook.com/3069834049934421 | Comeback | 3260079637591577.webp
 Hồi Ức Khó Quên | Event lẻ | 31/05/2022 | 06/06/2022 |  | Phối đồ đấu 1v1, nhận Nhẫn đổi phụ kiện. |  | https://www.facebook.com/3049829271934899 | Comeback | 3238877416378466.webp
 Hồn Đom Đóm - Hoa Thắp Sáng | Hồn Đom Đóm | 13/05/2022 | 15/05/2022 | Hoa Thắp Sáng | Đảo Mơ tìm Hồn Đom Đóm, nâng cấp qua thợ dệt Kimi. |  | https://www.facebook.com/3036439129940580 | Comeback | 3224094661190075.webp
 Hồn Đom Đóm - Waltz Huyền Ảo | Hồn Đom Đóm | 13/03/2022 | 15/03/2022 | Waltz Huyền Ảo | Đảo Mơ tìm Hồn Đom Đóm, nâng cấp qua thợ dệt Sofia. |  | https://www.facebook.com/2991643094420184 | Comeback | 3175798336019708.webp
-Biển Sao | Event lẻ | 09/03/2022 | 15/03/2022 |  | Ghép 2v2 với NPC, nhận Đá Ngôi Sao đổi tự do. |  | https://www.facebook.com/2989454974638996 | Comeback | bien-sao-2022-03.webp
+Biển Sao | Biển Sao | 09/03/2022 | 15/03/2022 |  | Ghép 2v2 với NPC, nhận Đá Ngôi Sao đổi tự do. |  | https://www.facebook.com/2989454974638996 | Comeback | bien-sao-2022-03.webp
 Lời Nguyền Cổ Xưa | Gacha | 28/02/2022 | 06/03/2022 |  | Quay lầu bằng kim cương, nhận ngẫu nhiên món trang phục. |  | https://www.facebook.com/2982403582010802 | Comeback | 3165910987008443.webp
 Hồn Đom Đóm - Hươu Cửu Sắc | Hồn Đom Đóm | 15/02/2022 | 17/02/2022 | Hươu Cửu Sắc | Đảo Mơ tìm Hồn Đom Đóm, nâng cấp qua thợ dệt. |  | https://www.facebook.com/2973504166234077 | Comeback | 3155701568029385.webp
 Báu Vật Sa Mạc | Gacha | 18/01/2022 | 24/01/2022 |  | Quay lầu 100 kim cương, lần đầu giảm 50%. |  | https://www.facebook.com/2953992858185208 | Comeback | bau-vat-sa-mac-2022.webp
@@ -250,7 +250,7 @@ Bài Ca Thuần Khiết | Gacha | 15/07/2021 | 21/07/2021 |  | Quay lầu bằng
 Bí Cảnh Rừng Tiên | Gacha | 03/06/2021 | 09/06/2021 |  | Mua vé quay lầu, đổi phần thưởng ở Khu Đổi Thưởng. |  | https://www.facebook.com/2792084101042752 | Comeback | 2953825524883658.webp
 Bí Mật Tinh Linh | Event lẻ | 24/06/2020 | 30/06/2020 | Quà Vui Vẻ, Tiên Cảnh Mùa Xuân | Ghép đôi đấu, thắng 5 thua 3, đổi bộ theo mốc. |  | https://www.facebook.com/2529491890635309 | Comeback | bi-mat-tinh-linh-2020.webp
 Bánh Ngọt Mộng Mơ | Event lẻ | 23/05/2020 | 29/05/2020 |  | Ghép đôi đấu, thắng 5 thua 3, tích mốc nhận bộ. |  | https://www.facebook.com/2506455299605635 | Comeback | banh-ngot-mong-mo-2020.webp
-Biển Sao | Event lẻ | 17/04/2020 | 23/04/2020 | Vĩ Hỏa Hồ, Phòng Nhật Thố | Ghép đôi đấu, thắng 5 thua 3, đổi Đá Ngôi Sao. |  | https://www.facebook.com/2475023152748850 | Comeback | bien-sao-2020.webp
+Biển Sao | Biển Sao | 17/04/2020 | 23/04/2020 | Vĩ Hỏa Hồ, Phòng Nhật Thố | Ghép đôi đấu, thắng 5 thua 3, đổi Đá Ngôi Sao. |  | https://www.facebook.com/2475023152748850 | Comeback | bien-sao-2020.webp
 Bánh Ngọt Mộng Mơ | Event lẻ | 16/03/2019 | 22/03/2019 |  |  |  | https://www.facebook.com/2178937472357421 | Ra mắt
 Bài Ca Thuần Khiết | Gacha | 13/01/2019 | 19/01/2019 |  |  |  | https://www.facebook.com/2247014955564722 | Ra mắt | 2247014955564722.webp
 Báu Vật Sa Mạc | Gacha | 21/09/2019 | 27/09/2019 | Chuông Gió |  |  | https://www.facebook.com/2298053373779163 | Ra mắt | bau-vat-sa-mac-2019.webp
@@ -273,7 +273,7 @@ Nụ Hôn Chim Lửa | Gacha | 04/04/2023 | 10/04/2023 |  |  |  | https://www.fa
 Hồi Ức Khó Quên | Event lẻ | 08/07/2016 | 16/07/2016 | Sánh Duyên, Trong Sáng, Hoa Tử Đằng | Vượt ải Tuần Trăng Mật lấy Nhẫn Ước Nguyện đổi váy cưới. Lúc đầu tên "Hạnh Phúc". |  | https://www.facebook.com/1719198741679682 | Ra mắt
 Nạp Tặng Ngát Hương Hoa | Event lẻ | 12/08/2016 | 21/08/2016 | Ngát Hương Hoa | Nạp từ 100K trở lên nhận bộ trang phục. |  | https://www.facebook.com/1735050520094504 | Ra mắt |  | Nạp
 Hồn Khúc | Event lẻ | 01/09/2016 | 05/09/2016 | Hồn Khúc, Điệu Buồn | Vượt ải nhận đồ, nâng cấp Hồn Khúc, đổi màu ra Điệu Buồn. |  | https://www.facebook.com/1745249139074642 | Ra mắt
-Biển Sao | Event lẻ | 27/09/2016 |  | Hồ Ly Ánh Trăng, Kim Long |  |  | https://www.facebook.com/1757317181201171 | Ra mắt | 1757317181201171.webp
+Biển Sao | Biển Sao | 27/09/2016 |  | Hồ Ly Ánh Trăng, Kim Long |  |  | https://www.facebook.com/1757317181201171 | Ra mắt | 1757317181201171.webp
 Nạp Kim Cương Đủ Mốc | Event lẻ | 27/09/2016 |  | Sylvia, Cá Thủy Mặc | Nạp 500KC nhận Sylvia, 988KC nhận Cá Thủy Mặc. |  | https://www.facebook.com/1757317181201171 | Ra mắt | 1757317181201171.webp | Nạp
 Hội Âm Nhạc | Event lẻ | 08/10/2016 | 15/10/2016 | Khúc Ngẫu Hứng, Giao Hưởng Trắng Đen, Hợp Tấu Clarinet |  |  | https://www.facebook.com/1764038410529048 | Ra mắt | 1764038410529048.webp
 Vũ Hội Băng Tuyết | Event lẻ | 06/11/2016 |  | Thiếu Nữ Xuân, Thiếu Nữ Xuân-Hiếm, Nữ Hoàng Tuyết |  |  | https://www.facebook.com/1779265609006328 | Ra mắt | 1779265609006328.webp
@@ -307,7 +307,7 @@ Gói Quà Áo Dài Trắng | Event lẻ | 15/11/2017 |  | Áo Dài Trắng | Mua
 Nạp Mộng Đen Trắng | Event lẻ | 08/12/2017 | 17/12/2017 | Ngao Du Kinh Mộng, Mộng Du Hành, Thiên Kim Đài Cát | Nạp mốc 100K, 200K, 500K nhận bộ tương ứng. |  | https://www.facebook.com/1984542425145311 | Ra mắt | 1984542425145311.webp | Nạp
 Giáng Sinh Tuyết Trắng | Event ngày lễ | 22/12/2017 | 26/12/2017 | Khúc Hát Tuyết Đêm, Gặp Gỡ Noel | Vượt ải lấy Chuông Tuyết gói quà, đủ số nhận đồ. |  | https://www.facebook.com/1990991757833711 | Ra mắt | 1990991757833711.webp
 Thắp Đèn Năm Mới | Event ngày lễ | 29/12/2017 | 04/01/2018 | Gấm Hoa Đêm | Toàn server đạt mốc lượt vượt ải, Hội, thi đấu, bình chọn nhận món. |  | https://www.facebook.com/1994928287440058 | Ra mắt | 1994928287440058.webp
-Biển Sao | Event lẻ | 05/01/2018 | 11/01/2018 | Cô gái loli thỏ, Sao Trương Nguyệt Lộc |  |  | https://www.facebook.com/1997926627140224 | Comeback | 1997926627140224.webp
+Biển Sao | Biển Sao | 05/01/2018 | 11/01/2018 | Cô gái loli thỏ, Sao Trương Nguyệt Lộc |  |  | https://www.facebook.com/1997926627140224 | Comeback | 1997926627140224.webp
 Túi Phúc 2018 | Túi Phúc | 07/02/2018 |  | Hạt Ngọc Vàng, Dòng Thời Gian, Mong Xuân Về, Hoa Mộng Ảo, Thiên Chiếu, Nguyệt Độc | Nạp tích lũy các mốc nhận Túi Phúc May Mắn. |  | https://www.facebook.com/2017451855187701 | Ra mắt | 2017451855187701.webp | Nạp
 Quán Ăn Vui Vẻ | Event ngày lễ | 28/02/2018 | 06/03/2018 | Quán Ăn Vui Vẻ, Tiệm Bánh Mumu, Múa Rồng | Vượt ải tìm Susu thắp đèn, đạt mốc nhận đồ. |  | https://www.facebook.com/2026323474300539 | Ra mắt | 2026323474300539.webp
 Đêm Rực Rỡ | Event lẻ | 11/03/2018 | 18/03/2018 | Yukata Sao Đêm, Thiếu Nữ Bán Hàng, Thiếu Nữ Cá, Mỹ Nữ Cá | Vượt ải lấy Bóng Nước đổi đồ; 2 bộ theo bảng xếp hạng. |  | https://www.facebook.com/2032935350306018 | Ra mắt | dem-ruc-ro-2018.webp
@@ -351,7 +351,7 @@ Lễ Hội Búp Bê | Event lẻ | 14/11/2019 | 23/11/2019 |  | Giúp Nikki hoà
 Sân Khấu Ước Nguyện | Event lẻ | 28/11/2019 | 04/12/2019 |  |  |  | https://www.facebook.com/2481183532147862 | Ra mắt | 2481183532147862.webp
 Vườn Hoa Mộng Cảnh | Event lẻ | 09/12/2019 | 18/12/2019 |  | Khám phá bí mật của ba đóa hoa. |  | https://www.facebook.com/2491904701075745 | Ra mắt | 2491904701075745.webp
 Buổi Diễn Đêm Noel | Event ngày lễ | 22/12/2019 | 28/12/2019 |  | Trang trí rối tuần lộc cho buổi diễn. |  | https://www.facebook.com/2505119719754243 | Ra mắt | 2505119719754243.webp
-Biển Sao | Event lẻ | 23/12/2019 | 29/12/2019 |  | Mở lại các bộ Biển Sao kỳ trước. |  | https://www.facebook.com/2505332709732944 | Comeback | 2505332709732944.webp
+Biển Sao | Biển Sao | 23/12/2019 | 29/12/2019 |  | Mở lại các bộ Biển Sao kỳ trước. |  | https://www.facebook.com/2505332709732944 | Comeback | 2505332709732944.webp
 Bốn Mùa Âm Vang | Event lẻ | 01/01/2020 | 07/01/2020 |  |  |  | https://www.facebook.com/2513296965603185 | Ra mắt | 2513296965603185.webp
 Truyện Của Mặt Trời | Event lẻ | 16/01/2020 | 25/01/2020 | Tiệc Trà Giữa Mây |  |  | https://www.facebook.com/2531486623784219 | Ra mắt | 2531486623784219.webp
 Ánh Sao Ảo Mộng | Event lẻ | 29/01/2020 | 04/02/2020 | Tinh Linh Giấc Mơ, Ngân Hà |  |  | https://www.facebook.com/2540983726167842 | Ra mắt | 2540983726167842.webp
@@ -461,7 +461,7 @@ Hành Trình Thám Hiểm | Event lẻ | 21/02/2024 | 01/03/2024 | Du Hành Th�
 Ngày Hè Mát Lành | Event lẻ | 21/02/2024 | 27/02/2024 |  |  |  | https://www.facebook.com/748024394107490 | Ra mắt | 748024394107490.webp
 Hương Thuốc | Event lẻ | 01/03/2024 | 07/03/2024 |  | Sưu tầm 2 bộ trang phục. |  | https://www.facebook.com/769949441335038 | Ra mắt | 769949441335038.webp
 Sân Khấu Kỳ Lạ Màn Kịch Bất Ngờ | Event lẻ | 16/03/2024 | 22/03/2024 |  |  |  | https://www.facebook.com/761309902778939 | Comeback | 761309902778939.webp
-Biển Sao | Event lẻ | 25/03/2024 | 31/03/2024 |  | Sưu tầm 2 bộ trang phục. |  | https://www.facebook.com/766450998931496 | Comeback | bien-sao-2024-03.webp
+Biển Sao | Biển Sao | 25/03/2024 | 31/03/2024 |  | Sưu tầm 2 bộ trang phục. |  | https://www.facebook.com/766450998931496 | Comeback | bien-sao-2024-03.webp
 Đại Lễ Vui Vẻ | Event ngày lễ | 26/04/2024 | 16/05/2024 |  | Tham gia sự kiện lễ nhận quà. |  | https://www.facebook.com/785458053697457 | Ra mắt | 785458053697457.webp
 Du Hiệp | Event lẻ | 09/05/2024 | 18/05/2024 | Hành Tẩu Giang Hồ |  |  | https://www.facebook.com/793194336257162 | Ra mắt | 793194336257162.webp
 Tiếng Sáo Xưa | Event lẻ | 19/05/2024 | 25/05/2024 | Chuyến Tàu Tâm Tư |  |  | https://www.facebook.com/800130232230239 | Ra mắt | 800130232230239.webp
@@ -474,7 +474,7 @@ Nốt Nhạc Trong Mây | Event lẻ | 12/08/2024 | 18/08/2024 |  |  |  | https:
 Bóng Hoa Tử Đằng | Event lẻ | 21/08/2024 | 27/08/2024 |  |  |  | https://www.facebook.com/858787829697812 | Ra mắt | 858787829697812.webp
 Gợn Sóng Đêm Trăng | Event lẻ | 02/09/2024 | 08/09/2024 |  | Sưu tầm trang phục cặp đôi. |  | https://www.facebook.com/866741345569127 | Ra mắt | 866741345569127.webp
 Thư Mời Kịch Đêm | Event lẻ | 23/09/2024 | 29/09/2024 | Hợp Tấu Sao Mơ Ước, Giao Hưởng Trong Mơ | Làm nhiệm vụ nhận trang phục. |  | https://www.facebook.com/882728750637053 | Ra mắt | 882728750637053.webp
-Biển Sao | Event lẻ | 07/10/2024 | 13/10/2024 |  |  |  | https://www.facebook.com/892044523038809 | Comeback | bien-sao-2024-10.webp
+Biển Sao | Biển Sao | 07/10/2024 | 13/10/2024 |  |  |  | https://www.facebook.com/892044523038809 | Comeback | bien-sao-2024-10.webp
 Vũ Hội Trăng Mờ | Event lẻ | 21/10/2024 | 27/10/2024 |  |  |  | https://www.facebook.com/902183068691621 | Ra mắt | 902183068691621.webp
 Rừng Mộng Mơ | Event lẻ | 15/11/2024 | 21/11/2024 |  |  |  | https://www.facebook.com/921005653476029 | Comeback | 921005653476029.webp
 Ẩn Nấp Hồng Trần | Event lẻ | 04/12/2024 | 10/12/2024 |  |  |  | https://www.facebook.com/935076845402243 | Ra mắt | 935076845402243.webp
@@ -482,13 +482,13 @@ Rừng Sâu Tuyết Dày | Event lẻ | 24/12/2024 | 30/12/2024 |  |  |  | https
 Ánh Tuyết Đêm Thánh | Gacha | 24/12/2024 | 30/12/2024 |  |  |  | https://www.facebook.com/949677167275544 | Comeback | 949677167275544.webp
 Trao Gửi Tình Yêu | Event lẻ | 11/02/2025 | 20/02/2025 | Giấy Viết Xinh Xắn |  |  | https://www.facebook.com/985063123736948 | Ra mắt | 985063123736948.webp
 Thánh Hera | Event lẻ | 21/02/2025 | 27/02/2025 | Tình Ca Mộng Mơ |  |  | https://www.facebook.com/992213476355246 | Comeback | 992213476355246.webp
-Biển Sao | Event lẻ | 11/07/2025 | 17/07/2025 |  | Lập tổ đội 2vs2 thi đấu tích Tinh Thạch. |  | https://www.facebook.com/1115910917318834 | Comeback | bien-sao-2025-07.webp
+Biển Sao | Biển Sao | 11/07/2025 | 17/07/2025 |  | Lập tổ đội 2vs2 thi đấu tích Tinh Thạch. |  | https://www.facebook.com/1115910917318834 | Comeback | bien-sao-2025-07.webp
 Phòng Sách Thần Bí - Thu Hoạch Dâu Tây | Tiêu tim | 02/08/2025 | 11/08/2025 |  |  |  | https://www.facebook.com/1135323415377584 | Ra mắt | 1135323415377584.webp
 Hồn Đom Đóm - Bóng Siêu Tốc | Hồn Đom Đóm | 02/11/2025 | 04/11/2025 | Bóng Siêu Tốc |  |  | https://www.facebook.com/1253932236850034 | Comeback | 1253932236850034.webp
 Thanh Vận Lê Viên | Event lẻ | 05/01/2026 | 14/01/2026 |  |  |  | https://www.facebook.com/1339586971617893 | Ra mắt | 1339586971617893.webp
 Tuyệt Vực Băng Giá | Event lẻ | 14/01/2026 | 20/01/2026 |  |  |  | https://www.facebook.com/1352531353656788 | Ra mắt | 1352531353656788.webp
 Kho Báu Quý Hiếm | Event lẻ | 19/01/2026 | 25/01/2026 | Hẹn Thề Gió Đông | Hai nhóm tìm kho báu, hoàn thành nhận bộ. |  | https://www.facebook.com/1360702782839645 | Ra mắt | 1360702782839645.webp
-Biển Sao | Event lẻ | 24/01/2026 | 30/01/2026 |  | Lập tổ đội 2vs2 thi đấu tích Tinh Thạch. |  | https://www.facebook.com/1367794068797183 | Comeback | bien-sao-2026-01.webp
+Biển Sao | Biển Sao | 24/01/2026 | 30/01/2026 |  | Lập tổ đội 2vs2 thi đấu tích Tinh Thạch. |  | https://www.facebook.com/1367794068797183 | Comeback | bien-sao-2026-01.webp
 Trà Nồng Tuyết Say | Đóng gói | 11/02/2026 | 17/02/2026 |  |  |  | https://www.facebook.com/1394495689460354 | Ra mắt | 1394495689460354.webp
 Bảo Tàng Kỳ Diệu - Giá Vẽ Mộng Tưởng | Bảo Tàng Kỳ Diệu | 10/03/2026 | 16/03/2026 |  |  |  | https://www.facebook.com/1428512089392047 | Ra mắt | 1428512089392047.webp
 Hoa Ngọc Lưu Ly | Gacha | 21/03/2026 | 27/03/2026 |  |  |  | https://www.facebook.com/1442420394667883 | Ra mắt | 1442420394667883.webp
