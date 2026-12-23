@@ -2096,7 +2096,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     /* Sự kiện cũ được đưa vào Linh Cảm Không Gian: dòng LCKG ghi "Gồm: A, B" ở cột Cách chơi */
     EV.lckg = {};
     all.forEach(function (e) {
-      var m = e.type === 'Linh Cảm Không Gian' && /Gồm:\s*(.+)$/i.exec(e.how);
+      var m = e.type === 'Linh Cảm Không Gian' && /Gồm:\s*([^¶]+)/i.exec(e.how);
       if (m) m[1].split(',').forEach(function (n) { n = n.trim().replace(/\.$/, ''); if (n && (!EV.lckg[n] || (e.start && e.start < EV.lckg[n].from))) EV.lckg[n] = { lc: e.name.replace(/^Linh Cảm Không Gian:\s*/, ''), from: e.start, news: e.news }; });
     });
     var types = EV_TYPES.filter(function (t) { return all.some(function (e) { return e.type === t; }); });
@@ -2302,7 +2302,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       return !(EV.list || []).some(function (x) { return x.name.normalize('NFC') === e.ten.normalize('NFC') && x.start && Math.abs(x.start - e.d) < 15 * DAY; });
     }).map(function (e) {
       if (e.anh) EV.localImg['dd:' + e.anh] = 'dd/' + e.anh;
-      return { name: e.ten, type: e.loai, start: e.d, end: new Date(e.d.getTime() + (ddSoNgay(e) - 1) * DAY), endGuess: !e.soNgay, sets: e.bo, how: e.mota.join(' '), news: '', link: e.link, run: '', img: e.anh ? 'dd:' + e.anh : '', cost: ddKC(e), bos: [], dd: e.ma, tuDD: true };
+      return { name: e.ten, type: e.loai, start: e.d, end: new Date(e.d.getTime() + (ddSoNgay(e) - 1) * DAY), endGuess: !e.soNgay, sets: e.bo, how: e.mota.join(' ¶ '), news: '', link: e.link, run: '', img: e.anh ? 'dd:' + e.anh : '', cost: ddKC(e), bos: [], dd: e.ma, tuDD: true };
     });
   }
   function evGop(now) { return (EV.list || []).concat(ddVaoLich(now)); }
@@ -2415,7 +2415,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       '<div class="ddbody">' + (anh ? '<button type="button" class="ddban" data-ddzoom="' + esc(anh) + '" aria-label="Phóng to ảnh"><img alt="" src="' + esc(anh) + '"></button>' : '') +
       '<div class="meta evxmeta">' + (x.st ? '<span class="evstate ' + x.st.cls + '">' + x.st.txt + '</span>' : '') + (x.cost ? '<span class="evcost">' + esc(String(x.cost).replace(/^~\s*/, 'khoảng ')) + '</span>' : '') + '</div>' +
       '<p class="evxngay">' + x.date + (e.news ? ' <span class="muted">· ' + (/^Bản /.test(e.news) ? '' : 'Bản tin ') + esc(e.news) + '</span>' : '') + '</p>' +
-      (x.how ? '<h4 class="ddnhom">Cách chơi / ghi chú</h4><div class="ddmota evxhow">' + esc(x.how) + '</div>' : '') +
+      (x.how ? '<h4 class="ddnhom">Cách chơi / ghi chú</h4><div class="ddmota evxhow">' + evDong(x.how).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' : '') +
       (boThe.length ? '<h4 class="ddnhom">Bộ đồ <span class="muted small">(' + boThe.length + ') · bấm bộ để xem các món trong Kho đồ</span></h4><div class="ddbo">' + boThe.map(function (x) {
         var anhBo = x.anh ? '<img loading="lazy" decoding="async" alt="" src="' + esc(EV.localImg[x.anh] || 'ev/' + x.anh) + '">' : '';
         return '<div class="ddbothe"><button type="button" class="ddboanh" data-evkho="' + esc(x.ten) + '"' + (x.anh ? '' : ' data-boanh="' + esc(x.ten) + '"') + ' aria-label="Xem bộ ' + esc(x.ten) + ' trong Kho đồ">' + anhBo + '</button><b>' + esc(x.ten || (/^Khung/.test(x.loai) ? 'Khung avatar' : '')) + '</b>' +
@@ -2637,6 +2637,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function efMocGhi() { return ($('efMoc') ? $('efMoc').value : '').split('\n').map(function (l) { var m = l.match(/^(.*?)[=:]\s*([\d.,]+)\s*(kc)?\s*$/i); return m && +m[2].replace(/\D/g, '') ? fdSach(m[1]) + '=' + (+m[2].replace(/\D/g, '')) : ''; }).filter(Boolean).join('; '); }
   EV.localImg = {};
+  /* Cách chơi giữ xuống dòng: trong file ghi bằng dấu ¶ như Sắp ra mắt (bà báo bị dính chữ 23/12/2026) */
+  function evDong(t) { return String(t || '').split('¶').map(function (x) { return x.trim(); }).filter(Boolean); }
+  function efHowGhi() { return $('efHow').value.split('\n').map(function (x) { return x.replace(/[|¶\s]+/g, ' ').trim(); }).filter(Boolean).join(' ¶ '); }
   function evVal(id) { var el = $(id); return el ? String(el.value).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim() : ''; }
   function evDMY(v) {
     if (/^\d{8}$/.test(String(v || '').trim())) v = String(v).trim().replace(/^(\d\d)(\d\d)/, '$1/$2/'); /* 09112027 → 09/11/2027 */
@@ -2685,7 +2688,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       if (/^[-•+*]/.test(l)) how.push(l.replace(/^[-•+*\s]+/, ''));
       else if (!how.length && /cách chơi|cách tham gia/i.test(l)) how.push(l.replace(/^đây là /i, '').replace(/[:\s]+$/, ''));
     }
-    r.how = how.map(function (s) { s = s.replace(/[\[\]]/g, '').trim(); s = s.charAt(0).toLocaleUpperCase('vi') + s.slice(1); return /[.!?]$/.test(s) ? s : s + '.'; }).join(' ');
+    r.how = how.map(function (s) { s = s.replace(/[\[\]]/g, '').trim(); s = s.charAt(0).toLocaleUpperCase('vi') + s.slice(1); return /[.!?]$/.test(s) ? s : s + '.'; }).join('\n');
     return r;
   }
   function efSet(id, v) { if (!EF.touched[id] && $(id)) $(id).value = v; }
@@ -2746,7 +2749,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     efAuto();
   }
   function efLine(img) {
-    return [evVal('efName'), evVal('efType'), evDMY(evVal('efStart')), evDMY(evVal('efEnd')), evVal('efSets'), evVal('efHow'), evVal('efNews'), evVal('efLink'), evVal('efRun'), img || '', evVal('efCost'), $('efHien').checked ? '' : 'ẩn', EV_DAI[evVal('efType')] ? '' : thuocGhi('ef'), efDaiGhi(EF.boAnh), EF.ddMa || '', efMocGhi()].join(' | ').replace(/( \| )+$/, '');
+    return [evVal('efName'), evVal('efType'), evDMY(evVal('efStart')), evDMY(evVal('efEnd')), evVal('efSets'), efHowGhi(), evVal('efNews'), evVal('efLink'), evVal('efRun'), img || '', evVal('efCost'), $('efHien').checked ? '' : 'ẩn', EV_DAI[evVal('efType')] ? '' : thuocGhi('ef'), efDaiGhi(EF.boAnh), EF.ddMa || '', efMocGhi()].join(' | ').replace(/( \| )+$/, '');
   }
   function efStatus(t, err) { var s = $('efStatus'); s.textContent = t || ''; s.className = 'small ' + (err ? 'err' : 'muted'); }
   function efReset() {
@@ -3779,7 +3782,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     efReset(); AD.efMoi = true; EF.anhCu = e.img || '';
     EF.bos = e.bos.map(function (b) { return { loai: b.loai, ten: b.ten, gia: b.gia, anh: b.anh, quyen: b.quyen, chang: b.chang }; });
     adRender();
-    var c = e.c, v = { efName: c[0], efSets: c[4], efHow: c[5], efCost: c[10], efRun: 'Comeback', efMoc: (c[15] || '').split(';').map(function (x) { return x.trim().replace('=', ' = '); }).filter(Boolean).join('\n') };
+    var c = e.c, v = { efName: c[0], efSets: c[4], efHow: evDong(c[5]).join('\n'), efCost: c[10], efRun: 'Comeback', efMoc: (c[15] || '').split(';').map(function (x) { return x.trim().replace('=', ' = '); }).filter(Boolean).join('\n') };
     $('efType').value = e.type; $('efHien').checked = true; efThuocVe(e.thuoc); if (e.thuoc) EF.touched.efThuoc = true;
     Object.keys(v).forEach(function (k) { if ($(k)) { $(k).value = v[k] || ''; EF.touched[k] = true; } });
     EF.touched.efType = true;
@@ -3796,7 +3799,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     adRender();
     if ($('efMoc')) $('efMoc').value = e.moc.map(function (m) { return m.ten + ' = ' + m.kc; }).join('\n');
     EF.bos.forEach(function (b) { if (!b.ddAnh) return; fetch('dd/' + b.ddAnh).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) { b.file = new File([bl], b.ddAnh, { type: bl.type || 'image/webp' }); b.url = URL.createObjectURL(bl); efBoDoc(); efBosVe(); }).catch(function () {}); });
-    var v = { efName: e.ten, efStart: /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(e.ngay) ? e.ngay : (e.thang ? '01/' + e.ngay : ''), efSets: e.bo || e.bos.filter(function (b) { return b.ten; }).map(function (b) { return b.ten; }).join(', '), efHow: e.mota.join(' ') + (e.moc.length ? ' Mốc: ' + e.moc.map(function (m) { return m.ten + ' = ' + fmt(m.kc) + ' KC'; }).join('; ') + '.' : '') + (e.bos.length ? ' Các bộ: ' + e.bos.map(function (b) { return b.loai + (b.ten ? ': ' + b.ten : '') + (b.gia ? ' (' + b.gia + ')' : ''); }).join('; ') + '.' : ''), efCost: ddKC(e), efRun: 'Ra mắt' };
+    var v = { efName: e.ten, efStart: /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(e.ngay) ? e.ngay : (e.thang ? '01/' + e.ngay : ''), efSets: e.bo || e.bos.filter(function (b) { return b.ten; }).map(function (b) { return b.ten; }).join(', '), efHow: e.mota.join('\n') + (e.moc.length ? '\nMốc: ' + e.moc.map(function (m) { return m.ten + ' = ' + fmt(m.kc) + ' KC'; }).join('; ') + '.' : '') + (e.bos.length ? '\nCác bộ: ' + e.bos.map(function (b) { return b.loai + (b.ten ? ': ' + b.ten : '') + (b.gia ? ' (' + b.gia + ')' : ''); }).join('; ') + '.' : ''), efCost: ddKC(e), efRun: 'Ra mắt' };
     Object.keys(v).forEach(function (k) { if ($(k)) { $(k).value = v[k] || ''; EF.touched[k] = true; } });
     if (EV_TYPES.indexOf(e.loai) >= 0) { $('efType').value = e.loai; EF.touched.efType = true; }
     $('efLink').value = e.link || '';
@@ -3820,7 +3823,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     efReset(); EF.edit = { raw: e.raw, img: e.img, name: e.name }; EF.ddMa = e.dd || '';
     EF.bos = e.bos.map(function (b) { return { loai: b.loai, ten: b.ten, gia: b.gia, anh: b.anh, quyen: b.quyen, chang: b.chang }; });
     var c = e.c, iso = function (t) { var d = evDate(t); return d ? efISO(d) : ''; };
-    var v = { efName: c[0], efStart: iso(c[2]), efEnd: iso(c[3]), efSets: c[4], efHow: c[5], efNews: c[6], efRun: /^comeback/i.test(c[8] || '') ? 'Comeback' : (/^ra mắt/i.test(c[8] || '') ? 'Ra mắt' : ''), efCost: c[10], efMoc: (c[15] || '').split(';').map(function (x) { return x.trim().replace('=', ' = '); }).filter(Boolean).join('\n') };
+    var v = { efName: c[0], efStart: iso(c[2]), efEnd: iso(c[3]), efSets: c[4], efHow: evDong(c[5]).join('\n'), efNews: c[6], efRun: /^comeback/i.test(c[8] || '') ? 'Comeback' : (/^ra mắt/i.test(c[8] || '') ? 'Ra mắt' : ''), efCost: c[10], efMoc: (c[15] || '').split(';').map(function (x) { return x.trim().replace('=', ' = '); }).filter(Boolean).join('\n') };
     efOpen(true);
     $('efType').value = e.type; $('efLink').value = c[7] || ''; $('efHien').checked = !e.an; efThuocVe(e.thuoc); if (e.thuoc) EF.touched.efThuoc = true;
     Object.keys(v).forEach(function (k) { if ($(k)) $(k).value = v[k] || ''; });
