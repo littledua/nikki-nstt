@@ -1518,7 +1518,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         </div>
         <div id="naAnh" hidden>
           <p class="small muted" style="margin:0">Vào Tủ đồ trong game, để game chỉ hiện món <b>đã nhận</b>, chụp màn hình rồi kéo xuống chụp tiếp. Mỗi ảnh khoảng 16 món, dùng ảnh gốc (đừng gửi qua Messenger, Zalo vì ảnh bị mờ). Tủ nhiều đồ thì nhập bằng file nhanh hơn.</p>
-          <div class="drop" id="naDrop" tabindex="0" role="button" aria-label="Chọn ảnh chụp tủ đồ"><span><b>Chọn ảnh chụp tủ đồ</b><span class="muted small">Chọn nhiều ảnh cùng lúc được. Ảnh chỉ đọc trên máy bạn, không gửi đi đâu.</span></span></div>
+          <div class="drop" id="naDrop" tabindex="0" role="button" aria-label="Chọn ảnh chụp tủ đồ"><span><b>Chọn ảnh chụp tủ đồ</b><span class="muted small">Mỗi lần tối đa 6 ảnh, xong rồi chọn tiếp được. Ảnh chỉ đọc trên máy bạn, không gửi đi đâu.</span></span></div>
           <input type="file" id="naIn" accept="image/*" multiple hidden>
           <div id="naKq" aria-live="polite"></div>
         </div>
@@ -5156,6 +5156,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   $('drop').addEventListener('drop', function (e) { docFile(e.dataTransfer.files[0]); });
 
   /* Nhập tủ đồ bằng ảnh chụp (bà duyệt 22/12/2026): doc-anh.js đọc số trên thẻ, người chơi xem lại rồi mới thêm; chỉ thêm, không xóa món đã có */
+  var NA_MAX = 6; /* bà chốt 23/12/2026: mỗi lần gửi tối đa 6 ảnh */
   var NA = { anh: [], bo: {}, dang: 0, tong: 0 }, naMo = null; /* anh: [{ ten, kq, mon }]; bo: mã → đổi tick tay */
   $('naTab').addEventListener('click', function (e) {
     var b = e.target.closest('[data-na]'); if (!b) return;
@@ -5180,6 +5181,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function naDoc(fs) {
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
+    if (fs.length > NA_MAX) toast('Mỗi lần tối đa ' + NA_MAX + ' ảnh: web đọc ' + NA_MAX + ' ảnh đầu, còn ' + (fs.length - NA_MAX) + ' ảnh bạn chọn lại ở lần sau nhé'); fs = fs.slice(0, NA_MAX);
     NA.dang = 1; NA.tong = fs.length; naVe0();
     naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261222b'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
     Promise.all([naMo, new Promise(moDuLieu), new Promise(function doi(ok) { if (honTai && !HON) setTimeout(function () { doi(ok); }, 200); else moHon(ok); })]).then(function () {
@@ -5189,7 +5191,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         NA.dang = i + 1; naVe();
         return DocAnh.doc(fs[i++], tab).then(function (kq) { var a = { kq: kq }; NA.anh.push(a); if (kq.loi) return; if (kq.tab >= 0) tab = kq.tab; return DocAnh.mon(kq).then(function (m) { a.mon = m; }); }).then(tiep);
       })();
-    }).then(function () { NA.dang = 0; naVe(); track('bam', 'nhap-anh', fs.length < 10 ? 'dưới 10 ảnh' : 'từ 10 ảnh'); }, function () { NA.dang = 0; $('naKq').innerHTML = '<div class="note">Không đọc được ảnh, bạn thử lại nhé.</div>'; });
+    }).then(function () { NA.dang = 0; naVe(); track('bam', 'nhap-anh', fs.length + ' ảnh'); }, function () { NA.dang = 0; $('naKq').innerHTML = '<div class="note">Không đọc được ảnh, bạn thử lại nhé.</div>'; });
   }
   function naVe0() { $('naKq').innerHTML = '<p class="small" style="margin:10px 0">Đang chuẩn bị…</p>'; }
   $('naDrop').addEventListener('click', function () { $('naIn').click(); });
