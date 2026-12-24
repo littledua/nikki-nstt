@@ -1518,6 +1518,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         </div>
         <div id="naAnh" hidden>
           <p class="small muted" style="margin:0">Vào Tủ đồ trong game, để game chỉ hiện món <b>đã nhận</b>, chụp màn hình rồi kéo xuống chụp tiếp. Mỗi ảnh khoảng 16 món, dùng ảnh gốc (đừng gửi qua Messenger, Zalo vì ảnh bị mờ). Tủ nhiều đồ thì nhập bằng file nhanh hơn.</p>
+          <p class="small muted" style="margin:6px 0 0">Ảnh màn <b>Phối đồ</b> cũng đọc được, mỗi ảnh 5–6 món. Nhớ cuộn cho tên món lộ hết, đừng để nút nổi trên điện thoại che tên.</p>
           <div class="drop" id="naDrop" tabindex="0" role="button" aria-label="Chọn ảnh chụp tủ đồ"><span><b>Chọn ảnh chụp tủ đồ</b><span class="muted small">Mỗi lần tối đa 6 ảnh, xong rồi chọn tiếp được. Ảnh chỉ đọc trên máy bạn, không gửi đi đâu.</span></span></div>
           <input type="file" id="naIn" accept="image/*" multiple hidden>
           <div id="naKq" aria-live="polite"></div>
@@ -5174,10 +5175,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function naVe() {
     var ds = naGom(), n = ds.filter(function (x) { return x.chon; }).length, co = ds.filter(function (x) { return x.co; }).length, xem = $('naKq').querySelector('.namon'), y = xem ? xem.scrollTop : 0;
-    $('naKq').innerHTML = (NA.dang ? '<p class="small" style="margin:10px 0">Đang đọc ảnh ' + NA.dang + '/' + NA.tong + '…</p>' : '') +
+    $('naKq').innerHTML = (NA.dang ? '<p class="small" style="margin:10px 0">Đang đọc ảnh ' + NA.dang + '/' + NA.tong + '…' + (NA.pd ? ' Lần đầu đọc màn Phối đồ web tải thêm khoảng 2,5 MB, bạn chờ chút nhé.' : '') + '</p>' : '') +
       NA.anh.map(function (a, i) {
-        return '<div class="naanh"><span><b>Ảnh ' + (i + 1) + '</b>' + (a.kq.loi ? '' : ' · <select data-natab="' + i + '" aria-label="Tab của ảnh ' + (i + 1) + '">' + (a.kq.tab < 0 ? '<option value="-1">Chọn tab…</option>' : '') + DocAnh.TAB.map(function (t, k) { return '<option value="' + k + '"' + (k === a.kq.tab ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>') + '</span>' +
-          (a.kq.loi ? '<span class="loi">' + esc(a.kq.loi) + '</span>' : a.kq.tab < 0 ? '<span class="loi">Chưa rõ tab nào</span>' : '<span><b class="num">' + a.kq.the.length + '</b> thẻ</span>') + '</div>'; }).join('') +
+        return '<div class="naanh"><span><b>Ảnh ' + (i + 1) + '</b>' + (a.kq.loi ? '' : a.kq.pd ? ' · Phối đồ' + (a.kq.o ? ' · ' + esc(a.kq.o) : '') : ' · <select data-natab="' + i + '" aria-label="Tab của ảnh ' + (i + 1) + '">' + (a.kq.tab < 0 ? '<option value="-1">Chọn tab…</option>' : '') + DocAnh.TAB.map(function (t, k) { return '<option value="' + k + '"' + (k === a.kq.tab ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>') + '</span>' +
+          (a.kq.loi ? '<span class="loi">' + esc(a.kq.loi) + '</span>' : a.kq.pd ? '<span><b class="num">' + a.kq.the.length + '</b> món' + (a.kq.sot ? ', <span class="loi">' + a.kq.sot + ' món không rõ tên</span>' : '') + '</span>' : a.kq.tab < 0 ? '<span class="loi">Chưa rõ tab nào</span>' : '<span><b class="num">' + a.kq.the.length + '</b> thẻ</span>') + '</div>'; }).join('') +
       (ds.length ? '<div class="namon">' + ds.map(function (x) {
         return '<label><input type="checkbox" data-namon="' + x.ma + '"' + (x.chon || x.co ? ' checked' : '') + (x.co || !x.ten ? ' disabled' : '') + '><img loading="lazy" decoding="async" alt="" src="img/' + x.ma + '.webp" onerror="this.remove()"><span>' + esc(x.ten || 'Mã ' + x.ma) + '</span>' + (x.co ? '<span class="muted">đã có</span>' : !x.ten ? '<span class="nghi">web chưa có</span>' : !x.chac ? '<span class="nghi">? xem lại</span>' : '') + '</label>'; }).join('') + '</div>' : '') +
       (NA.anh.length && !NA.dang ? '<button type="button" class="btn primary" id="naThem"' + (n ? '' : ' disabled') + '>Thêm ' + fmt(n) + ' món vào tủ</button> <button type="button" class="btn ghost" id="naBo">Bỏ hết ảnh</button><p class="muted small" style="margin:8px 0 0">Chỉ thêm, không xóa món đã có trong tủ' + (co ? ' · ' + fmt(co) + ' món đã có sẵn' : '') + '.</p>' : '');
@@ -5187,15 +5188,15 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
     if (fs.length > NA_MAX) toast('Mỗi lần tối đa ' + NA_MAX + ' ảnh: web đọc ' + NA_MAX + ' ảnh đầu, còn ' + (fs.length - NA_MAX) + ' ảnh bạn chọn lại ở lần sau nhé'); fs = fs.slice(0, NA_MAX);
     NA.dang = 1; NA.tong = fs.length; naVe0();
-    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261222b'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
+    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224a'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
     Promise.all([naMo, new Promise(moDuLieu), new Promise(function doi(ok) { if (honTai && !HON) setTimeout(function () { doi(ok); }, 200); else moHon(ok); })]).then(function () {
       var i = 0, tab = null;
       return (function tiep() {
         if (i >= fs.length) return;
         NA.dang = i + 1; naVe();
-        return DocAnh.doc(fs[i++], tab).then(function (kq) { var a = { kq: kq }; NA.anh.push(a); if (kq.loi) return; if (kq.tab >= 0) tab = kq.tab; return DocAnh.mon(kq).then(function (m) { a.mon = m; }); }).then(tiep);
+        return DocAnh.doc(fs[i++], tab).then(function (kq) { var a = { kq: kq }; if (kq.pd) { NA.pd = 1; naVe(); return DocAnh.monPd(kq, KHO.mon).then(function (m) { a.mon = m; }, function () { a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }).then(function () { NA.pd = 0; NA.anh.push(a); }); } NA.anh.push(a); if (kq.loi) return; if (kq.tab >= 0) tab = kq.tab; return DocAnh.mon(kq).then(function (m) { a.mon = m; }); }).then(tiep);
       })();
-    }).then(function () { NA.dang = 0; naVe(); track('bam', 'nhap-anh', fs.length + ' ảnh'); }, function () { NA.dang = 0; $('naKq').innerHTML = '<div class="note">Không đọc được ảnh, bạn thử lại nhé.</div>'; });
+    }).then(function () { NA.dang = 0; naVe(); DocAnh.xong(); track('bam', 'nhap-anh', fs.length + ' ảnh'); }, function () { NA.dang = 0; $('naKq').innerHTML = '<div class="note">Không đọc được ảnh, bạn thử lại nhé.</div>'; });
   }
   function naVe0() { $('naKq').innerHTML = '<p class="small" style="margin:10px 0">Đang chuẩn bị…</p>'; }
   $('naDrop').addEventListener('click', function () { $('naIn').click(); });

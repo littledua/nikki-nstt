@@ -1,5 +1,6 @@
 /* Đọc ảnh chụp tủ đồ trong game (Nhập tủ đồ › Ảnh chụp). Chạy trên máy người dùng, không gửi ảnh đi đâu.
-   Mỗi thẻ có số thứ tự; mã món = gốc của tab + số (Tóc 004 → 10004). Tab được nhận bằng cách so hình thẻ với icon của web. */
+   Mỗi thẻ có số thứ tự; mã món = gốc của tab + số (Tóc 004 → 10004). Tab được nhận bằng cách so hình thẻ với icon của web.
+   Màn Phối đồ (1 cột, có tim và tên, không có mã): đọc tên món bằng Tesseract.js rồi tra tên trong kho. */
 var DocAnh = (function () {
   var RONG = 1284, COT = [219, 750], BUOC = 308.3, NHO_NHAT = 750; /* mọi ảnh đưa về ngang 1284 rồi đọc theo tỉ lệ 2 cột thẻ */
   var TAB = [['Tóc', [10000]], ['Đầm', [20000]], ['Khoác', [30000]], ['Áo', [40000]], ['Quần', [50000]], ['Vớ', [60000]], ['Giày', [70000]], ['T.Sức', [80000, 180000, 170000]], ['Mặt', [90000]], ['Hồn Đom Đóm', [880000]]];
@@ -110,7 +111,7 @@ var DocAnh = (function () {
       if (i.naturalWidth < NHO_NHAT) return { loi: 'Ảnh quá nhỏ, dùng ảnh gốc' };
       var a = ve(i, RONG, Math.round(i.naturalHeight * RONG / i.naturalWidth));
       var the = timThe(a).map(function (t) { t.so = docSo(a, t); return t; }).filter(function (t) { return t.so; });
-      if (!the.length) return { loi: 'Không thấy thẻ món nào' };
+      if (!the.length) { the = timTim(a).map(function (y) { return anhTen(a, y); }); return the.length ? { pd: true, tab: -1, the: the } : { loi: 'Không thấy thẻ món nào' }; }
       the.forEach(function (t) { t.van = t.y + 58 + 135 <= a.height ? vanThe(a, t) : null; });
       var mau = the.filter(function (t) { return t.van; }).slice(0, 3); /* 3 thẻ đủ nhận tab, đỡ tải icon */
       return (tabDoan != null ? thuTab(mau, tabDoan) : Promise.resolve({ diem: 0 })).then(function (r) {
@@ -120,5 +121,72 @@ var DocAnh = (function () {
   }
   /* Các món của ảnh theo tab đã chọn: [{ ma, chac }]; món web chưa có icon thì tin con số, trừ T.Sức (số có nhiều cách ra mã) */
   function mon(kq) { return kq.tab < 0 ? Promise.resolve([]) : Promise.all(kq.the.map(function (t) { return maTot(t, TAB[kq.tab][1]).then(function (r) { return { ma: r.ma, chac: r.diem == null ? TAB[kq.tab][1].length === 1 : r.diem >= NGHI }; }); })); }
-  return { TAB: TAB.map(function (t) { return t[0]; }), doc: doc, mon: mon, _: { ve: ve, mo: mo, timThe: timThe, chuSo: chuSo } };
+
+  /* ---------- Màn Phối đồ trong game (bà duyệt 24/12/2026) ---------- */
+  var TIM_X = 1091, TIM_R = 28.4, HANG = 411.3; /* tâm hàng tim, bề ngang 1 tim, khoảng cách 2 món (ảnh ngang 1284) */
+  /* Hàng 1–6 tim đỏ/vàng canh giữa cột món; trả về tâm dọc của các hàng còn thấy trọn tên */
+  function timTim(a) {
+    var d = a.data, W = a.width, ds = [], dau = -1;
+    function tim(x, y) { /* ô 7×7 giữa trái tim có đúng màu tim không */
+      var n = 0; for (var j = -3; j <= 3; j++) for (var i = -3; i <= 3; i++) { var p = ((y + j) * W + Math.round(x) + i) * 4, r = d[p], g = d[p + 1], b = d[p + 2]; if (r > 210 && ((g < 125 && b < 130) || (g > 160 && b < 115))) n++; }
+      return n > 40;
+    }
+    function hang(y) { for (var n = 1; n <= 6; n++) { var x0 = TIM_X - (n - 1) / 2 * TIM_R, k = 0; while (k < n && tim(x0 + k * TIM_R, y)) k++; if (k === n && !tim(x0 - TIM_R, y) && !tim(x0 + n * TIM_R, y)) return true; } return false; }
+    for (var y = 200; y <= a.height - 105; y++) { if (y < a.height - 105 && hang(y)) { if (dau < 0) dau = y; } else if (dau >= 0) { if (y - dau > 2 && y - dau < 26) ds.push(Math.round((y + dau) / 2)); dau = -1; } }
+    var tot = []; ds.forEach(function (g) { var c = ds.filter(function (t) { var e = (t - g) / HANG; return Math.abs(e - Math.round(e)) * HANG < 10; }); if (c.length > tot.length) tot = c; });
+    return tot;
+  }
+  /* Cắt tên dưới hàng tim: chỉ giữ màu chữ của game, nền thành trắng; che = có nút nổi đè lên tên */
+  function anhTen(a, y) {
+    var w = 376, h = 83, c = document.createElement('canvas'), g, o, che = 0, lien = 0;
+    c.width = w; c.height = h; g = c.getContext('2d'); o = g.createImageData(w, h);
+    for (var x = 0; x < w; x++) {
+      var toi = 0;
+      for (var j = 0; j < h; j++) {
+        var p = ((y + 22 + j) * a.width + 908 + x) * 4, q = (j * w + x) * 4, r = a.data[p], l = a.data[p + 1], b = a.data[p + 2];
+        if (r + l + b < 370) toi++;
+        o.data[q] = o.data[q + 1] = o.data[q + 2] = Math.max(0, Math.min(1, (Math.hypot(r - 126, l - 97, b - 95) - 25) / 60)) * 255; o.data[q + 3] = 255;
+      }
+      lien = toi > h * .6 ? lien + 1 : 0; if (lien > 7) che = 1;
+    }
+    g.putImageData(o, 0, 0);
+    var to = document.createElement('canvas'); to.width = w * 2 + 40; to.height = h * 2 + 40; g = to.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, to.width, to.height); g.imageSmoothingQuality = 'high'; g.drawImage(c, 20, 20, w * 2, h * 2);
+    return { anh: to, che: !!che };
+  }
+  var MAY = null;
+  function may() { /* bộ đọc chữ ~2,5 MB, chỉ tải khi gặp ảnh màn Phối đồ */
+    return MAY = MAY || new Promise(function (ok, loi) { if (window.Tesseract) return ok(); var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js'; s.onload = ok; s.onerror = loi; document.head.appendChild(s); })
+      .then(function () { return Tesseract.createWorker('vie'); }).then(function (w) { return w.setParameters({ tessedit_pageseg_mode: '6' }).then(function () { return w; }); }).catch(function (e) { MAY = null; throw e; });
+  }
+  function xong() { if (MAY) MAY.then(function (w) { w.terminate(); }); MAY = null; }
+  function khoa(t) { return t.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[^a-z0-9]/g, ''); }
+  function giong(a, b) { /* 1 = giống hệt, trừ dần theo số chữ khác */
+    if (a === b) return 1; var n = b.length, t = [], i, j; if (Math.abs(a.length - n) > 6) return 0;
+    for (j = 0; j <= n; j++) t[j] = j;
+    for (i = 1; i <= a.length; i++) { var cheo = t[0]; t[0] = i; for (j = 1; j <= n; j++) { var k = t[j]; t[j] = Math.min(t[j] + 1, t[j - 1] + 1, cheo + (a[i - 1] === b[j - 1] ? 0 : 1)); cheo = k; } }
+    return 1 - t[n] / Math.max(a.length, n);
+  }
+  /* Tên gần nhất trong danh sách [{ khoa, m }] → { diem, chac, ds: các món cùng tên đó } */
+  function traTen(q, ds) {
+    var tot = 0, nhi = 0, k = '';
+    ds.forEach(function (x) { if (x.khoa === k) return; var s = giong(q, x.khoa); if (s > tot) { nhi = tot; tot = s; k = x.khoa; } else if (s > nhi) nhi = s; });
+    /* tên chỉ hơn kém phần đuôi (vd "-Đỏ") có thể là món khác màu: không coi là chắc */
+    return { diem: tot, chac: tot === 1 || (tot >= .9 && tot - nhi >= .1 && q.indexOf(k) && k.indexOf(q)), ds: ds.filter(function (x) { return x.khoa === k; }).map(function (x) { return x.m; }) };
+  }
+  /* Các món của ảnh màn Phối đồ: cả ảnh cùng 1 loại đồ nên lấy loại có nhiều tên khớp nhất, rồi tra lại trong loại đó. kq.o = loại đồ, kq.sot = số tên không đọc được */
+  function monPd(kq, kho) {
+    var ds = Object.keys(kho).map(function (k) { return { khoa: khoa(kho[k].ten), m: kho[k] }; }).filter(function (x) { return x.khoa; });
+    return may().then(function (w) { return kq.the.reduce(function (p, t) { return p.then(function () { return w.recognize(t.anh); }).then(function (r) { t.chu = r.data.text.trim(); t.q = khoa(t.chu); }); }, Promise.resolve()); }).then(function () {
+      var phieu = {}, ra = []; kq.sot = 0;
+      kq.the.forEach(function (t) { var r = traTen(t.q, ds), o = {}; if (r.chac) { r.ds.forEach(function (m) { o[m.o] = 1; }); Object.keys(o).forEach(function (k) { phieu[k] = (phieu[k] || 0) + 1 / Object.keys(o).length; }); } });
+      kq.o = Object.keys(phieu).sort(function (a, b) { return phieu[b] - phieu[a]; })[0];
+      var cung = kq.o ? ds.filter(function (x) { return x.m.o === kq.o; }) : ds;
+      kq.the.forEach(function (t) {
+        var r = traTen(t.q, cung); if (r.diem < .75) { kq.sot++; return; }
+        r.ds.forEach(function (m) { ra.push({ ma: m.ma, chac: !!r.chac && !!kq.o && !t.che && r.ds.length === 1 }); });
+      });
+      return ra;
+    });
+  }
+  return { monPd: monPd, xong: xong, TAB: TAB.map(function (t) { return t[0]; }), doc: doc, mon: mon, _: { ve: ve, mo: mo, timThe: timThe, chuSo: chuSo } };
 })();
