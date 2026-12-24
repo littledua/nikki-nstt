@@ -1873,7 +1873,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var ma = LS.get('dmMa', []), cu = LS.get('dmBan', '') === BAN ? [] : LS.get('baoMon', []); if (!ma.length && !cu.length || document.body.classList.contains('admin-mode')) return;
     (ma.length ? fetch(CF_URL + '/api/do-moi/tra-loi?ma=' + ma.join()).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }) : Promise.resolve([])).then(function (ds) {
       ds = ds.filter(function (x) { return LS.get('dmXem', []).indexOf(x.mon ? 'm' + x.mon : x.ten) < 0; });
-      if (ds.length || cu.length) moDuLieu(function () { dmVe(ds, cu); });
+      if (ds.length || cu.length) moDuLieu(function () { function ve() { dmVe(ds, cu); } if (ds.some(function (x) { return x.mon >= 880000; })) moHon(ve); else ve(); });
     });
   }, 2000);
   /* Tab để sẵn từ trước vẫn chạy bản cũ: quay lại sau 10 phút mà web có bản mới thì tự tải lại (bà dặn 24/12/2026). Đang gõ dở, đang mở khung hay đang nhập ảnh thì thôi */
@@ -1892,7 +1892,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (document.querySelector('.gybao, dialog[open]') || ST.busy) { setTimeout(function () { dmVe(ds, cu); }, 2000); return; }
     stKeo().then(function (ok) { if (ST.ma && !ok) return; /* sổ chưa đồng bộ được: để lần mở sau */
       var xem = LS.get('dmXem', []), ten = [], them = [];
-      ds.forEach(function (x) { if (!x.mon) ten.push(x.ten); else if (KHO.mon[x.mon]) them.push(x.mon); });
+      ds.forEach(function (x) { if (!x.mon) ten.push(x.ten); else if (naTen(x.mon)) them.push(x.mon); });
       cu.forEach(function (k) { var v = k.indexOf('|'), m = dmDo(k.slice(0, v), k.slice(v + 1)); if (m) them.push(m); });
       function rieng(x, i, a) { return a.indexOf(x) === i; }
       them = them.filter(rieng).filter(function (m) { return xem.indexOf('m' + m) < 0; }); ten = ten.filter(rieng);
@@ -1901,7 +1901,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       function luu(tu) { datTu(tu, true); veChip(); PD.ov = {}; veTuInfo(); if (!$('view-tu-do').hidden) veThe(); }
       if (them.length) luu((TU ? Array.from(TU) : []).concat(them));
       var box = document.createElement('div'); box.className = 'gybao'; box.setAttribute('role', 'status');
-      box.innerHTML = '<b>' + (them.length ? '🎁 Đã thêm ' + fmt(them.length) + ' món vào tủ của bạn' : '🆕 Món bạn báo đã có trên web') + '</b><div class="dmdo">' + them.map(function (m) { return '<span>' + hinh(m) + esc(KHO.mon[m].ten) + '</span>'; }).join('') + '</div>' + (ten.length ? '<p>' + (them.length ? 'Đã có trên web: ' : '') + ten.map(esc).join(', ') + '</p>' : '') +
+      box.innerHTML = '<b>' + (them.length ? '🎁 Đã thêm ' + fmt(them.length) + ' món vào tủ của bạn' : '🆕 Món bạn báo đã có trên web') + '</b><div class="dmdo">' + them.map(function (m) { return '<span>' + hinh(m) + esc(naTen(m)) + '</span>'; }).join('') + '</div>' + (ten.length ? '<p>' + (them.length ? 'Đã có trên web: ' : '') + ten.map(esc).join(', ') + '</p>' : '') +
         '<div style="display:flex;gap:8px;justify-content:flex-end">' + (them.length ? '<button type="button" class="btn">Bỏ ra khỏi tủ</button>' : '') + '<button type="button" class="btn primary">Đã xem</button></div>';
       box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (!b.classList.contains('primary')) { luu(Array.from(TU).filter(function (m) { return them.indexOf(m) < 0; })); toast('Đã bỏ ' + fmt(them.length) + ' món ra khỏi tủ'); } box.remove(); });
       document.body.appendChild(box);
@@ -4995,7 +4995,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (!TU) { $('tdInfo').innerHTML = '<p class="muted" style="margin:0">Chưa nhập tủ đồ. Mục Phối đồ đang gợi ý từ toàn bộ đồ.</p>'; return; }
     var dem = {}, la = 0;
     var soHon = 0;
-    TU.forEach(function (ma) { var m = KHO.mon[ma]; if (!m) { if (ma >= 880000 && ma < 890000) soHon++; else la++; return; } var g = m.trangSuc ? 'Trang sức' : m.o; dem[g] = (dem[g] || 0) + 1; });
+    TU.forEach(function (ma) { var m = KHO.mon[ma]; if (!m) { if (ma >= 880000 && ma < 890000) soHon++; else la++; return; } var g = m.trangSuc ? 'Trang sức' : m.o === 'Phụ kiện chân' ? 'Vớ' : m.o; dem[g] = (dem[g] || 0) + 1; });
     $('tdInfo').innerHTML = '<p style="margin:0"><b class="stat num">' + fmt(TU.size) + '</b> món trong tủ' + (la ? ' <span class="muted small">(' + fmt(la) + ' món chưa có trong dữ liệu)</span>' : '') + '</p>' +
       '<div class="counts">' + KHO.o.slice(0, 9).concat(['Trang sức']).filter(function (g) { return dem[g]; }).map(function (g) { return '<button type="button" data-loco="' + esc(g) + '">' + esc(g) + '<b class="num">' + fmt(dem[g]) + '</b></button>'; }).join('') + (soHon ? '<button type="button" data-loco="hon">Hồn đom đóm<b class="num">' + fmt(soHon) + '</b></button>' : '') + '</div>' +
       '<div class="row" style="margin-top:10px"><button type="button" class="btn ghost danger" id="tdXoa">Xóa tủ đồ khỏi máy này</button></div>';
@@ -5009,7 +5009,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       if (!TD.kho && !co) return;
       if (TD.kho && TD.own === 'own' && !co) return;
       if (TD.kho && TD.own === 'miss' && co) return;
-      if (TD.o && (TD.o === 'Trang sức' ? !m.trangSuc : m.o !== TD.o)) return;
+      if (TD.o && (TD.o === 'Trang sức' ? !m.trangSuc : m.o !== TD.o && !(TD.o === 'Vớ' && m.o === 'Phụ kiện chân'))) return; /* tab Vớ trong game gồm cả phụ kiện chân */
       if (pc >= 0 && !m.diem[pc]) return;
       if (q && khongDau(m.o + ' ' + m.ten).indexOf(q) < 0) return; /* gõ kèm loại món ("giày thủy vân") vẫn ra (20/12/2026) */
       ds.push(m);
@@ -5377,7 +5377,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       (NA.anh.length && !NA.dang ? '<button type="button" class="btn primary" id="naThem"' + (n ? '' : ' disabled') + '>Thêm ' + fmt(n) + ' món vào tủ</button> <button type="button" class="btn ghost" id="naBo">Bỏ hết ảnh</button><p class="muted small" style="margin:8px 0 0">Chỉ thêm, không xóa món đã có trong tủ' + (co ? ' · ' + fmt(co) + ' món đã có sẵn' : '') + '.</p>' : '');
     xem = $('naKq').querySelector('.namon'); if (xem) xem.scrollTop = y;
   }
-  function naThe(a) { return DocAnh.mon(a.kq).then(function (m) { if (a.kq.tab < 0 || a.kq.tab === 9) return m; NA.pd = 1; if (NA.dang) naVe(); return DocAnh.traThe(a.kq, m, KHO.mon); }).then(function (m) { a.mon = m; }, function () { a.mon = []; a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }).then(function () { NA.pd = 0; }); } /* tab 9 = Hồn Đom Đóm, nằm ngoài kho đồ */
+  function naThe(a) { return DocAnh.mon(a.kq).then(function (m) { if (a.kq.tab < 0 || a.kq.tab === 9) return m; NA.pd = 1; if (NA.dang) naVe(); return DocAnh.traThe(a.kq, m, (HON || []).reduce(function (g, h) { g[h.ma] = h; return g; }, Object.assign({}, KHO.mon))); }).then(function (m) { a.mon = m; }, function () { a.mon = []; a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }).then(function () { NA.pd = 0; }); } /* tab 9 = Hồn Đom Đóm, nằm ngoài kho đồ */
   function naDoc(fs) {
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
     if (fs.length > NA_MAX) toast('Mỗi lần tối đa ' + NA_MAX + ' ảnh: web đọc ' + NA_MAX + ' ảnh đầu, còn ' + (fs.length - NA_MAX) + ' ảnh bạn chọn lại ở lần sau nhé'); fs = fs.slice(0, NA_MAX);
