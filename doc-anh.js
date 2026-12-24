@@ -153,7 +153,7 @@ var DocAnh = (function () {
       var a = ve(i, RONG, Math.round(i.naturalHeight * RONG / i.naturalWidth));
       function doThe() { var ds = timThe(a); ds.forEach(function (t) { t.so = docSo(a, t); }); the = ds.filter(function (t) { return t.so != null; }); sot = ds.length - the.length; return the; }
       function manPd(tim) { return { pd: true, tab: -1, the: tim.map(function (y) { var t = anhTen(a, y); t.hinh = cat(a, 908, y - 271, 376); t.goc = vungTen(a, 908, y + 16, 376, 95); return t; }) }; }
-      var goc = a, tim = timTim(a), the, sot; if (tim.length > 1) return manPd(tim); /* cột tim bên phải chỉ màn Phối đồ mới có: xét trước, kẻo nền phòng thay đồ bị tưởng là thẻ tủ đồ */
+      var goc = a, tim = timTim(a), the, sot; if (tim.length > 1 && doThe().length < 6) return manPd(tim); /* cột tim bên phải là của màn Phối đồ: xét trước, kẻo nền phòng thay đồ bị tưởng là thẻ tủ đồ; nhưng đã đọc được số trên 6 thẻ thì chắc chắn là Tủ đồ (nhãn cam của thẻ nằm đúng cột tim) */
       a = chinhKhung(i, a) || a; the = doThe(); if (!the.length) { a = goc; the = doThe(); }
       if (the.length && lechKhung(a, the)) return { loi: 'Ảnh bị cắt hai bên, bạn chụp nguyên màn hình nhé' };
       if (!the.length) return tim.length ? manPd(tim) : { loi: 'Không thấy thẻ món nào' };
