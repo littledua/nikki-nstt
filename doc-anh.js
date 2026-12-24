@@ -106,6 +106,12 @@ var DocAnh = (function () {
   function maTot(t, goc) { return Promise.all(goc.map(function (g) { return khop(t, g + t.so); })).then(function (d) { var k = 0; d.forEach(function (x, i) { if (x != null && (d[k] == null || x > d[k])) k = i; }); return { ma: goc[k] + t.so, diem: d[k] }; }); }
   function thuTab(the, k) { return Promise.all(the.map(function (t) { return maTot(t, TAB[k][1]); })).then(function (r) { r = r.filter(function (x) { return x.diem != null; }); return { k: k, diem: r.length ? r.reduce(function (s, x) { return s + x.diem; }, 0) / r.length : 0 }; }); }
 
+  /* Mục của ảnh → số thứ tự trong TAB, -1 = không rõ. Đọc chữ ở ô "Tóc 1279/3651" trên cùng (tab nhô ra bên trái hay lẫn với nền trời trắng) */
+  function tenMuc(a, y) { var n = document.createElement('canvas'), c = document.createElement('canvas'); n.width = 130; n.height = 56; n.getContext('2d').putImageData(a, -200, -y); c.width = 300; c.height = 152; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 152); g.imageSmoothingQuality = 'high'; g.drawImage(n, 20, 20, 260, 112); return c; }
+  function mucAnh(a) {
+    return may().then(function (w) { return [180, 150, 210, 120, 240].reduce(function (p, y) { return p.then(function (n) { return n >= 0 ? n : w.recognize(tenMuc(a, y)).then(function (r) { var q = khoa(r.data.text); return q === 'hon' ? 9 : TAB.findIndex(function (t) { return khoa(t[0]) === q; }); }); }); }, Promise.resolve(-1)); }).catch(function () { return -1; });
+  }
+
   /* Đọc 1 ảnh → { loi } hoặc { tab, the: [{ so, van }] }; tabDoan = tab của ảnh trước, thử trước cho nhanh */
   function doc(f, tabDoan) {
     var u = URL.createObjectURL(f);
@@ -119,7 +125,7 @@ var DocAnh = (function () {
       if (!the.length) { the = timTim(a).map(function (y) { var t = anhTen(a, y); t.hinh = cat(a, 908, y - 271, 376); return t; }); return the.length ? { pd: true, tab: -1, the: the } : { loi: 'Không thấy thẻ món nào' }; }
       the.forEach(function (t) { t.hinh = cat(a, t.x, t.y - 45, 300); t.anh = anhThe(a, t); t.van = t.y + 58 + 135 <= a.height ? vanThe(a, t) : null; });
       var mau = the.filter(function (t) { return t.van; }).slice(0, 3); /* 3 thẻ đủ nhận tab, đỡ tải icon */
-      return (tabDoan != null ? thuTab(mau, tabDoan) : Promise.resolve({ diem: 0 })).then(function (r) {
+      return mucAnh(a).then(function (k) { return k >= 0 ? { k: k, diem: 1 } : tabDoan != null ? thuTab(mau, tabDoan) : { diem: 0 }; }).then(function (r) {
         return r.diem >= DUNG ? r : Promise.all(TAB.map(function (_, k) { return thuTab(mau, k); })).then(function (ds) { return ds.sort(function (p, q) { return q.diem - p.diem; })[0]; });
       }).then(function (r) { return { tab: r.diem >= DUNG ? r.k : -1, the: the }; });
     });
@@ -130,14 +136,19 @@ var DocAnh = (function () {
     for (var i = 0; i < w * h; i++) { var p = ((t.y - 22 + (i / w | 0)) * a.width + t.x + 100 + i % w) * 4, s = (a.data[p] + a.data[p + 1] + a.data[p + 2]) / 3; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = Math.max(0, Math.min(1, (s - 100) / 90)) * 255; o.data[i * 4 + 3] = 255; }
     g.putImageData(o, 0, 0); to.width = w * 2 + 40; to.height = h * 2 + 40; g = to.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, to.width, to.height); g.imageSmoothingQuality = 'high'; g.drawImage(c, 20, 20, w * 2, h * 2); return to;
   }
-  /* Thẻ có số mà web không có món: đọc tên trên thẻ; tên có trong kho thì là đọc sai số, đổi về đúng món. Còn lại ghi tên vào m.chu để báo admin */
+  /* Nhận món theo TÊN trên thẻ, không tin riêng con số: số 4 chữ số hay bị đọc rớt chữ số đầu (1302 → 302), hình các món lại giống nhau.
+     Tên khớp + trùng 3 số cuối mới là chắc; chỉ trùng tên thì để người chơi xem lại. Tên đọc rõ mà không khớp: ma = 0, cac = [] để báo admin; ro = đọc tên rõ */
   function traThe(kq, ds, kho) {
-    var la = ds.map(function (m, i) { return { m: m, t: kq.the[i] }; }).filter(function (x) { return !x.m.cac.some(function (k) { return kho[k]; }); }); if (!la.length) return Promise.resolve(ds);
     var goc = TAB[kq.tab][1], ten = Object.keys(kho).filter(function (k) { return goc.some(function (g) { return +k > g && +k < g + 10000; }); }).map(function (k) { return { khoa: khoa(kho[k].ten), m: kho[k] }; }).filter(function (x) { return x.khoa; });
-    return may().then(function (w) { return la.reduce(function (p, x) { return p.then(function () { return w.recognize(x.t.anh); }).then(function (r) {
-      var chu = r.data.text.replace(/\s+/g, ' ').trim(), tr = traTen(khoa(chu), ten); x.m.chu = chu;
-      if (tr.diem >= .75) { x.m.ma = tr.ds[0].ma; x.m.cac = [x.m.ma]; x.m.chac = !!tr.chac && tr.ds.length === 1; }
-    }); }, Promise.resolve()); }).then(function () { return ds; }, function () { return ds; }); /* không tải được bộ đọc chữ: giữ theo số */
+    return may().then(function (w) { return ds.reduce(function (p, m, i) { var t = kq.the[i]; return p.then(function () { return t.chu != null ? 0 : w.recognize(t.anh).then(function (r) { t.chu = r.data.text.replace(/\s+/g, ' ').trim(); t.ro = r.data.confidence >= 70; }); }).then(function () {
+      var q = khoa(t.chu), gan = { diem: 0 }, tr = traTen(q, ten);
+      ten.forEach(function (x) { if (x.m.ma % 1000 === t.so % 1000) { var d = giong(q, x.khoa); if (d > gan.diem) gan = { diem: d, ma: x.m.ma }; } });
+      m.chu = t.chu; m.ro = t.ro;
+      if (gan.diem >= .6) { m.ma = gan.ma; m.chac = gan.diem >= .75; }
+      else if (t.ro && q.length > 3 && tr.diem < .999) { m.ma = 0; m.cac = []; return; }
+      else { if (tr.diem >= .75) m.ma = tr.ds[0].ma; m.chac = false; }
+      m.cac = [m.ma];
+    }); }, Promise.resolve()); }).then(function () { return ds; });
   }
   /* Các món của ảnh theo tab đã chọn: [{ ma, chac }]; món web chưa có icon thì tin con số, trừ T.Sức (số có nhiều cách ra mã) */
   function mon(kq) { return kq.tab < 0 ? Promise.resolve([]) : Promise.all(kq.the.map(function (t) { return maTot(t, TAB[kq.tab][1]).then(function (r) { return { ma: r.ma, cac: TAB[kq.tab][1].map(function (g) { return g + t.so; }), chac: r.diem == null ? TAB[kq.tab][1].length === 1 : r.diem >= NGHI }; }); })); }
@@ -208,5 +219,5 @@ var DocAnh = (function () {
       return ra;
     });
   }
-  return { monPd: monPd, traThe: traThe, xong: xong, TAB: TAB.map(function (t) { return t[0]; }), doc: doc, mon: mon, _: { ve: ve, mo: mo, timThe: timThe, chuSo: chuSo } };
+  return { monPd: monPd, traThe: traThe, xong: xong, TAB: TAB.map(function (t) { return t[0]; }), doc: doc, mon: mon, _: { ve: ve, mo: mo, timThe: timThe, chuSo: chuSo, mucAnh: mucAnh } };
 })();

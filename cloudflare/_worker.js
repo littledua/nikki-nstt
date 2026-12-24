@@ -48,6 +48,15 @@ async function suaAdmin(req, env) {
   await env.DB.prepare('update do_moi set tt=?2 where khoa=?1').bind(j.khoa, j.tt).run(); return { ok: true };
 }
 
+/* Chép thư góp ý từ Supabase sang (trang quản trị tự gửi khi admin mở) */
+async function chepThu(req, env) {
+  const j = await docThan(req, 2000000); if (!Array.isArray(j.thu) || j.thu.length > 200 || j.thu.some(t => !t || !UUID.test(t.id))) throw new Loi(400, 'sai_dang');
+  const s = (x, n) => x == null ? null : String(x).slice(0, n);
+  if (j.thu.length) await env.DB.batch(j.thu.map(t => env.DB.prepare('insert into gop_y (id,tao,ten,noi_dung,trang,da_xem,da_sua,tra_loi,da_sua_luc) values (?1,?2,?3,?4,?5,?6,?7,?8,?9) on conflict(id) do update set da_xem=?6, da_sua=?7, tra_loi=?8, da_sua_luc=?9')
+    .bind(t.id, s(t.created_at, 40), s(t.name, 60), s(t.message, 4000) || '', s(t.page, 200), t.seen ? 1 : 0, t.da_sua ? 1 : 0, s(t.tra_loi, 500), s(t.da_sua_luc, 40))));
+  return { ok: true, so: j.thu.length };
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname, g = req.headers.get('Origin');
@@ -56,7 +65,8 @@ export default {
     if (NGUON.includes(g)) Object.assign(h, { 'Access-Control-Allow-Origin': g, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Max-Age': '86400' });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     const lam = { 'POST /api/do-moi': () => bao(req, env), 'GET /api/do-moi/tra-loi': () => traLoi(url, env),
-      'GET /api/quan-tri/do-moi': () => phaiAdmin(req).then(() => dsAdmin(env)), 'POST /api/quan-tri/do-moi': () => phaiAdmin(req).then(() => suaAdmin(req, env)) }[req.method + ' ' + p];
+      'GET /api/quan-tri/do-moi': () => phaiAdmin(req).then(() => dsAdmin(env)), 'POST /api/quan-tri/do-moi': () => phaiAdmin(req).then(() => suaAdmin(req, env)),
+      'POST /api/quan-tri/thu': () => phaiAdmin(req).then(() => chepThu(req, env)) }[req.method + ' ' + p];
     try { if (!lam) throw new Loi(404, 'khong_co'); return new Response(JSON.stringify(await lam()), { headers: h }); }
     catch (e) { if (!(e instanceof Loi)) console.error(e); return new Response(JSON.stringify({ loi: e instanceof Loi ? e.message : 'loi_may_chu' }), { status: e.ma || 500, headers: h }); }
   }

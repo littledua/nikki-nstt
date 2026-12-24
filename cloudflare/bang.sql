@@ -16,5 +16,7 @@ create table if not exists do_moi_bao (
 create index if not exists do_moi_bao_khoa on do_moi_bao (khoa);
 create index if not exists do_moi_bao_ai on do_moi_bao (ai);
 create index if not exists do_moi_bao_luc on do_moi_bao (luc);
+-- Thư góp ý chép từ Supabase (bảng feedback); giờ giữ nguyên dạng chữ ISO
+create table if not exists gop_y (id text primary key, tao text not null, ten text, noi_dung text not null, trang text, da_xem integer not null default 0, da_sua integer not null default 0, tra_loi text, da_sua_luc text);
 create table if not exists cau_hinh (k text primary key, v text not null);
 insert or ignore into cau_hinh values ('muoi', lower(hex(randomblob(16))));
