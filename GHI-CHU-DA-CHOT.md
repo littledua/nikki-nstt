@@ -221,3 +221,5 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 24/12/2026: sửa lỗi nhập ảnh: ảnh màn Tủ đồ có nhiều nhãn cam "Quý phái"/"Năng động" ở cột phải bị tưởng nhầm là màn Phối đồ (đọc được số trên 6 thẻ trở lên thì chắc chắn là Tủ đồ).
 - 24/12/2026: bà DUYỆT nhập tủ đồ bằng video: 1 video/lần, đọc tối đa 3 phút, đọc ngay trên máy người chơi, không lưu video; có thanh tiến độ, nút dừng, ghi đọc tới món nào ở từng tab và khoảng có thể sót. Đã đưa lên web ở dạng ẨN cho bà thử trên điện thoại, CHƯA mở cho người chơi. Thử video 77 giây: 535/536 món tự tick đúng, 1 món vào mục xem lại, mất 109 giây trên máy thử.
 - 24/12/2026: bà chốt nhập tủ đồ có 3 tab riêng File / Ảnh / Video, mỗi tab chỉ có ghi chú của nó cho gọn. Tab Video vẫn ẩn, chờ bà thử trên điện thoại.
+- 24/12/2026: bà cho MỞ tab Video (nhập tủ đồ) cho mọi người; 3 tab File / Ảnh chụp / Video.
+- 24/12/2026: 15 món báo thiếu web đều có sẵn, đã đẩy vào tủ người báo. Sửa 2 nguyên nhân: ảnh màn Tìm lẫn nhiều loại đồ (giờ tra tên + số ở mọi mục), và kiểu thẻ có số nằm ngoài khung tên (trước đọc ra số 17171). Kiểu thẻ này mới thử trên ảnh dựng lại từ ảnh cắt, chưa có ảnh chụp gốc.

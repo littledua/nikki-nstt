@@ -1319,7 +1319,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .tdtab { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin: 0 0 10px; padding: 4px; border-radius: 999px; background: var(--sunk); }
 .tdtab button { min-height: 44px; border: 0; border-radius: 999px; font: 700 .95rem/1 inherit; font-family: inherit; background: transparent; color: var(--muted); cursor: pointer; }
 @media (max-width: 480px) { .tdtab button { font-size: .84rem; white-space: nowrap; } }
-.natab { grid-template-columns: 1fr 1fr; margin-top: 10px; }
+.natab { grid-template-columns: 1fr 1fr 1fr; margin-top: 10px; }
 .naanh { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .9rem; } .naanh select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); } .naanh .loi { color: var(--hot); font-weight: 700; }
 .namon { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin: 8px 0 12px; max-height: 420px; overflow: auto; }
 .namon label { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 12px; font-size: .74rem; line-height: 1.25; text-align: center; cursor: pointer; opacity: .6; } .namon label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); opacity: 1; }
@@ -1520,7 +1520,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       <div class="panel pin">
         <h2 class="sec">Nhập tủ đồ</h2>
         <div id="tdInfo"></div>
-        <div class="tdtab natab" id="naTab" role="tablist" aria-label="Cách nhập tủ đồ"><button type="button" role="tab" data-na="file" aria-selected="true">File clothes_date</button><button type="button" role="tab" data-na="anh" aria-selected="false">Ảnh chụp</button><button type="button" role="tab" data-na="vid" aria-selected="false" hidden>Video</button></div>
+        <div class="tdtab natab" id="naTab" role="tablist" aria-label="Cách nhập tủ đồ"><button type="button" role="tab" data-na="file" aria-selected="true">File</button><button type="button" role="tab" data-na="anh" aria-selected="false">Ảnh chụp</button><button type="button" role="tab" data-na="vid" aria-selected="false">Video</button></div>
         <div id="naFile">
         <a class="btn ghost hdmo" href="#huong-dan">📖 Cách lấy file tủ đồ (có ảnh từng bước)</a>
         <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn file clothes_date">
@@ -5343,8 +5343,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
     $('naFile').hidden = b.dataset.na !== 'file'; $('naAnh').hidden = b.dataset.na !== 'anh'; $('naVid').hidden = b.dataset.na !== 'vid'; $('naKq').hidden = b.dataset.na === 'file';
   });
-  var NA_VID = /[?&]video=1/.test(location.search), VID_MAX = 180; /* đọc từ video (bà duyệt 24/12/2026): đang cho bà thử riêng bằng ?video=1, chưa mở cho người chơi */
-  if (NA_VID) { $('naTab').style.gridTemplateColumns = '1fr 1fr 1fr'; $('naTab').firstChild.textContent = 'File'; $('naTab').lastChild.hidden = false; }
+  var VID_MAX = 180; /* giây; đọc từ video: bà duyệt và mở cho mọi người 24/12/2026 */
   function naTen(ma) { var m = KHO && KHO.mon[ma], h = m || (HON || []).filter(function (x) { return x.ma === ma; })[0]; return h ? h.ten : ''; }
   function naGom() { /* mỗi mã 1 lần; tick = đọc chắc và web có món này, trừ khi người chơi tự đổi */
     var g = {}, go = Object.keys(NA.la).map(function (k) { return { ma: NA.la[k].ma, chac: true }; }); NA.anh.concat({ mon: go }).forEach(function (a) { (a.mon || []).forEach(function (m) { if (!m.ma) return; var chac = m.chac && !!naTen(m.ma); if (!g[m.ma] || chac) g[m.ma] = { ma: m.ma, ten: naTen(m.ma), chac: chac, co: !!(TU && TU.has(m.ma)) }; }); });
@@ -5398,10 +5397,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function naThe(a) { return DocAnh.mon(a.kq).then(function (m) { if (a.kq.tab < 0 || a.kq.tab === 9) return m; NA.pd = 1; if (NA.dang) naVe(); return DocAnh.traThe(a.kq, m, (HON || []).reduce(function (g, h) { g[h.ma] = h; return g; }, Object.assign({}, KHO.mon))); }).then(function (m) { a.mon = m; }, function () { a.mon = []; a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }).then(function () { NA.pd = 0; }); } /* tab 9 = Hồn Đom Đóm, nằm ngoài kho đồ */
   function naDoc(fs) {
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
-    var vid = NA_VID && fs.filter(function (f) { return /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name); })[0]; NA.nhac = ''; if (vid) fs = [vid];
+    var vid = fs.filter(function (f) { return /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name); })[0]; NA.nhac = ''; if (vid) fs = [vid];
     if (fs.length > NA_MAX) toast('Mỗi lần tối đa ' + NA_MAX + ' ảnh: web đọc ' + NA_MAX + ' ảnh đầu, còn ' + (fs.length - NA_MAX) + ' ảnh bạn chọn lại ở lần sau nhé'); fs = fs.slice(0, NA_MAX);
     NA.dang = 1; NA.tong = fs.length; naVe0();
-    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224y'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
+    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224z'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
     Promise.all([naMo, new Promise(moDuLieu), new Promise(function doi(ok) { if (honTai && !HON) setTimeout(function () { doi(ok); }, 200); else moHon(ok); })]).then(function () {
       if (vid) return naVid(vid);
       var i = 0, tab = null;
