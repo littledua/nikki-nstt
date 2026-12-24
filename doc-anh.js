@@ -182,7 +182,7 @@ var DocAnh = (function () {
       if (n * 2 < kq.the.length) TAB.forEach(function (_, k) { var v = k === kq.tab ? [] : cua(k), c = khop(v); if (c > (n ? n + 1 : 0)) { n = c; dung = k; ten = v; } });
       if (dung !== kq.tab) { kq.tab = dung; return mon(kq).then(function (d) { ds = d; return ten; }); }
       return ten;
-    }).then(function (ten) { ds.forEach(function (m, i) { var t = kq.the[i];
+    }).then(function (ten) { var cho = []; ds.forEach(function (m, i) { var t = kq.the[i];
       var q = khoa(t.chu), gan = { diem: 0 }, tr = traTen(q, ten), dai;
       function cut(x) { return q.length > 7 && x.khoa.indexOf(q) === 0; } /* tên dài bị thẻ cắt đuôi */
       ten.forEach(function (x) { if (x.m.ma % 1000 === t.so % 1000) { var d = Math.max(giong(q, x.khoa), cut(x) ? .8 : 0); if (d > gan.diem) gan = { diem: d, ma: x.m.ma }; } });
@@ -191,9 +191,11 @@ var DocAnh = (function () {
       else if (tr.diem >= .8 && tr.ds.length === 1 && lech(tr.ds[0].ma, t.so) < (tr.diem < .9 ? 1 : 2)) { m.ma = tr.ds[0].ma; m.chac = tr.diem === 1 || tr.diem >= .9 && !lech(m.ma, t.so); }
       else if (tr.diem < 1 && (dai = ten.filter(function (x) { return cut(x) && lech(x.m.ma, t.so) < 2; })).length === 1) { m.ma = dai[0].m.ma; m.chac = !lech(m.ma, t.so); }
       else if (t.ro && q.length > 3 && tr.diem < .999) { m.ma = 0; m.cac = []; return; }
-      else { if (tr.diem >= .75) m.ma = tr.ds[0].ma; m.chac = false; }
+      else { m.chac = false; if (tr.diem >= .75) m.ma = tr.ds[0].ma; else { /* không đọc được tên: trong các món thật cùng số cuối, lấy món giống hình nhất */
+        var cung = ten.filter(function (x) { return x.m.ma % (t.so < 1000 ? 1000 : 10000) === t.so; }).map(function (x) { return x.m.ma - t.so; }); if (cung.length) cho.push(maTot(t, cung).then(function (r) { m.ma = r.ma; m.cac = [r.ma]; }));
+      } }
       m.cac = [m.ma];
-    }); return ds; });
+    }); return Promise.all(cho).then(function () { return ds; }); });
   }
   /* Các món của ảnh theo tab đã chọn: [{ ma, chac }]; món web chưa có icon thì tin con số, trừ T.Sức (số có nhiều cách ra mã) */
   function mon(kq) { return kq.tab < 0 ? Promise.resolve([]) : Promise.all(kq.the.map(function (t) { return maTot(t, TAB[kq.tab][1]).then(function (r) { return { ma: r.ma, cac: TAB[kq.tab][1].map(function (g) { return g + t.so; }), chac: r.diem == null ? TAB[kq.tab][1].length === 1 : r.diem >= NGHI }; }); })); }
@@ -251,6 +253,12 @@ var DocAnh = (function () {
     /* tên chỉ hơn kém phần đuôi (vd "-Đỏ") có thể là món khác màu: không coi là chắc */
     return { diem: tot, chac: tot === 1 || (tot >= .9 && tot - nhi >= .1 && q.indexOf(k) && k.indexOf(q)), ds: ds.filter(function (x) { return x.khoa === k; }).map(function (x) { return x.m; }) };
   }
+  /* Tên kèm chữ rác ("È Nàng Loli ws"): bỏ dần cụm 1-2 chữ ở hai đầu, chỉ nhận khi phần còn lại đúng hệt 1 tên, luôn để xem lại */
+  function boRac(chu, ds) {
+    var t = chu.split(/\s+/).map(khoa), i, j, r;
+    for (i = 0; i < t.length && (!i || t[i - 1].length < 3); i++) for (j = t.length; j > i && (j === t.length || t[j].length < 3); j--) { r = khoa(t.slice(i, j).join('')); if (r.length > 4 && (r = traTen(r, ds)).diem === 1) return { diem: 1, chac: false, ds: r.ds }; }
+    return { diem: 0 };
+  }
   /* Các món của ảnh màn Phối đồ: cả ảnh cùng 1 loại đồ nên lấy loại có nhiều tên khớp nhất, rồi tra lại trong loại đó. kq.o = loại đồ, kq.sot = số tên không đọc được, kq.la = các tên đó [{ chu, che, hinh }] */
   function monPd(kq, kho) {
     var ds = Object.keys(kho).map(function (k) { return { khoa: khoa(kho[k].ten), m: kho[k] }; }).filter(function (x) { return x.khoa; });
@@ -260,7 +268,7 @@ var DocAnh = (function () {
       kq.o = Object.keys(phieu).sort(function (a, b) { return phieu[b] - phieu[a]; })[0];
       var cung = kq.o ? ds.filter(function (x) { return x.m.o === kq.o; }) : ds;
       kq.the.forEach(function (t) {
-        var r = traTen(t.q, cung); if (r.diem < .75) { kq.sot++; kq.la.push({ chu: t.chu.replace(/\s+/g, ' '), che: !!t.che, hinh: t.hinh }); return; }
+        var r = traTen(t.q, cung); if (r.diem < .75) r = boRac(t.chu, cung); if (!r.diem) { kq.sot++; kq.la.push({ chu: t.chu.replace(/\s+/g, ' '), che: !!t.che, hinh: t.hinh }); return; }
         r.ds.forEach(function (m) { ra.push({ ma: m.ma, chac: !!r.chac && !!kq.o && !t.che && r.ds.length === 1 }); });
       });
       return ra;
