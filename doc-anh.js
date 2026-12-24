@@ -166,6 +166,9 @@ var DocAnh = (function () {
   function anhThe(a, t) {
     var l = t.het || 100, w = 480 - l, h = 44, c = document.createElement('canvas'), to = document.createElement('canvas'), g = c.getContext('2d'), o = g.createImageData(w, h); c.width = w; c.height = h;
     for (var i = 0; i < w * h; i++) { var p = ((t.y - 22 + (i / w | 0)) * a.width + t.x + l + i % w) * 4, s = (a.data[p] + a.data[p + 1] + a.data[p + 2]) / 3; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = Math.max(0, Math.min(1, (s - 100) / 90)) * 255; o.data[i * 4 + 3] = 255; }
+    /* nút nổi của điện thoại đè lên đầu phải thanh tên: xóa mảng tối dính mép phải, kẻo bị đọc thành chữ ("Gió Đông" → "GóĐôngtr XS") */
+    var cho = []; for (var y = 0; y < h; y++) cho.push(y * w + w - 1);
+    while (cho.length) { var q = cho.pop(); if (o.data[q * 4] > 235) continue; o.data[q * 4] = o.data[q * 4 + 1] = o.data[q * 4 + 2] = 255; if (q % w) cho.push(q - 1); if (q % w < w - 1) cho.push(q + 1); if (q >= w) cho.push(q - w); if (q < w * h - w) cho.push(q + w); }
     g.putImageData(o, 0, 0); to.width = w * 2 + 40; to.height = h * 2 + 40; g = to.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, to.width, to.height); g.imageSmoothingQuality = 'high'; g.drawImage(c, 20, 20, w * 2, h * 2); return to;
   }
   /* Nhận món theo TÊN trên thẻ, không tin riêng con số: game chỉ hiện 3 số cuối (mã 72792 hiện 792), hình các món lại giống nhau.
@@ -186,7 +189,7 @@ var DocAnh = (function () {
     }).then(function (ten) { var cho = []; ds.forEach(function (m, i) { var t = kq.the[i];
       var q = khoa(t.chu), gan = { diem: 0 }, tr = traTen(q, ten), dai;
       function cut(x) { return q.length > 7 && x.khoa.indexOf(q) === 0; } /* tên dài bị thẻ cắt đuôi */
-      ten.forEach(function (x) { if (x.m.ma % 1000 === t.so % 1000) { var d = Math.max(giong(q, x.khoa), cut(x) ? .8 : 0); if (d > gan.diem) gan = { diem: d, ma: x.m.ma }; } });
+      ten.forEach(function (x) { if (!lech(x.m.ma, t.so)) { var d = Math.max(giong(q, x.khoa), cut(x) ? .8 : 0) - (x.m.ma % 1000 === t.so % 1000 ? 0 : .05); if (d > gan.diem) gan = { diem: d, ma: x.m.ma }; } });
       m.chu = t.chu; m.ro = t.ro;
       if (gan.diem >= .6) { m.ma = gan.ma; m.chac = gan.diem >= .75; }
       else if (tr.diem >= .8 && tr.ds.length === 1 && lech(tr.ds[0].ma, t.so) < (tr.diem < .9 ? 1 : 2)) { m.ma = tr.ds[0].ma; m.chac = tr.diem === 1 || tr.diem >= .9 && !lech(m.ma, t.so); }
