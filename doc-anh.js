@@ -108,8 +108,9 @@ var DocAnh = (function () {
 
   /* Mục của ảnh → số thứ tự trong TAB, -1 = không rõ. Đọc chữ ở ô "Tóc 1279/3651" trên cùng (tab nhô ra bên trái hay lẫn với nền trời trắng) */
   function tenMuc(a, y) { var n = document.createElement('canvas'), c = document.createElement('canvas'); n.width = 130; n.height = 56; n.getContext('2d').putImageData(a, -200, -y); c.width = 300; c.height = 152; var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 152); g.imageSmoothingQuality = 'high'; g.drawImage(n, 20, 20, 260, 112); return c; }
+  var YMUC = [180, 160, 200, 140, 220, 120, 240, 100, 80, 60, 40, 20, 0, 260, 280, 300]; /* chỗ tìm ô mục; máy khác hoặc ảnh cắt mép trên thì lệch, trúng chỗ nào lần sau thử chỗ đó trước */
   function mucAnh(a) {
-    return may().then(function (w) { return [180, 150, 210, 120, 240].reduce(function (p, y) { return p.then(function (n) { return n >= 0 ? n : w.recognize(tenMuc(a, y)).then(function (r) { var q = khoa(r.data.text); return q === 'hon' ? 9 : TAB.findIndex(function (t) { return khoa(t[0]) === q; }); }); }); }, Promise.resolve(-1)); }).catch(function () { return -1; });
+    return may().then(function (w) { return YMUC.slice().reduce(function (p, y) { return p.then(function (n) { return n >= 0 ? n : w.recognize(tenMuc(a, y)).then(function (r) { var q = khoa(r.data.text), k = q === 'hon' ? 9 : TAB.findIndex(function (t) { return khoa(t[0]) === q; }); if (k >= 0) YMUC.unshift(YMUC.splice(YMUC.indexOf(y), 1)[0]); return k; }); }); }, Promise.resolve(-1)); }).catch(function () { return -1; });
   }
 
   /* Đọc 1 ảnh → { loi } hoặc { tab, the: [{ so, van }] }; tabDoan = tab của ảnh trước, thử trước cho nhanh */
@@ -136,8 +137,9 @@ var DocAnh = (function () {
     for (var i = 0; i < w * h; i++) { var p = ((t.y - 22 + (i / w | 0)) * a.width + t.x + 100 + i % w) * 4, s = (a.data[p] + a.data[p + 1] + a.data[p + 2]) / 3; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = Math.max(0, Math.min(1, (s - 100) / 90)) * 255; o.data[i * 4 + 3] = 255; }
     g.putImageData(o, 0, 0); to.width = w * 2 + 40; to.height = h * 2 + 40; g = to.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, to.width, to.height); g.imageSmoothingQuality = 'high'; g.drawImage(c, 20, 20, w * 2, h * 2); return to;
   }
-  /* Nhận món theo TÊN trên thẻ, không tin riêng con số: số 4 chữ số hay bị đọc rớt chữ số đầu (1302 → 302), hình các món lại giống nhau.
-     Tên khớp + trùng 3 số cuối mới là chắc; chỉ trùng tên thì để người chơi xem lại. Tên đọc rõ mà không khớp: ma = 0, cac = [] để báo admin; ro = đọc tên rõ */
+  /* Nhận món theo TÊN trên thẻ, không tin riêng con số: game chỉ hiện 3 số cuối (mã 72792 hiện 792), hình các món lại giống nhau.
+     Tên khớp + trùng 3 số cuối mới là chắc; trùng hẳn tên mà lệch 1 chữ số (máy đọc nhầm số) cũng chắc; lệch nhiều hơn thì để người chơi xem lại. Tên đọc rõ mà không khớp: ma = 0, cac = [] để báo admin; ro = đọc tên rõ */
+  function lech(x, y) { var n = 0; for (var i = 0; i < 3; i++) { if (x % 10 !== y % 10) n++; x = Math.floor(x / 10); y = Math.floor(y / 10); } return n; } /* số chữ số khác nhau trong 3 số cuối */
   function traThe(kq, ds, kho) {
     var goc = TAB[kq.tab][1], ten = Object.keys(kho).filter(function (k) { return goc.some(function (g) { return +k > g && +k < g + 10000; }); }).map(function (k) { return { khoa: khoa(kho[k].ten), m: kho[k] }; }).filter(function (x) { return x.khoa; });
     return may().then(function (w) { return ds.reduce(function (p, m, i) { var t = kq.the[i]; return p.then(function () { return t.chu != null ? 0 : w.recognize(t.anh).then(function (r) { t.chu = r.data.text.replace(/\s+/g, ' ').trim(); t.ro = r.data.confidence >= 70; }); }).then(function () {
@@ -146,7 +148,7 @@ var DocAnh = (function () {
       m.chu = t.chu; m.ro = t.ro;
       if (gan.diem >= .6) { m.ma = gan.ma; m.chac = gan.diem >= .75; }
       else if (t.ro && q.length > 3 && tr.diem < .999) { m.ma = 0; m.cac = []; return; }
-      else { if (tr.diem >= .75) m.ma = tr.ds[0].ma; m.chac = false; }
+      else { if (tr.diem >= .75) m.ma = tr.ds[0].ma; m.chac = tr.diem === 1 && tr.ds.length === 1 && lech(m.ma, t.so) < 2; }
       m.cac = [m.ma];
     }); }, Promise.resolve()); }).then(function () { return ds; });
   }
