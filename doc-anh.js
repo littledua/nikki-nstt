@@ -147,9 +147,11 @@ var DocAnh = (function () {
       if (i.naturalWidth < NHO_NHAT) return { loi: 'Ảnh quá nhỏ, dùng ảnh gốc' };
       var a = ve(i, RONG, Math.round(i.naturalHeight * RONG / i.naturalWidth));
       function doThe() { return timThe(a).map(function (t) { t.so = docSo(a, t); return t; }).filter(function (t) { return t.so != null; }); }
-      var goc = a, the; a = chinhKhung(i, a) || a; the = doThe(); if (!the.length) { a = goc; the = doThe(); }
+      function manPd(tim) { return { pd: true, tab: -1, the: tim.map(function (y) { var t = anhTen(a, y); t.hinh = cat(a, 908, y - 271, 376); return t; }) }; }
+      var goc = a, tim = timTim(a), the; if (tim.length > 1) return manPd(tim); /* cột tim bên phải chỉ màn Phối đồ mới có: xét trước, kẻo nền phòng thay đồ bị tưởng là thẻ tủ đồ */
+      a = chinhKhung(i, a) || a; the = doThe(); if (!the.length) { a = goc; the = doThe(); }
       if (the.length && lechKhung(a, the)) return { loi: 'Ảnh bị cắt hai bên, bạn chụp nguyên màn hình nhé' };
-      if (!the.length) { the = timTim(a).map(function (y) { var t = anhTen(a, y); t.hinh = cat(a, 908, y - 271, 376); return t; }); return the.length ? { pd: true, tab: -1, the: the } : { loi: 'Không thấy thẻ món nào' }; }
+      if (!the.length) return tim.length ? manPd(tim) : { loi: 'Không thấy thẻ món nào' };
       the.forEach(function (t) { t.hinh = cat(a, t.x, t.y - 45, 300); t.anh = anhThe(a, t); t.van = t.y + 58 + 135 <= a.height ? vanThe(a, t) : null; });
       var mau = the.filter(function (t) { return t.van; }).slice(0, 3); /* 3 thẻ đủ nhận tab, đỡ tải icon */
       return mucAnh(a).then(function (k) { return k >= 0 ? { k: k, diem: 1 } : tabDoan != null ? thuTab(mau, tabDoan) : { diem: 0 }; }).then(function (r) {
@@ -173,7 +175,7 @@ var DocAnh = (function () {
     return may().then(function (w) { return kq.the.reduce(function (p, t) { return p.then(function () { return t.chu != null ? 0 : w.recognize(t.anh).then(function (r) { t.chu = r.data.text.replace(/\s+/g, ' ').trim(); t.ro = r.data.confidence >= 70; }); }); }, Promise.resolve()); }).then(function () {
       /* mục đoán bằng hình có thể sai (ảnh bị cắt mất ô mục): tên + số khớp mục khác nhiều hơn hẳn thì theo mục đó */
       var ten = cua(kq.tab), n = khop(ten), dung = kq.tab;
-      if (n * 2 < kq.the.length) TAB.forEach(function (_, k) { var v = k === kq.tab ? [] : cua(k), c = khop(v); if (c > n + 1) { n = c; dung = k; ten = v; } });
+      if (n * 2 < kq.the.length) TAB.forEach(function (_, k) { var v = k === kq.tab ? [] : cua(k), c = khop(v); if (c > (n ? n + 1 : 0)) { n = c; dung = k; ten = v; } });
       if (dung !== kq.tab) { kq.tab = dung; return mon(kq).then(function (d) { ds = d; return ten; }); }
       return ten;
     }).then(function (ten) { ds.forEach(function (m, i) { var t = kq.the[i];
@@ -229,7 +231,7 @@ var DocAnh = (function () {
       .then(function () { return Tesseract.createWorker('vie'); }).then(function (w) { return w.setParameters({ tessedit_pageseg_mode: '6' }).then(function () { return w; }); }).catch(function (e) { MAY = null; throw e; });
   }
   function xong() { if (MAY) MAY.then(function (w) { w.terminate(); }); MAY = null; }
-  function khoa(t) { return t.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[^a-z0-9]/g, ''); }
+  function khoa(t) { return t.toLowerCase().replace(/[đð]/g, 'd').normalize('NFD').replace(/[^a-z0-9]/g, ''); }
   function giong(a, b) { /* 1 = giống hệt, trừ dần theo số chữ khác */
     if (a === b) return 1; var n = b.length, t = [], i, j; if (Math.abs(a.length - n) > 6) return 0;
     for (j = 0; j <= n; j++) t[j] = j;
