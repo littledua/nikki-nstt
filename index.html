@@ -4749,6 +4749,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* Tin tính năng mới (bà duyệt 24/12/2026), tin mới nhất để đầu. Có sổ: chuông có số đỏ, đã xem thì lưu trong sổ nên máy khác không báo lại. Chưa có sổ: hiện khung 1 lần mỗi máy.
      na = tab nhập tủ đồ cần mở khi bấm nút */
   var TIN = [
+    { id: 'kiem-do-anh', ngay: '24/12/2026', ten: '📷 Kiểm lại đồ đã nhập bằng ảnh', noi: 'Trước 15:33 ngày 24/12, web có nhận nhầm vài món. Nếu bạn đã nhập tủ bằng ảnh, hãy bỏ món không phải của mình rồi nhập lại. Món từng bị báo "web chưa có" phần lớn giờ nhập lại là ra.', nut: 'Nhập lại ảnh', toi: '#tu-do', na: 'anh' },
     { id: 'nhap-anh', ngay: '24/12/2026', ten: '📷 Nhập tủ đồ bằng ảnh chụp', noi: 'Không cần lấy file nữa: chụp màn Tủ đồ hoặc Phối đồ trong game, web tự đọc món và thêm vào tủ. Mỗi lần tối đa 6 ảnh, ảnh chỉ đọc trên máy bạn.', nut: 'Dùng thử', toi: '#tu-do', na: 'anh' }
   ];
   function tinMoi() { var x = LS.get('tinXem', []); return (TIN || []).filter(function (t) { return x.indexOf(t.id) < 0; }); }
