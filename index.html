@@ -5338,6 +5338,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
     $('naFile').hidden = b.dataset.na !== 'file'; $('naAnh').hidden = b.dataset.na !== 'anh';
   });
+  var NA_VID = /[?&]video=1/.test(location.search), VID_MAX = 180; /* đọc từ video (bà duyệt 24/12/2026): đang cho bà thử riêng bằng ?video=1, chưa mở cho người chơi */
+  if (NA_VID) {
+    $('naIn').accept = 'image/*,video/*'; $('naTab').querySelector('[data-na="anh"]').textContent = 'Ảnh / video';
+    $('naDrop').innerHTML = '<span><b>Chọn ảnh hoặc video tủ đồ</b><span class="muted small">Tối đa 6 ảnh hoặc 1 video 3 phút mỗi lần, xong rồi chọn tiếp được. Web đọc ngay trên máy bạn, không lưu và không gửi video đi đâu; món nào chưa rõ thì chỉ gửi ảnh cắt tên món đó cho AI đọc lại.</span></span>';
+    $('naDrop').insertAdjacentHTML('beforebegin', '<p class="small muted" style="margin:6px 0 0"><b>Quay video:</b> bật quay màn hình trong Tủ đồ, cuộn từng đoạn rồi dừng một nhịp, mỗi lần cuộn chừa lại 1 hàng của màn trước.</p>');
+  }
   function naTen(ma) { var m = KHO && KHO.mon[ma], h = m || (HON || []).filter(function (x) { return x.ma === ma; })[0]; return h ? h.ten : ''; }
   function naGom() { /* mỗi mã 1 lần; tick = đọc chắc và web có món này, trừ khi người chơi tự đổi */
     var g = {}, go = Object.keys(NA.la).map(function (k) { return { ma: NA.la[k].ma, chac: true }; }); NA.anh.concat({ mon: go }).forEach(function (a) { (a.mon || []).forEach(function (m) { if (!m.ma) return; var chac = m.chac && !!naTen(m.ma); if (!g[m.ma] || chac) g[m.ma] = { ma: m.ma, ten: naTen(m.ma), chac: chac, co: !!(TU && TU.has(m.ma)) }; }); });
@@ -5376,10 +5382,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     }).catch(function (e) { toast(e === 429 ? 'Hôm nay bạn báo nhiều món rồi, mai báo tiếp nhé.' : 'Chưa gửi được. Bạn kiểm tra mạng rồi bấm lại nhé.'); }).then(naVe);
   }
   function naVe() {
+    if (NA.vid) return; /* đang đọc video: chỉ hiện thanh tiến độ */
     var ds = naGom(), n = ds.filter(function (x) { return x.chon; }).length, co = ds.filter(function (x) { return x.co; }).length, xem = $('naKq').querySelector('.namon'), y = xem ? xem.scrollTop : 0;
     $('naKq').innerHTML = (NA.ai ? '<p class="small" style="margin:10px 0">✨ AI đang xem lại ' + NA.ai + ' món đọc chưa rõ…</p>' : NA.dang ? '<p class="small" style="margin:10px 0">Đang đọc ảnh ' + NA.dang + '/' + NA.tong + '…' + (NA.pd ? ' Lần đầu web tải thêm bộ đọc chữ khoảng 2,5 MB, bạn chờ chút nhé.' : '') + '</p>' : '') +
-      NA.anh.map(function (a, i) {
-        return '<div class="naanh"><span><b>Ảnh ' + (i + 1) + '</b>' + (a.kq.loi ? '' : a.kq.pd ? ' · Phối đồ' + (a.kq.o ? ' · ' + esc(a.kq.o) : '') : ' · <select data-natab="' + i + '" aria-label="Tab của ảnh ' + (i + 1) + '">' + (a.kq.tab < 0 ? '<option value="-1">Chọn tab…</option>' : '') + DocAnh.TAB.map(function (t, k) { return '<option value="' + k + '"' + (k === a.kq.tab ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>') + '</span>' +
+      naVidVe() + NA.anh.map(function (a, i) {
+        if (a.vid && !a.kq.loi) return '';
+        return '<div class="naanh"><span><b>' + (a.vid ? 'Video' : 'Ảnh ' + (NA.anh.slice(0, i).filter(function (x) { return !x.vid; }).length + 1)) + '</b>' + (a.kq.loi ? '' : a.kq.pd ? ' · Phối đồ' + (a.kq.o ? ' · ' + esc(a.kq.o) : '') : ' · <select data-natab="' + i + '" aria-label="Tab của ảnh ' + (i + 1) + '">' + (a.kq.tab < 0 ? '<option value="-1">Chọn tab…</option>' : '') + DocAnh.TAB.map(function (t, k) { return '<option value="' + k + '"' + (k === a.kq.tab ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>') + '</span>' +
           (a.kq.loi ? '<span class="loi">' + esc(a.kq.loi) + '</span>' : a.kq.pd ? '<span><b class="num">' + a.kq.the.length + '</b> món' + (a.kq.sot ? ', <span class="loi">' + a.kq.sot + ' món không rõ tên</span>' : '') + '</span>' : a.kq.tab < 0 ? '<span class="loi">Chưa rõ tab nào</span>' : '<span><b class="num">' + a.kq.the.length + '</b> thẻ' + (a.kq.sot ? ', <span class="loi">' + a.kq.sot + ' thẻ chưa đọc được, bạn chụp lại hoặc dùng ảnh gốc</span>' : '') + '</span>') + '</div>'; }).join('') +
       (ds.length ? '<div class="namon">' + ds.map(function (x) {
         return '<label><input type="checkbox" data-namon="' + x.ma + '"' + (x.chon || x.co ? ' checked' : '') + (x.co || !x.ten ? ' disabled' : '') + '><img loading="lazy" decoding="async" alt="" src="' + nhaAnh(x.ma) + 'img/' + x.ma + '.webp" onerror="this.remove()"><span>' + esc(x.ten || 'Mã ' + x.ma) + '</span>' + (x.co ? '<span class="muted">đã có</span>' : !x.ten ? '<span class="nghi">web chưa có</span>' : !x.chac ? '<span class="nghi">? xem lại</span>' : '') + '</label>'; }).join('') + '</div>' : '') + (NA.dang ? '' : naLaVe()) +
@@ -5389,17 +5397,19 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function naThe(a) { return DocAnh.mon(a.kq).then(function (m) { if (a.kq.tab < 0 || a.kq.tab === 9) return m; NA.pd = 1; if (NA.dang) naVe(); return DocAnh.traThe(a.kq, m, (HON || []).reduce(function (g, h) { g[h.ma] = h; return g; }, Object.assign({}, KHO.mon))); }).then(function (m) { a.mon = m; }, function () { a.mon = []; a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }).then(function () { NA.pd = 0; }); } /* tab 9 = Hồn Đom Đóm, nằm ngoài kho đồ */
   function naDoc(fs) {
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
+    var vid = NA_VID && fs.filter(function (f) { return /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name); })[0]; NA.nhac = ''; if (vid) fs = [vid];
     if (fs.length > NA_MAX) toast('Mỗi lần tối đa ' + NA_MAX + ' ảnh: web đọc ' + NA_MAX + ' ảnh đầu, còn ' + (fs.length - NA_MAX) + ' ảnh bạn chọn lại ở lần sau nhé'); fs = fs.slice(0, NA_MAX);
     NA.dang = 1; NA.tong = fs.length; naVe0();
     naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224y'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
     Promise.all([naMo, new Promise(moDuLieu), new Promise(function doi(ok) { if (honTai && !HON) setTimeout(function () { doi(ok); }, 200); else moHon(ok); })]).then(function () {
+      if (vid) return naVid(vid);
       var i = 0, tab = null;
       return (function tiep() {
         if (i >= fs.length) return;
         NA.dang = i + 1; naVe();
         return DocAnh.doc(fs[i++], tab).then(function (kq) { var a = { kq: kq }; if (kq.pd) { NA.pd = 1; naVe(); return naPd(a).then(function () { NA.pd = 0; NA.anh.push(a); }); } NA.anh.push(a); if (kq.loi) return; if (kq.tab >= 0) tab = kq.tab; return naThe(a); }).then(tiep);
       })();
-    }).then(naAi).then(function () { NA.dang = 0; naVe(); DocAnh.xong(); track('bam', 'nhap-anh', fs.length + ' ảnh'); }, function () { NA.dang = 0; $('naKq').innerHTML = '<div class="note">Không đọc được ảnh, bạn thử lại nhé.</div>'; });
+    }).then(naAi).then(function () { NA.dang = 0; naVe(); DocAnh.xong(); track('bam', 'nhap-anh', vid ? '1 video' : fs.length + ' ảnh'); }, function () { NA.dang = 0; $('naKq').innerHTML = '<div class="note">Không đọc được ảnh, bạn thử lại nhé.</div>'; });
   }
   function naPd(a) { return DocAnh.monPd(a.kq, KHO.mon).then(function (m) { a.mon = m; }, function () { a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }); }
   /* Món máy đọc chưa rõ: nhờ AI trên Cloudflare đọc lại từ ảnh cắt tên món rồi tra kho lần nữa (bà duyệt 24/12/2026). Hết lượt hay rớt mạng thì giữ kết quả cũ */
@@ -5412,6 +5422,63 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       return fetch(CF_URL + '/api/doc-mon', { method: 'POST', signal: dung ? dung.signal : undefined, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anh: n.map(function (x) { return x.t.goc.toDataURL('image/jpeg', .85); }) }) })
         .then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) { n.forEach(function (x, i) { if (DocAnh.nhanAi(x.t, j.mon[i])) x.a.lai = 1; }); }).catch(function () {}).then(function () { clearTimeout(het); });
     })).then(function () { return NA.anh.reduce(function (p, a) { return p.then(function () { if (!a.lai) return; a.lai = 0; return a.kq.pd ? naPd(a) : naThe(a); }); }, Promise.resolve()); }).catch(function () {}).then(function () { NA.ai = 0; });
+  }
+  function naLech(a, b) { var s = 0; for (var i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]); return s / (a.length / 4); }
+  /* Đọc video quay màn Tủ đồ: tua từng 0,1 giây, chỗ nào màn hình đứng yên thì đọc như 1 ảnh chụp; chỉ giữ mã món và vài thẻ chưa rõ cho nhẹ máy */
+  function naVid(f) {
+    var v = document.createElement('video'), u = URL.createObjectURL(f), nho = document.createElement('canvas'), khung = document.createElement('canvas'), g, truoc, dung, daDoc, t = 0, tab = null, gom = {}, khoaMan;
+    var td = NA.vid = { dung: false }; nho.width = 60; nho.height = 130; g = nho.getContext('2d', { willReadFrequently: true });
+    $('naKq').innerHTML = '<div aria-live="off" style="margin:12px 0"><b>🎬 Đang đọc video</b><progress max="100" value="0" style="display:block;width:100%;height:14px;margin:8px 0;accent-color:var(--accent)"></progress><p class="small" style="margin:0 0 10px"><span></span><br>Bạn để màn hình sáng, đừng chuyển sang app khác nhé.</p><button type="button" class="btn ghost" id="naDung">Dừng, lấy phần đã đọc</button></div>'; $('naKq').scrollIntoView({ block: 'center' });
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (k) { khoaMan = k; if (!NA.vid) k.release(); }, function () {});
+    function dai() { return Math.min(isFinite(v.duration) ? v.duration : VID_MAX, VID_MAX); }
+    function gio(x) { return Math.floor(x / 60) + ':' + ('0' + Math.floor(x % 60)).slice(-2); }
+    function tienDo() { var n = 0; Object.keys(gom).forEach(function (k) { n += Object.keys(gom[k].chac).length; }); var p = $('naKq').querySelector('progress'); p.value = t / dai() * 100; p.nextSibling.firstChild.textContent = gio(Math.min(t, dai())) + ' / ' + gio(dai()) + ' · đã thấy ' + fmt(n) + ' món'; }
+    function docKhung() { /* đọc khung đứng yên gần nhất, trùng khung vừa đọc thì thôi */
+      var d = dung; dung = null; if (!d || daDoc && naLech(daDoc, d) < 3) return; daDoc = d;
+      return new Promise(function (ok) { khung.toBlob(ok, 'image/jpeg', .95); }).then(function (b) { return DocAnh.doc(b, tab); }).then(function (kq) {
+        if (kq.loi || kq.pd || kq.tab < 0) return; var a = { kq: kq };
+        return naThe(a).then(function () {
+          if (a.kq.loi) throw a.kq.loi; tab = a.kq.tab;
+          var x = gom[tab] = gom[tab] || { chac: {}, mo: {}, doan: [] }, ma = a.mon.filter(function (m) { return m.ma && m.chac && naTen(m.ma); }).map(function (m) { x.chac[m.ma] = 1; return +m.ma; }), lo = Math.min.apply(0, ma), hi = Math.max.apply(0, ma);
+          if (ma.length) x.doan.push([lo, hi]);
+          a.mon.forEach(function (m, i) { var q = a.kq.the[i], k = q.so + '|' + Math.floor(lo / 1000), cu = x.mo[k]; if (ma.indexOf(+m.ma) < 0 && (!cu || (q.chu || '').length > (cu.the.chu || '').length)) x.mo[k] = { the: q, mon: m, lo: lo, hi: hi }; });
+        });
+      });
+    }
+    function buoc() {
+      if (td.dung || t >= dai()) return Promise.resolve(docKhung()).then(function () { return false; });
+      return new Promise(function (ok) { var h = setTimeout(ok, 3000); v.onseeked = function () { clearTimeout(h); ok(); }; v.currentTime = t; }).then(function () {
+        if (v.currentTime < t - .5) { t = VID_MAX; return true; } /* video không ghi độ dài: tua không tới nữa là hết */
+        g.drawImage(v, v.videoWidth * .16, v.videoHeight * .15, v.videoWidth * .8, v.videoHeight * .83, 0, 0, 60, 130);
+        var d = g.getImageData(0, 0, 60, 130).data, yen = truoc && naLech(truoc, d) < 3; truoc = d; t += .1; tienDo();
+        if (yen) { khung.getContext('2d').drawImage(v, 0, 0); dung = d; return true; }
+        return Promise.resolve(docKhung()).then(function () { return true; });
+      });
+    }
+    return new Promise(function (ok, loi) {
+      v.muted = v.playsInline = true; v.preload = 'auto'; v.onloadeddata = ok; v.onerror = loi; setTimeout(loi, 20000); v.src = u; var p = v.play(); if (p) p.catch(function () {}); /* iPhone chỉ nạp hình sau khi phát */
+    }).catch(function () {}).then(function () {
+      v.pause(); if (!v.videoWidth) throw 'Máy này không mở được video. Bạn chọn video ngay trên điện thoại đã quay, hoặc dùng ảnh chụp nhé';
+      if (v.videoWidth > v.videoHeight) throw 'Cần video quay màn hình dọc'; if (v.videoWidth < 540) throw 'Video quá nhỏ (ngang ' + v.videoWidth + 'px), bạn chọn video gốc trong máy nhé, video tải từ tin nhắn hay bị thu nhỏ';
+      khung.width = v.videoWidth; khung.height = v.videoHeight; if (isFinite(v.duration) && v.duration > VID_MAX + 1) toast('Video dài hơn 3 phút: web đọc 3 phút đầu, phần sau bạn quay thêm video nữa nhé');
+      return new Promise(function (ok, loi) { (function chay() { buoc().then(function (con) { if (con) chay(); else ok(); }, loi); })(); });
+    }).then(function () { if (!Object.keys(gom).length) throw 'Không thấy thẻ món nào. Bạn quay màn Tủ đồ, cuộn từng đoạn rồi dừng một nhịp nhé'; }).catch(function (e) { NA.anh.push({ vid: 1, kq: { loi: typeof e === 'string' ? e : 'Không đọc được video, bạn thử lại nhé' } }); }).then(function () {
+      Object.keys(gom).forEach(function (k) {
+        var x = gom[k], ds = Object.keys(x.chac).map(Number), mo = Object.keys(x.mo).map(function (i) { return x.mo[i]; }).filter(function (o) { return ds.indexOf(+o.mon.ma) < 0 && !ds.some(function (m) { return m % 1000 === o.the.so % 1000 && m > o.lo - 60 && m < o.hi + 60; }); });
+        if (ds.length) NA.anh.push({ vid: 1, doan: x.doan, kq: { tab: +k, the: ds.map(function () { return {}; }), sot: 0 }, mon: ds.map(function (m) { return { ma: m, chac: true, cac: [m] }; }) });
+        if (mo.length) NA.anh.push({ vid: 1, kq: { tab: +k, the: mo.map(function (o) { return o.the; }), sot: 0 }, mon: mo.map(function (o) { return o.mon; }) });
+      });
+      NA.vid = null; if (khoaMan) khoaMan.release(); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(u); naVe();
+    });
+  }
+  /* Mỗi tab trong video: đọc được mấy món, tới món nào, và khoảng nào cuộn quá tay (2 đoạn liền nhau không chung món). Ảnh hay video chọn thêm mà lấp khoảng đó thì hết báo */
+  function naVidVe() {
+    var g = {}; NA.anh.forEach(function (a) { if (a.kq.loi || a.kq.pd) return; var x = g[a.kq.tab] = g[a.kq.tab] || { doan: [], ma: {} }, ma = (a.mon || []).filter(function (m) { return m.ma && m.chac; }).map(function (m) { x.ma[m.ma] = 1; return +m.ma; }); if (a.doan) x.vid = 1; x.doan = x.doan.concat(a.doan || (ma.length && !a.vid ? [[Math.min.apply(0, ma), Math.max.apply(0, ma)]] : [])); });
+    function ten(ma) { return ('00' + ma % 1000).slice(-3) + ' ' + esc(naTen(ma)); }
+    return (NA.nhac || '') + Object.keys(g).filter(function (k) { return g[k].vid; }).map(function (k) {
+      var x = g[k], hi = 0, sot = []; x.doan.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (d) { if (hi && d[0] > hi && d[0] - hi > 1) sot.push('<b>' + ten(hi) + '</b> đến <b>' + ten(d[0]) + '</b>'); hi = Math.max(hi, d[1]); });
+      return '<div class="naanh"><span><b>🎬 ' + DocAnh.TAB[k] + '</b> · đọc tới ' + ten(hi) + '</span><span style="white-space:nowrap"><b class="num">' + fmt(Object.keys(x.ma).length) + '</b> món</span></div>' + (sot.length ? '<p class="small loi" style="margin:0 0 8px;color:var(--warn)">Cuộn hơi nhanh, có thể sót từ ' + sot.slice(0, 5).join('; từ ') + (sot.length > 5 ? ' và ' + (sot.length - 5) + ' chỗ nữa' : '') + '. Nếu bạn có món trong khoảng này thì quay hoặc chụp thêm đoạn đó nhé.</p>' : '');
+    }).join('');
   }
   function naVe0() { $('naKq').innerHTML = '<p class="small" style="margin:10px 0">Đang chuẩn bị…</p>'; }
   $('naDrop').addEventListener('click', function () { $('naIn').click(); });
@@ -5431,11 +5498,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     else if (d.natab) { var a = NA.anh[+d.natab]; a.kq.tab = +e.target.value; naThe(a).then(function () { DocAnh.xong(); naVe(); }); }
   });
   $('naKq').addEventListener('click', function (e) {
-    if (e.target.id === 'naBo') { NA.anh = []; NA.bo = {}; NA.la = {}; naVe(); return; }
+    if (e.target.id === 'naDung') { NA.vid.dung = true; e.target.disabled = true; e.target.textContent = 'Đang dừng…'; return; }
+    if (e.target.id === 'naBo') { NA.nhac = ''; NA.anh = []; NA.bo = {}; NA.la = {}; naVe(); return; }
     if (e.target.id === 'naBao') { naBao(e.target); return; }
     if (e.target.id !== 'naThem') return;
     var ds = naGom().filter(function (x) { return x.chon; }).map(function (x) { return x.ma; });
-    datTu((TU ? Array.from(TU) : []).concat(ds), true); if (!naLaGui().length) { NA.anh = []; NA.la = {}; } NA.bo = {}; naVe(); /* còn món chưa báo thì giữ lại */ veChip(); PD.ov = {}; veTuInfo(); TD.page = 0; veThe(); toast('Đã thêm ' + fmt(ds.length) + ' món vào tủ');
+    datTu((TU ? Array.from(TU) : []).concat(ds), true); if (!naLaGui().length) { NA.nhac = naVidVe(); NA.anh = []; NA.la = {}; } NA.bo = {}; naVe(); /* còn món chưa báo thì giữ lại */ veChip(); PD.ov = {}; veTuInfo(); TD.page = 0; veThe(); toast('Đã thêm ' + fmt(ds.length) + ' món vào tủ');
   });
 
   route();
