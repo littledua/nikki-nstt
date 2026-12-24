@@ -84,8 +84,8 @@ var DocAnh = (function () {
   function docSo(a, t) {
     var ds = chuSo(a, t); if (ds.length < 3 || ds.length > 5) return null; /* null = không ra số; 0 = số 000 (vd 32000) */
     return +ds.map(function (v) {
-      var tot = 0, min = 1e9; MAU.forEach(function (m, so) { var e = 0; for (var i = 0; i < 217; i++) e += (m[i] - v[i]) * (m[i] - v[i]); if (e < min) { min = e; tot = so; } });
-      if (tot === 8) { var ho = 0; for (var r = 3; r < 6; r++) for (var c = 1; c < 4; c++) ho += (v[r * 12 + c + 7] - v[r * 12 + c]) / 9; if (ho < -.25) tot = 6; } /* nửa trên hở bên phải là số 6 */
+      var tot = 0, min = 1e9, e6; MAU.forEach(function (m, so) { var e = 0; for (var i = 0; i < 217; i++) e += (m[i] - v[i]) * (m[i] - v[i]); if (so === 6) e6 = e; if (e < min) { min = e; tot = so; } });
+      if (tot === 8 && e6 < min * 1.6) { var ho = 0; for (var r = 3; r < 6; r++) for (var c = 1; c < 4; c++) ho += (v[r * 12 + c + 7] - v[r * 12 + c]) / 9; if (ho < -.25) tot = 6; } /* giống 6 gần bằng 8 mà nửa trên hở bên phải là số 6 */
       return tot;
     }).join('');
   }
@@ -188,7 +188,7 @@ var DocAnh = (function () {
       ten.forEach(function (x) { if (x.m.ma % 1000 === t.so % 1000) { var d = Math.max(giong(q, x.khoa), cut(x) ? .8 : 0); if (d > gan.diem) gan = { diem: d, ma: x.m.ma }; } });
       m.chu = t.chu; m.ro = t.ro;
       if (gan.diem >= .6) { m.ma = gan.ma; m.chac = gan.diem >= .75; }
-      else if (tr.diem >= .9 && tr.ds.length === 1 && lech(tr.ds[0].ma, t.so) < 2) { m.ma = tr.ds[0].ma; m.chac = tr.diem === 1 || !lech(m.ma, t.so); }
+      else if (tr.diem >= .8 && tr.ds.length === 1 && lech(tr.ds[0].ma, t.so) < (tr.diem < .9 ? 1 : 2)) { m.ma = tr.ds[0].ma; m.chac = tr.diem === 1 || tr.diem >= .9 && !lech(m.ma, t.so); }
       else if (tr.diem < 1 && (dai = ten.filter(function (x) { return cut(x) && lech(x.m.ma, t.so) < 2; })).length === 1) { m.ma = dai[0].m.ma; m.chac = !lech(m.ma, t.so); }
       else if (t.ro && q.length > 3 && tr.diem < .999) { m.ma = 0; m.cac = []; return; }
       else { if (tr.diem >= .75) m.ma = tr.ds[0].ma; m.chac = false; }
