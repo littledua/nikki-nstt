@@ -5327,7 +5327,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   });
   function naTen(ma) { var m = KHO && KHO.mon[ma], h = m || (HON || []).filter(function (x) { return x.ma === ma; })[0]; return h ? h.ten : ''; }
   function naGom() { /* mỗi mã 1 lần; tick = đọc chắc và web có món này, trừ khi người chơi tự đổi */
-    var g = {}; NA.anh.forEach(function (a) { (a.mon || []).forEach(function (m) { if (!m.ma) return; var chac = m.chac && !!naTen(m.ma); if (!g[m.ma] || chac) g[m.ma] = { ma: m.ma, ten: naTen(m.ma), chac: chac, co: !!(TU && TU.has(m.ma)) }; }); });
+    var g = {}, go = Object.keys(NA.la).map(function (k) { return { ma: NA.la[k].ma, chac: true }; }); NA.anh.concat({ mon: go }).forEach(function (a) { (a.mon || []).forEach(function (m) { if (!m.ma) return; var chac = m.chac && !!naTen(m.ma); if (!g[m.ma] || chac) g[m.ma] = { ma: m.ma, ten: naTen(m.ma), chac: chac, co: !!(TU && TU.has(m.ma)) }; }); });
     return Object.keys(g).map(function (k) { var x = g[k]; x.chon = !x.co && (NA.bo[k] != null ? NA.bo[k] : x.chac) && !!x.ten; return x; }).sort(function (a, b) { return a.co - b.co || a.chac - b.chac || a.ma - b.ma; });
   }
   /* Món web chưa nhận ra: gửi kèm ảnh cắt vào Hộp thư › Đồ mới, lưu ở Cloudflare (bà duyệt 24/12/2026). NA.la: khóa → { ten, noi, chon, bao }; LS baoMon = khóa đã báo trên máy này */
@@ -5338,7 +5338,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       if (a.kq.pd) (a.kq.la || []).forEach(function (t) { them(t.chu.slice(0, 60), a.kq.o || 'Phối đồ', t.hinh, t.che); });
       else if (a.kq.tab !== 9) /* Hồn web có đủ, số lạ là ảnh không phải tủ đồ */ (a.mon || []).forEach(function (m, i) { if (!m.cac.some(naTen)) them(m.chu ? (m.chu + ' (số ' + a.kq.the[i].so + ')').slice(0, 60) : 'Số ' + a.kq.the[i].so, 'Tủ đồ › ' + DocAnh.TAB[a.kq.tab], a.kq.the[i].hinh, m.ro === false); });
     });
-    return Object.keys(ds).map(function (k) { return ds[k]; });
+    return Object.keys(ds).map(function (k) { return ds[k]; }).filter(function (x) { return !x.ma; });
   }
   function naLaGui() { return naLa().filter(function (x) { return x.chon && x.ten.trim(); }).slice(0, 30); } /* 30 món mỗi lần, dư thì bấm báo lần nữa */
   function naLaVe() {
@@ -5351,6 +5351,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function naBao(nut) {
     var ds = naLaGui(), ma = mayMa(), ng = $('naNguoi').value.trim(); if (!ds.length) return;
+    var san = ds.filter(function (x) { x.ma = dmDo(x.noi, x.ten); return x.ma; }).length; /* gõ lại đúng tên món web có sẵn: đưa vào danh sách thêm, khỏi báo */
+    if (san) { NA.nguoi = ng; naVe(); toast('Web có sẵn ' + san + ' món này, đã đưa lên danh sách phía trên. Bạn bấm Thêm vào tủ nhé.'); return; }
     if (ng.length < 2) { toast('Bạn điền tên để admin biết ai báo nhé.'); $('naNguoi').focus(); return; }
     LS.set('dmTen', ng);
     nut.disabled = true; nut.textContent = 'Đang gửi…';
@@ -5376,7 +5378,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
     if (fs.length > NA_MAX) toast('Mỗi lần tối đa ' + NA_MAX + ' ảnh: web đọc ' + NA_MAX + ' ảnh đầu, còn ' + (fs.length - NA_MAX) + ' ảnh bạn chọn lại ở lần sau nhé'); fs = fs.slice(0, NA_MAX);
     NA.dang = 1; NA.tong = fs.length; naVe0();
-    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224q'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
+    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224r'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
     Promise.all([naMo, new Promise(moDuLieu), new Promise(function doi(ok) { if (honTai && !HON) setTimeout(function () { doi(ok); }, 200); else moHon(ok); })]).then(function () {
       var i = 0, tab = null;
       return (function tiep() {
@@ -5460,6 +5462,6 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   d.querySelector('.tbx').focus();
 })();
 </script>
-<script src="trang-tri.js?v=20261217a" defer></script>
+<script src="trang-tri.js?v=20261224a" defer></script>
 </body>
 </html>

@@ -212,16 +212,18 @@ var DocAnh = (function () {
     var tot = []; ds.forEach(function (g) { var c = ds.filter(function (t) { var e = (t - g) / HANG; return Math.abs(e - Math.round(e)) * HANG < 10; }); if (c.length > tot.length) tot = c; });
     return tot;
   }
-  /* Cắt tên dưới hàng tim: chỉ giữ màu chữ của game, nền thành trắng; che = có nút nổi đè lên tên */
+  /* Cắt tên dưới hàng tim: chỉ giữ màu chữ của game, nền thành trắng (nền tối gần màu chữ thì siết mức tách theo màu nền từng ô 47 cột); che = có nút nổi đè lên tên */
   function anhTen(a, y) {
     var w = 376, h = 83, c = document.createElement('canvas'), g, o, che = 0, lien = 0;
     c.width = w; c.height = h; g = c.getContext('2d'); o = g.createImageData(w, h);
+    function giua(tu, den, k) { var m = []; for (var x = tu; x < den; x++) for (var j = 0; j < h; j += 2) { var p = ((y + 22 + j) * a.width + 908 + x) * 4; m.push(k < 3 ? a.data[p + k] : a.data[p] + a.data[p + 1] + a.data[p + 2]); } return m.sort(function (p, q) { return p - q; })[m.length >> 1]; }
+    var N, xa, den = Math.min(370, giua(0, w, 3) * .65);
     for (var x = 0; x < w; x++) {
-      var toi = 0;
+      var toi = 0; if (x % 47 === 0) { N = [0, 1, 2].map(function (k) { return giua(x, x + 47, k); }); xa = Math.hypot(N[0] - 126, N[1] - 97, N[2] - 95); }
       for (var j = 0; j < h; j++) {
         var p = ((y + 22 + j) * a.width + 908 + x) * 4, q = (j * w + x) * 4, r = a.data[p], l = a.data[p + 1], b = a.data[p + 2];
-        if (r + l + b < 370) toi++;
-        o.data[q] = o.data[q + 1] = o.data[q + 2] = Math.max(0, Math.min(1, (Math.hypot(r - 126, l - 97, b - 95) - 25) / 60)) * 255; o.data[q + 3] = 255;
+        if (r + l + b < den) toi++;
+        o.data[q] = o.data[q + 1] = o.data[q + 2] = Math.max(0, Math.min(1, (Math.hypot(r - 126, l - 97, b - 95) - Math.min(25, xa * 0.25)) / Math.min(60, xa * 0.5))) * 255; o.data[q + 3] = 255;
       }
       lien = toi > h * .6 ? lien + 1 : 0; if (lien > 7) che = 1;
     }

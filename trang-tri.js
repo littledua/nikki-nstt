@@ -31,7 +31,7 @@
   document.head.appendChild(st);
   function anh(c, w) { var e = document.createElement('img'); e.alt = ''; e.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + c[0] + '">' + c[1] + '</svg>'); if (c[2]) e.className = c[2]; e.style.width = (c[0].indexOf('-26') === 0 ? w * 1.7 : w) + 'px'; return e; }
   var hop = document.createElement('div'); hop.className = 'xm-tuyet'; hop.setAttribute('aria-hidden', 'true');
-  for (var k = 0; k < 40; k++) {
+  for (var k = 0; k < 16; k++) { /* 40 → 16: người chơi góp ý rơi dày quá, khó đọc (24/12/2026) */
     var e, icon = k % 3 === 0, z;
     if (icon) {
       e = anh(IC[(k / 3 | 0) % IC.length], 18 + Math.random() * 12);
@@ -88,7 +88,17 @@
     var cu = ''; try { cu = localStorage.getItem('nstt.nhac'); } catch (e) {}
     if (cu === '1') document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.xm-nhac') && au.paused) phat(); }, { once: true });
   }
-  st.textContent += '.xm-nhac.xm-bat{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}.xm-ghi{margin:6px 0 0;font-size:.72rem;opacity:.8}@media (max-width:380px){.bnut{gap:5px}.bnut .modebtn{width:36px;height:36px}}';
-  function batDau() { gan(); nhacNen(); }
+  st.textContent += '.xm-nhac.xm-bat{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}.xm-ghi{margin:6px 0 0;font-size:.72rem;opacity:.8}@media (max-width:470px){.bhead .bnut{gap:3px}.bhead .bnut button{width:32px;height:32px;padding:0;justify-content:center}}';
+  /* Nút tắt/bật hiệu ứng rơi cạnh nút nhạc, mặc định bật, nhớ trên máy (24/12/2026) */
+  function nutRoi() {
+    var mode = document.getElementById('modeBtn'), nut = document.createElement('button'); if (!mode || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    function ve() { nut.title = hop.hidden ? 'Bật hiệu ứng rơi' : 'Tắt hiệu ứng rơi'; nut.setAttribute('aria-label', nut.title); nut.classList.toggle('xm-bat', !hop.hidden); }
+    nut.type = 'button'; nut.className = 'modebtn xm-nhac';
+    nut.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>';
+    nut.addEventListener('click', function () { hop.hidden = !hop.hidden; try { localStorage.setItem('nstt.roi', hop.hidden ? '0' : '1'); } catch (e) {} ve(); });
+    try { hop.hidden = localStorage.getItem('nstt.roi') === '0'; } catch (e) {}
+    mode.parentNode.insertBefore(nut, mode); ve();
+  }
+  function batDau() { gan(); nhacNen(); nutRoi(); }
   (document.body ? batDau() : document.addEventListener('DOMContentLoaded', batDau));
 })();
