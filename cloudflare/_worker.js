@@ -48,6 +48,13 @@ async function suaAdmin(req, env) {
   await env.DB.prepare('update do_moi set tt=?2, mon=?3 where khoa=?1').bind(j.khoa, j.tt, j.mon || null).run(); return { ok: true };
 }
 
+/* Góp ý người chơi gửi: web lưu ở Supabase rồi gửi thêm một bản sang đây, cùng mã nên lúc chép không bị trùng */
+async function gopY(req, env) {
+  const j = await docThan(req, 20000), luc = new Date().toISOString(), nd = typeof j.noi_dung === 'string' ? j.noi_dung.trim().slice(0, 3000) : '';
+  if (!UUID.test(j.id) || !nd) throw new Loi(400, 'sai_dang');
+  if ((await env.DB.prepare('select count(*) n from gop_y where tao>=?1').bind(luc.slice(0, 10)).first()).n >= 500) throw new Loi(429, 'nhieu_qua');
+  await env.DB.prepare('insert or ignore into gop_y (id,tao,ten,noi_dung,trang) values (?1,?2,?3,?4,?5)').bind(j.id, luc, chu(j.ten, 60) || null, nd, chu(j.trang, 200)).run(); return { ok: true };
+}
 /* Chép thư góp ý từ Supabase sang (trang quản trị tự gửi khi admin mở) */
 async function chepThu(req, env) {
   const j = await docThan(req, 2000000); if (!Array.isArray(j.thu) || j.thu.length > 200 || j.thu.some(t => !t || !UUID.test(t.id))) throw new Loi(400, 'sai_dang');
@@ -64,7 +71,7 @@ export default {
     const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin' };
     if (NGUON.includes(g)) Object.assign(h, { 'Access-Control-Allow-Origin': g, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Max-Age': '86400' });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
-    const lam = { 'POST /api/do-moi': () => bao(req, env), 'GET /api/do-moi/tra-loi': () => traLoi(url, env),
+    const lam = { 'POST /api/do-moi': () => bao(req, env), 'GET /api/do-moi/tra-loi': () => traLoi(url, env), 'POST /api/gop-y': () => gopY(req, env),
       'GET /api/quan-tri/do-moi': () => phaiAdmin(req).then(() => dsAdmin(env)), 'POST /api/quan-tri/do-moi': () => phaiAdmin(req).then(() => suaAdmin(req, env)),
       'POST /api/quan-tri/thu': () => phaiAdmin(req).then(() => chepThu(req, env)) }[req.method + ' ' + p];
     try { if (!lam) throw new Loi(404, 'khong_co'); return new Response(JSON.stringify(await lam()), { headers: h }); }

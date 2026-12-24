@@ -1864,7 +1864,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function dmDo(noi, ten) { /* mục + tên → mã món, 0 = không rõ đúng 1 món */
     var NHOM = { 'Tóc': [1], 'Đầm': [2], 'Khoác': [3], 'Áo': [4], 'Quần': [5], 'Vớ': [6], 'Giày': [7], 'T.Sức': [8, 17, 18], 'Mặt': [9] }, muc = NHOM[noi.replace('Tủ đồ › ', '')], so = /\(số (\d+)\)\s*$/.exec(ten), q = khongDau(ten.replace(/\(số \d+\)\s*$/, ''));
     if (!q || /^so \d+$/.test(q)) return 0;
-    var ds = Object.keys(KHO.mon).filter(function (k) { var m = KHO.mon[k]; return khongDau(m.ten) === q && (muc ? muc.indexOf(Math.floor(k / 10000)) >= 0 : noi === 'Phối đồ' || m.o === noi) && (!so || k % 1000 === so[1] % 1000); });
+    var ds = Object.keys(KHO.mon).filter(function (k) { var m = KHO.mon[k]; return khongDau(m.ten) === q && (muc ? muc.indexOf(Math.floor(k / 10000)) >= 0 || m.o === ({ 'Khoác': 'Áo khoác', 'Vớ': 'Phụ kiện chân' }[noi.slice(8)] || noi.slice(8)) : noi === 'Phối đồ' || m.o === noi) && (!so || k % 1000 === so[1] % 1000); });
     return ds.length === 1 ? +ds[0] : 0;
   }
   setTimeout(function () {
@@ -1945,7 +1945,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     fetch(SB_URL + '/rest/v1/feedback', {
       method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ id: ma, name: name.slice(0, 60) || null, message: msg.slice(0, 3000), page: (location.hash || '#phoi-do').slice(0, 200) })
-    }).then(function (r) { if (!r.ok) throw new Error(r.status); vaoSb = true; return { success: true }; }).catch(function () { return fetch('https://api.web3forms.com/submit', {
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); vaoSb = true;
+      fetch(CF_URL + '/api/gop-y', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: ma, ten: name.slice(0, 60), noi_dung: msg.slice(0, 3000), trang: (location.hash || '#phoi-do').slice(0, 200) }) }).catch(function () {}); /* bản để tự kiểm thư mới; lỗi thì chờ admin mở Hộp thư chép sang */
+      return { success: true }; }).catch(function () { return fetch('https://api.web3forms.com/submit', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ access_key: GOPY_KEY, subject: 'Góp ý web Nikki Diary' + (name ? ' – ' + name : ''), from_name: name || 'Người xem web', name: name || '(không ghi tên)', message: msg, botcheck: false })
     }).then(function (r) { return r.json(); }); }).then(function (j) {
@@ -5378,7 +5380,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
     if (fs.length > NA_MAX) toast('Mỗi lần tối đa ' + NA_MAX + ' ảnh: web đọc ' + NA_MAX + ' ảnh đầu, còn ' + (fs.length - NA_MAX) + ' ảnh bạn chọn lại ở lần sau nhé'); fs = fs.slice(0, NA_MAX);
     NA.dang = 1; NA.tong = fs.length; naVe0();
-    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224s'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
+    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224t'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
     Promise.all([naMo, new Promise(moDuLieu), new Promise(function doi(ok) { if (honTai && !HON) setTimeout(function () { doi(ok); }, 200); else moHon(ok); })]).then(function () {
       var i = 0, tab = null;
       return (function tiep() {
