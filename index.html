@@ -1320,6 +1320,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .namon { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin: 8px 0 12px; max-height: 420px; overflow: auto; }
 .namon label { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 12px; font-size: .74rem; line-height: 1.25; text-align: center; cursor: pointer; opacity: .6; } .namon label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); opacity: 1; }
 .namon img { width: 52px; height: 52px; object-fit: contain; } .namon input { position: absolute; top: 6px; left: 6px; margin: 0; } .namon .nghi { color: var(--warn); font-weight: 700; }
+.nala { border: 1px dashed var(--warn); background: var(--warn-soft); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; } .nala p { margin: 4px 0 8px; } .nala div { display: flex; align-items: center; gap: 8px; margin: 6px 0; } .nala input[type=text] { flex: 1; min-width: 0; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
 .tdtab button[aria-selected="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
 .dongds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .dong { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 4px 4px 4px 6px; min-height: 58px; }
@@ -3888,8 +3889,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     return '<div class="evyears"><button type="button" data-fbfilter="new" aria-pressed="' + !AD.fbAll + '">Chưa xem (' + unseen + ')</button><button type="button" data-fbfilter="all" aria-pressed="' + AD.fbAll + '">Tất cả (' + AD.fb.length + ')</button>' +
       '<button type="button" data-fbreload="1">↻ Tải lại</button></div>' +
       (list.length ? '<div class="fblist">' + list.map(function (f) {
-        return '<article class="panel fbcard' + (f.seen ? ' seen' : '') + '"><div class="fbhead"><b>' + esc(f.name || '(không ghi tên)') + '</b><span class="muted small">' + adTime(f.created_at) + (f.page ? ' · ' + esc(f.page) : '') + '</span></div>' +
-          '<p class="fbmsg">' + esc(f.message) + '</p>' +
+        return '<article class="panel fbcard' + (f.seen ? ' seen' : '') + '"><div class="fbhead"><b>' + esc(f.name || '(không ghi tên)') + '</b>' + (/^🆕 Đồ mới: /.test(f.message) ? '<span class="evtype">🆕 Đồ mới</span>' : '') + '<span class="muted small">' + adTime(f.created_at) + (f.page ? ' · ' + esc(f.page) : '') + '</span></div>' +
+          '<p class="fbmsg">' + esc(String(f.message).replace(/^🆕 Đồ mới: /, '')) + '</p>' +
           (AD.fbCu ? '' : f.da_sua ? '<div class="fbsua"><b>✓ Đã báo người gửi</b>' + (f.da_sua_luc ? ' <span class="muted small">' + adTime(f.da_sua_luc) + '</span>' : '') + (f.tra_loi ? '<p>' + esc(f.tra_loi) + '</p>' : '') + '<button type="button" class="linkbtn small" data-fbbosua="' + f.id + '">Bỏ đánh dấu</button></div>'
             : AD.fbSua === f.id ? '<div class="fbsua"><label class="adlbl" for="fbTraLoi">Trả lời ngắn (người gửi sẽ thấy trên máy của họ)</label><textarea id="fbTraLoi" rows="2" maxlength="500" placeholder="vd: Đã thêm nút lưu cả bộ, bạn thử lại nha 💛"></textarea>' +
               '<div class="row"><button type="button" class="btn primary" data-fbsualuu="' + f.id + '">Lưu & báo người gửi</button><button type="button" class="btn ghost" data-fbcancel="1">Thôi</button></div></div>' : '') +
@@ -5225,7 +5226,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* Nhập tủ đồ bằng ảnh chụp (bà duyệt 22/12/2026): doc-anh.js đọc số trên thẻ, người chơi xem lại rồi mới thêm; chỉ thêm, không xóa món đã có */
   var NA_MAX = 6; /* bà chốt 23/12/2026: mỗi lần gửi tối đa 6 ảnh */
-  var NA = { anh: [], bo: {}, dang: 0, tong: 0 }, naMo = null; /* anh: [{ ten, kq, mon }]; bo: mã → đổi tick tay */
+  var NA = { anh: [], bo: {}, la: {}, dang: 0, tong: 0 }, naMo = null; /* anh: [{ ten, kq, mon }]; bo: mã → đổi tick tay; la: món web chưa nhận ra */
   $('naTab').addEventListener('click', function (e) {
     var b = e.target.closest('[data-na]'); if (!b) return;
     this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
@@ -5236,6 +5237,36 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var g = {}; NA.anh.forEach(function (a) { (a.mon || []).forEach(function (m) { var chac = m.chac && !!naTen(m.ma); if (!g[m.ma] || chac) g[m.ma] = { ma: m.ma, ten: naTen(m.ma), chac: chac, co: !!(TU && TU.has(m.ma)) }; }); });
     return Object.keys(g).map(function (k) { var x = g[k]; x.chon = !x.co && (NA.bo[k] != null ? NA.bo[k] : x.chac) && !!x.ten; return x; }).sort(function (a, b) { return a.co - b.co || a.chac - b.chac || a.ma - b.ma; });
   }
+  /* Món web chưa nhận ra: gửi vào Hộp thư góp ý (bà duyệt 24/12/2026). NA.la: khóa → { ten, noi, chon, bao }; LS baoMon = khóa đã báo trên máy này */
+  function naLa() {
+    var da = LS.get('baoMon', []), ds = {};
+    function them(ten, noi, che) { var k = noi + '|' + ten, x = ds[k] = NA.la[k] = NA.la[k] || { ten: ten, noi: noi, chon: !che && ten.length > 1 }; x.k = k; x.bao = da.indexOf(k) >= 0; if (x.bao) x.chon = false; }
+    NA.anh.forEach(function (a) {
+      if (a.kq.pd) (a.kq.la || []).forEach(function (t) { them(t.chu.slice(0, 60), a.kq.o || 'Phối đồ', t.che); });
+      else (a.mon || []).forEach(function (m, i) { if (!naTen(m.ma)) them('Số ' + a.kq.the[i].so, 'Tủ đồ › ' + DocAnh.TAB[a.kq.tab]); });
+    });
+    return Object.keys(ds).map(function (k) { return ds[k]; });
+  }
+  function naLaGui() { return naLa().filter(function (x) { return x.chon && x.ten.trim(); }).slice(0, 30); } /* 30 món/thư cho vừa 3000 chữ, dư thì bấm báo lần nữa */
+  function naLaVe() {
+    var ds = naLa(), moi = ds.filter(function (x) { return !x.bao; }), n = naLaGui().length; if (!ds.length) return '';
+    return '<div class="nala">' + (moi.length ? '<b>🆕 ' + moi.length + ' món web chưa nhận ra</b><p class="small">Nếu là đồ mới, bạn xem lại tên cho đúng rồi báo admin. Tên bị nút nổi che thì chụp lại là được.</p>' +
+      moi.map(function (x) { return '<div><input type="checkbox" data-nala="' + esc(x.k) + '" aria-label="Báo món này"' + (x.chon ? ' checked' : '') + '><input type="text" data-nalaten="' + esc(x.k) + '" maxlength="60" aria-label="Tên món" placeholder="Gõ tên món" value="' + esc(x.ten) + '"><span class="muted small">' + esc(x.noi) + '</span></div>'; }).join('') +
+      '<button type="button" class="btn primary" id="naBao"' + (n ? '' : ' disabled') + '>Báo admin thêm ' + n + ' món</button>' : '') +
+      (ds.length > moi.length ? '<p class="small" style="margin:' + (moi.length ? '10px' : '0') + ' 0 0"><b>✅ Đã báo admin ' + (ds.length - moi.length) + ' món.</b> Khi admin xử lý xong, web sẽ báo cho bạn ngay trên máy này.</p>' : '') + '</div>';
+  }
+  function naBao(nut) {
+    var ds = naLaGui(), ma = gyMaMoi(); if (!ds.length) return;
+    nut.disabled = true; nut.textContent = 'Đang gửi…';
+    fetch(SB_URL + '/rest/v1/feedback', {
+      method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ id: ma, name: null, message: '🆕 Đồ mới: web chưa có ' + ds.length + ' món\n' + ds.map(function (x) { return '- ' + x.ten.trim() + ' (' + x.noi + ')'; }).join('\n'), page: '#tu-do' })
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      LS.set('gyMa', LS.get('gyMa', []).concat(ma).slice(-20)); LS.set('baoMon', LS.get('baoMon', []).concat(ds.map(function (x) { return x.k; })).slice(-300));
+      toast('Đã báo admin ' + ds.length + ' món, cảm ơn bạn!');
+    }).catch(function () { toast('Chưa gửi được. Bạn kiểm tra mạng rồi bấm lại nhé.'); }).then(naVe);
+  }
   function naVe() {
     var ds = naGom(), n = ds.filter(function (x) { return x.chon; }).length, co = ds.filter(function (x) { return x.co; }).length, xem = $('naKq').querySelector('.namon'), y = xem ? xem.scrollTop : 0;
     $('naKq').innerHTML = (NA.dang ? '<p class="small" style="margin:10px 0">Đang đọc ảnh ' + NA.dang + '/' + NA.tong + '…' + (NA.pd ? ' Lần đầu đọc màn Phối đồ web tải thêm khoảng 2,5 MB, bạn chờ chút nhé.' : '') + '</p>' : '') +
@@ -5243,7 +5274,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         return '<div class="naanh"><span><b>Ảnh ' + (i + 1) + '</b>' + (a.kq.loi ? '' : a.kq.pd ? ' · Phối đồ' + (a.kq.o ? ' · ' + esc(a.kq.o) : '') : ' · <select data-natab="' + i + '" aria-label="Tab của ảnh ' + (i + 1) + '">' + (a.kq.tab < 0 ? '<option value="-1">Chọn tab…</option>' : '') + DocAnh.TAB.map(function (t, k) { return '<option value="' + k + '"' + (k === a.kq.tab ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>') + '</span>' +
           (a.kq.loi ? '<span class="loi">' + esc(a.kq.loi) + '</span>' : a.kq.pd ? '<span><b class="num">' + a.kq.the.length + '</b> món' + (a.kq.sot ? ', <span class="loi">' + a.kq.sot + ' món không rõ tên</span>' : '') + '</span>' : a.kq.tab < 0 ? '<span class="loi">Chưa rõ tab nào</span>' : '<span><b class="num">' + a.kq.the.length + '</b> thẻ</span>') + '</div>'; }).join('') +
       (ds.length ? '<div class="namon">' + ds.map(function (x) {
-        return '<label><input type="checkbox" data-namon="' + x.ma + '"' + (x.chon || x.co ? ' checked' : '') + (x.co || !x.ten ? ' disabled' : '') + '><img loading="lazy" decoding="async" alt="" src="img/' + x.ma + '.webp" onerror="this.remove()"><span>' + esc(x.ten || 'Mã ' + x.ma) + '</span>' + (x.co ? '<span class="muted">đã có</span>' : !x.ten ? '<span class="nghi">web chưa có</span>' : !x.chac ? '<span class="nghi">? xem lại</span>' : '') + '</label>'; }).join('') + '</div>' : '') +
+        return '<label><input type="checkbox" data-namon="' + x.ma + '"' + (x.chon || x.co ? ' checked' : '') + (x.co || !x.ten ? ' disabled' : '') + '><img loading="lazy" decoding="async" alt="" src="img/' + x.ma + '.webp" onerror="this.remove()"><span>' + esc(x.ten || 'Mã ' + x.ma) + '</span>' + (x.co ? '<span class="muted">đã có</span>' : !x.ten ? '<span class="nghi">web chưa có</span>' : !x.chac ? '<span class="nghi">? xem lại</span>' : '') + '</label>'; }).join('') + '</div>' : '') + (NA.dang ? '' : naLaVe()) +
       (NA.anh.length && !NA.dang ? '<button type="button" class="btn primary" id="naThem"' + (n ? '' : ' disabled') + '>Thêm ' + fmt(n) + ' món vào tủ</button> <button type="button" class="btn ghost" id="naBo">Bỏ hết ảnh</button><p class="muted small" style="margin:8px 0 0">Chỉ thêm, không xóa món đã có trong tủ' + (co ? ' · ' + fmt(co) + ' món đã có sẵn' : '') + '.</p>' : '');
     xem = $('naKq').querySelector('.namon'); if (xem) xem.scrollTop = y;
   }
@@ -5251,7 +5282,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
     if (fs.length > NA_MAX) toast('Mỗi lần tối đa ' + NA_MAX + ' ảnh: web đọc ' + NA_MAX + ' ảnh đầu, còn ' + (fs.length - NA_MAX) + ' ảnh bạn chọn lại ở lần sau nhé'); fs = fs.slice(0, NA_MAX);
     NA.dang = 1; NA.tong = fs.length; naVe0();
-    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224a'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
+    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224b'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
     Promise.all([naMo, new Promise(moDuLieu), new Promise(function doi(ok) { if (honTai && !HON) setTimeout(function () { doi(ok); }, 200); else moHon(ok); })]).then(function () {
       var i = 0, tab = null;
       return (function tiep() {
@@ -5268,15 +5299,21 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   $('naDrop').addEventListener('dragover', function (e) { e.preventDefault(); this.classList.add('over'); });
   $('naDrop').addEventListener('dragleave', function () { this.classList.remove('over'); });
   $('naDrop').addEventListener('drop', function (e) { e.preventDefault(); this.classList.remove('over'); naDoc(e.dataTransfer.files); });
+  $('naKq').addEventListener('input', function (e) { /* không vẽ lại để khỏi mất chỗ đang gõ */
+    var d = e.target.dataset, x = NA.la[d.nala || d.nalaten]; if (!x) return;
+    if (d.nala) x.chon = e.target.checked; else { x.ten = e.target.value; x.chon = !!x.ten.trim(); e.target.previousElementSibling.checked = x.chon; }
+    var n = naLaGui().length; $('naBao').disabled = !n; $('naBao').textContent = 'Báo admin thêm ' + n + ' món';
+  });
   $('naKq').addEventListener('change', function (e) {
     var d = e.target.dataset; if (d.namon) { NA.bo[d.namon] = e.target.checked; naVe(); }
     else if (d.natab) { var a = NA.anh[+d.natab]; a.kq.tab = +e.target.value; DocAnh.mon(a.kq).then(function (m) { a.mon = m; naVe(); }); }
   });
   $('naKq').addEventListener('click', function (e) {
-    if (e.target.id === 'naBo') { NA.anh = []; NA.bo = {}; naVe(); return; }
+    if (e.target.id === 'naBo') { NA.anh = []; NA.bo = {}; NA.la = {}; naVe(); return; }
+    if (e.target.id === 'naBao') { naBao(e.target); return; }
     if (e.target.id !== 'naThem') return;
     var ds = naGom().filter(function (x) { return x.chon; }).map(function (x) { return x.ma; });
-    datTu((TU ? Array.from(TU) : []).concat(ds), true); NA.anh = []; NA.bo = {}; naVe(); veChip(); PD.ov = {}; veTuInfo(); TD.page = 0; veThe(); toast('Đã thêm ' + fmt(ds.length) + ' món vào tủ');
+    datTu((TU ? Array.from(TU) : []).concat(ds), true); if (!naLaGui().length) { NA.anh = []; NA.la = {}; } NA.bo = {}; naVe(); /* còn món chưa báo thì giữ lại */ veChip(); PD.ov = {}; veTuInfo(); TD.page = 0; veThe(); toast('Đã thêm ' + fmt(ds.length) + ' món vào tủ');
   });
 
   route();

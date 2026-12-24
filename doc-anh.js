@@ -173,16 +173,16 @@ var DocAnh = (function () {
     /* tên chỉ hơn kém phần đuôi (vd "-Đỏ") có thể là món khác màu: không coi là chắc */
     return { diem: tot, chac: tot === 1 || (tot >= .9 && tot - nhi >= .1 && q.indexOf(k) && k.indexOf(q)), ds: ds.filter(function (x) { return x.khoa === k; }).map(function (x) { return x.m; }) };
   }
-  /* Các món của ảnh màn Phối đồ: cả ảnh cùng 1 loại đồ nên lấy loại có nhiều tên khớp nhất, rồi tra lại trong loại đó. kq.o = loại đồ, kq.sot = số tên không đọc được */
+  /* Các món của ảnh màn Phối đồ: cả ảnh cùng 1 loại đồ nên lấy loại có nhiều tên khớp nhất, rồi tra lại trong loại đó. kq.o = loại đồ, kq.sot = số tên không đọc được, kq.la = các tên đó [{ chu, che }] */
   function monPd(kq, kho) {
     var ds = Object.keys(kho).map(function (k) { return { khoa: khoa(kho[k].ten), m: kho[k] }; }).filter(function (x) { return x.khoa; });
     return may().then(function (w) { return kq.the.reduce(function (p, t) { return p.then(function () { return w.recognize(t.anh); }).then(function (r) { t.chu = r.data.text.trim(); t.q = khoa(t.chu); }); }, Promise.resolve()); }).then(function () {
-      var phieu = {}, ra = []; kq.sot = 0;
+      var phieu = {}, ra = []; kq.sot = 0; kq.la = [];
       kq.the.forEach(function (t) { var r = traTen(t.q, ds), o = {}; if (r.chac) { r.ds.forEach(function (m) { o[m.o] = 1; }); Object.keys(o).forEach(function (k) { phieu[k] = (phieu[k] || 0) + 1 / Object.keys(o).length; }); } });
       kq.o = Object.keys(phieu).sort(function (a, b) { return phieu[b] - phieu[a]; })[0];
       var cung = kq.o ? ds.filter(function (x) { return x.m.o === kq.o; }) : ds;
       kq.the.forEach(function (t) {
-        var r = traTen(t.q, cung); if (r.diem < .75) { kq.sot++; return; }
+        var r = traTen(t.q, cung); if (r.diem < .75) { kq.sot++; kq.la.push({ chu: t.chu.replace(/\s+/g, ' '), che: !!t.che }); return; }
         r.ds.forEach(function (m) { ra.push({ ma: m.ma, chac: !!r.chac && !!kq.o && !t.che && r.ds.length === 1 }); });
       });
       return ra;
