@@ -1,6 +1,11 @@
 /* Đọc ảnh chụp tủ đồ trong game (Nhập tủ đồ › Ảnh chụp). Chạy trên máy người dùng; chỉ gửi ảnh cắt tên của món đọc chưa rõ cho AI đọc lại, và ảnh cắt của món khi bấm Báo admin.
    Mỗi thẻ có số thứ tự; mã món = gốc của tab + số (Tóc 004 → 10004). Tab được nhận bằng cách so hình thẻ với icon của web.
    Màn Phối đồ (1 cột, có tim và tên, không có mã): đọc tên món bằng Tesseract.js rồi tra tên trong kho. */
+/* Trang mở từ trước (chưa có tab Video) hay báo nhầm "web chưa có": tải lại 1 lần để lấy bản mới, vẫn cũ thì ngừng đọc chứ không báo nhầm */
+if (document.getElementById('naAnh') && !document.getElementById('naVid')) {
+  if (!sessionStorage.getItem('naTaiLai')) { sessionStorage.setItem('naTaiLai', '1'); alert('Web vừa có bản mới. Trang sẽ tải lại, bạn chọn ảnh lại giúp mình nhé!'); location.reload(); }
+  throw new Error('trang cũ');
+}
 var DocAnh = (function () {
   var RONG = 1284, COT = [219, 750], TAM = 459, BUOC = 308.3, NHO_NHAT = 540; /* mọi ảnh đưa về ngang 1284 rồi đọc theo tỉ lệ 2 cột thẻ */
   var TAB = [['Tóc', [10000]], ['Đầm', [20000]], ['Khoác', [30000]], ['Áo', [40000]], ['Quần', [50000]], ['Vớ', [60000]], ['Giày', [70000]], ['T.Sức', [80000, 180000, 170000]], ['Mặt', [90000]], ['Hồn Đom Đóm', [880000]]];
