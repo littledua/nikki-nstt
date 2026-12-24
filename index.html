@@ -799,6 +799,9 @@ body.admin-mode .book::before { display: none; }
 .adset .sthd { margin: 0 0 4px; font-size: 1.05rem; }
 .adset p { margin: 0 0 8px; }
 .adgh { margin: 0; }
+.cfdong { display: grid; grid-template-columns: 8em 1fr; gap: 2px 10px; align-items: center; margin-bottom: 8px; }
+.cfdong progress { width: 100%; accent-color: var(--accent); }
+.cfdong span { grid-column: 2; }
 .adfiles { display: grid; gap: 8px; margin-top: 6px; }
 .adfiles > div { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .efghnote { margin: 10px 0 0; }
@@ -3059,7 +3062,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* Đồ mới người chơi báo (Cloudflare); quyền admin kiểm bằng phiên đăng nhập Supabase */
   function adDm(sua, thu) {
     return AD.sb.auth.getSession().then(function (r) {
-      return fetch(CF_URL + '/api/quan-tri/' + (thu ? 'thu' : 'do-moi'), { method: sua ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + r.data.session.access_token, 'Content-Type': 'application/json' }, body: sua ? JSON.stringify(sua) : undefined });
+      return fetch(CF_URL + '/api/quan-tri/' + (thu === true ? 'thu' : thu || 'do-moi'), { method: sua ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + r.data.session.access_token, 'Content-Type': 'application/json' }, body: sua ? JSON.stringify(sua) : undefined });
     }).then(function (r) { if (!r.ok) throw r.status; return r.json(); });
   }
   /* Chép hết thư góp ý sang Cloudflare (bà dặn 24/12/2026): có thư mới hoặc đổi trạng thái thì chép lại, thư gốc ở Supabase giữ nguyên */
@@ -3491,11 +3494,34 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         '<div><b>Lịch sử lưu</b><span class="muted small">Xem các lần lưu gần đây, hoàn tác lần lưu sai · <button type="button" class="linkbtn" data-cdxem="lich-su">Mở</button></span></div>' +
         '<div><b>Sổ người chơi</b><span class="muted small">Tìm ID, đặt PIN mới khi người chơi quên, xóa sổ · <button type="button" class="linkbtn" data-cdxem="so-tay">Mở</button></span></div>' +
         '<div><b>Phòng chat</b><span class="muted small">Tin bị báo cáo, ẩn/xóa tin, khóa chat ID, từ bị che · <button type="button" class="linkbtn" data-cdxem="chat">Mở</button></span></div></div></section>' +
+      '<section class="panel adset"><h3 class="sthd">Chép sang Cloudflare</h3><p class="muted small">Chỉ là bản sao, web vẫn đọc và ghi ở chỗ cũ. Không chép PIN và mã khôi phục.</p><div id="cfBox">' + cfHtml() + '</div></section>' +
       '<section class="panel adset"><h3 class="sthd">Tệp dữ liệu</h3><div class="adfiles">' +
         '<div><b>su-kien.txt</b><span class="muted small">' + (EV.list ? fmt(EV.list.length) + ' sự kiện' : '…') + ' · ' + gh('su-kien.txt') + '</span></div>' +
         '<div><b>du-doan.txt</b><span class="muted small">' + (DD ? fmt(DD.length) + ' dòng dự đoán' : '…') + ' · ' + gh('du-doan.txt') + '</span></div>' +
         '<div><b>du-lieu.json, cot-truyen.json</b><span class="muted small">Bản dữ liệu ' + esc(BAN) + ' · ' + gh('du-lieu.json') + '</span></div></div></section>' +
       '</div>';
+  }
+  /* Chép sổ, chat, lượt truy cập sang Cloudflare (bà duyệt 24/12/2026): máy chủ chép từng đoạn, ở đây chỉ gọi tiếp và hiện tiến độ. CF.d = số dòng hai bên */
+  var CF = { d: null, tt: {}, dang: '', loi: '' };
+  function cfVe() { var x = $('cfBox'); if (x) x.innerHTML = cfHtml(); }
+  function cfHtml() {
+    if (!CF.d && !CF.loi && !CF.dang) { CF.dang = 'dem'; cfDem().then(function () { CF.dang = ''; cfVe(); }); }
+    return (CF.d ? [['so_tay', 'Sổ người chơi'], ['chat', 'Chat'], ['page_views', 'Lượt truy cập']].map(function (b) {
+      var cu = CF.d.cu[b[0]], moi = CF.d.moi[b[0]], pt = cu ? Math.min(100, Math.floor(moi / cu * 100)) : 100, tt = CF.dang === b[0] ? 'đang chép…' : CF.tt[b[0]] === 'mai' ? 'hôm nay đủ mức, mai chép tiếp' : CF.tt[b[0]] === 'het' ? '✓ xong' : '';
+      return '<div class="cfdong"><b>' + b[1] + '</b><progress max="100" value="' + pt + '" aria-label="' + b[1] + '"></progress><span class="muted small num">' + fmt(Math.min(moi, cu)) + '/' + fmt(cu) + (tt ? ' · ' + tt : '') + '</span></div>';
+    }).join('') : '') + (CF.loi ? '<p class="note">' + esc(CF.loi) + '</p>' : '') +
+      '<div class="row"><button type="button" class="btn" data-cfchep="1"' + (CF.dang ? ' disabled' : '') + '>' + (CF.dang === 'dem' ? 'Đang đếm…' : CF.dang ? 'Đang chép, đừng đóng trang' : 'Chép tiếp') + '</button></div>';
+  }
+  function cfGoi(bang) { return adDm({ bang: bang }, 'chep'); }
+  function cfLoi(e) { CF.loi = e === 409 ? 'Chưa chạy file SQL 09-chep-sang-cloudflare.sql trong Supabase.' : e === 507 ? 'Kho Cloudflare gần đầy nên đã dừng chép.' : 'Chưa chép được (' + (e && e.message || e) + '). Bấm Chép tiếp để thử lại, phần đã chép vẫn giữ.'; }
+  function cfDem() { return cfGoi('dem').then(function (j) { CF.d = j; CF.loi = ''; }, cfLoi); }
+  function cfChep() {
+    if (CF.dang) return; CF.loi = ''; CF.tt = {};
+    function bang(b) {
+      CF.dang = b; cfVe();
+      return cfGoi(b).then(function (j) { if (CF.d && j.n) CF.d.moi[b] = Math.min(CF.d.cu[b], CF.d.moi[b] + j.n); if (j.mai || j.het) { CF.tt[b] = j.mai ? 'mai' : 'het'; return; } return bang(b); });
+    }
+    return bang('so_tay').then(function () { return bang('chat'); }).then(function () { return bang('page_views'); }).then(cfDem, cfLoi).then(function () { CF.dang = ''; cfVe(); });
   }
   /* Tab "Thêm sự kiện" trong admin: dùng lại khung soạn sự kiện; cần danh sách sự kiện để gợi ý tên */
   function adSuKien() {
@@ -4229,6 +4255,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var d = b.dataset;
     if (d.adout) { AD.sb.auth.signOut().then(function () { AD.user = null; AD.admin = false; AD.fb = null; AD.st = null; AD.st7 = null; adRender(); }); return; }
     if (d.adtab) { AD.tab = d.adtab; if (AD.tab !== 'cai-dat') AD.cdXem = null; LS.set('adTab', AD.tab); adRender(); window.scrollTo(0, 0); return; }
+    if (d.cfchep) { cfChep(); return; }
     if (d.adsub) { AD.skSub = d.adsub; adRender(); return; }
     if (d.cdxem !== undefined) { if (d.adgo) { AD.tab = d.adgo; LS.set('adTab', AD.tab); } AD.cdXem = d.cdxem || null; adRender(); window.scrollTo(0, 0); return; }
     if (d.tvtai) { TV.ds = null; adRender(); return; }
