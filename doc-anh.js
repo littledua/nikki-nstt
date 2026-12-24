@@ -81,7 +81,7 @@ var DocAnh = (function () {
     });
   }
   function docSo(a, t) {
-    var ds = chuSo(a, t); if (ds.length < 3 || ds.length > 5) return 0;
+    var ds = chuSo(a, t); if (ds.length < 3 || ds.length > 5) return null; /* null = không ra số; 0 = số 000 (vd 32000) */
     return +ds.map(function (v) {
       var tot = 0, min = 1e9; MAU.forEach(function (m, so) { var e = 0; for (var i = 0; i < 217; i++) e += (m[i] - v[i]) * (m[i] - v[i]); if (e < min) { min = e; tot = so; } }); return tot;
     }).join('');
@@ -146,7 +146,7 @@ var DocAnh = (function () {
       if (i.naturalWidth > i.naturalHeight) return { loi: 'Cần ảnh chụp màn hình dọc' };
       if (i.naturalWidth < NHO_NHAT) return { loi: 'Ảnh quá nhỏ, dùng ảnh gốc' };
       var a = ve(i, RONG, Math.round(i.naturalHeight * RONG / i.naturalWidth));
-      function doThe() { return timThe(a).map(function (t) { t.so = docSo(a, t); return t; }).filter(function (t) { return t.so; }); }
+      function doThe() { return timThe(a).map(function (t) { t.so = docSo(a, t); return t; }).filter(function (t) { return t.so != null; }); }
       var goc = a, the; a = chinhKhung(i, a) || a; the = doThe(); if (!the.length) { a = goc; the = doThe(); }
       if (the.length && lechKhung(a, the)) return { loi: 'Ảnh bị cắt hai bên, bạn chụp nguyên màn hình nhé' };
       if (!the.length) { the = timTim(a).map(function (y) { var t = anhTen(a, y); t.hinh = cat(a, 908, y - 271, 376); return t; }); return the.length ? { pd: true, tab: -1, the: the } : { loi: 'Không thấy thẻ món nào' }; }
@@ -177,11 +177,13 @@ var DocAnh = (function () {
       if (dung !== kq.tab) { kq.tab = dung; return mon(kq).then(function (d) { ds = d; return ten; }); }
       return ten;
     }).then(function (ten) { ds.forEach(function (m, i) { var t = kq.the[i];
-      var q = khoa(t.chu), gan = { diem: 0 }, tr = traTen(q, ten);
-      ten.forEach(function (x) { if (x.m.ma % 1000 === t.so % 1000) { var d = giong(q, x.khoa); if (d > gan.diem) gan = { diem: d, ma: x.m.ma }; } });
+      var q = khoa(t.chu), gan = { diem: 0 }, tr = traTen(q, ten), dai;
+      function cut(x) { return q.length > 7 && x.khoa.indexOf(q) === 0; } /* tên dài bị thẻ cắt đuôi */
+      ten.forEach(function (x) { if (x.m.ma % 1000 === t.so % 1000) { var d = Math.max(giong(q, x.khoa), cut(x) ? .8 : 0); if (d > gan.diem) gan = { diem: d, ma: x.m.ma }; } });
       m.chu = t.chu; m.ro = t.ro;
       if (gan.diem >= .6) { m.ma = gan.ma; m.chac = gan.diem >= .75; }
       else if (tr.diem >= .9 && tr.ds.length === 1 && lech(tr.ds[0].ma, t.so) < 2) { m.ma = tr.ds[0].ma; m.chac = tr.diem === 1; }
+      else if (tr.diem < 1 && (dai = ten.filter(function (x) { return cut(x) && lech(x.m.ma, t.so) < 2; })).length === 1) { m.ma = dai[0].m.ma; m.chac = false; }
       else if (t.ro && q.length > 3 && tr.diem < .999) { m.ma = 0; m.cac = []; return; }
       else { if (tr.diem >= .75) m.ma = tr.ds[0].ma; m.chac = false; }
       m.cac = [m.ma];
