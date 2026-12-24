@@ -21,3 +21,9 @@ create index if not exists do_moi_bao_luc on do_moi_bao (luc);
 create table if not exists gop_y (id text primary key, tao text not null, ten text, noi_dung text not null, trang text, da_xem integer not null default 0, da_sua integer not null default 0, tra_loi text, da_sua_luc text);
 create table if not exists cau_hinh (k text primary key, v text not null);
 insert or ignore into cau_hinh values ('muoi', lower(hex(randomblob(16))));
+-- Bản chép từ Supabase (24/12/2026), chưa dùng cho người chơi. Không có PIN và mã khôi phục. page_views chưa có chỉ mục để đỡ tốn lượt ghi
+create table if not exists so_tay (ma text primary key, du_lieu text, quan_tri integer not null default 0, tao_luc text not null, sua_luc text not null) without rowid;
+create table if not exists chat (id integer primary key, ma text not null, noi_dung text not null, tao_luc text not null, an integer not null default 0, bao_cao integer not null default 0);
+create table if not exists chat_cam (ma text primary key, ly_do text, luc text not null) without rowid;
+create table if not exists chat_tu (tu text primary key) without rowid;
+create table if not exists page_views (id integer primary key, visitor text, path text, loai text, chi_tiet text, thiet_bi text, nguon text, created_at text not null);
