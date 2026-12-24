@@ -2,7 +2,7 @@
    Mỗi thẻ có số thứ tự; mã món = gốc của tab + số (Tóc 004 → 10004). Tab được nhận bằng cách so hình thẻ với icon của web.
    Màn Phối đồ (1 cột, có tim và tên, không có mã): đọc tên món bằng Tesseract.js rồi tra tên trong kho. */
 var DocAnh = (function () {
-  var RONG = 1284, COT = [219, 750], BUOC = 308.3, NHO_NHAT = 750; /* mọi ảnh đưa về ngang 1284 rồi đọc theo tỉ lệ 2 cột thẻ */
+  var RONG = 1284, COT = [219, 750], TAM = 459, BUOC = 308.3, NHO_NHAT = 750; /* mọi ảnh đưa về ngang 1284 rồi đọc theo tỉ lệ 2 cột thẻ */
   var TAB = [['Tóc', [10000]], ['Đầm', [20000]], ['Khoác', [30000]], ['Áo', [40000]], ['Quần', [50000]], ['Vớ', [60000]], ['Giày', [70000]], ['T.Sức', [80000, 180000, 170000]], ['Mặt', [90000]], ['Hồn Đom Đóm', [880000]]];
   var MAU = ['668beghgda8669dfhgggggb87ciihedfijfb9ekgca9aeihebgke8666bfihdgjc66669ejiehic66669djjfhib66668cijghib66668cijgiib66668biifijc66668ciiehkc66669dhhdhkd7666aehgbgle8666bghe9ekhc878digc7ciigcbcgjea69dhkjjjigb7679dhhihfc86 8.4',
     '77789bdfffed9aabdfhjjhgfdddeghjkkiggefffgikkkihgcccdegijjigg7778acgiiigg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568behihgf55568adghgff 4.3',
@@ -113,6 +113,30 @@ var DocAnh = (function () {
     return may().then(function (w) { return YMUC.slice().reduce(function (p, y) { return p.then(function (n) { return n >= 0 ? n : w.recognize(tenMuc(a, y)).then(function (r) { var q = khoa(r.data.text), k = q === 'hon' ? 9 : TAB.findIndex(function (t) { return khoa(t[0]) === q; }); if (k >= 0) YMUC.unshift(YMUC.splice(YMUC.indexOf(y), 1)[0]); return k; }); }); }, Promise.resolve(-1)); }).catch(function () { return -1; });
   }
 
+  /* Đầu thanh tên luôn có viền hồng; đa số thẻ không thấy viền = đang đọc lệch khung */
+  function lechKhung(a, the) { return the.filter(function (t) { for (var x = t.x - 8; x < t.x + 7; x++) if (a.data[(t.y * a.width + x) * 4] < 246) return true; }).length * 2 < the.length; }
+  /* Máy khác tỉ lệ hoặc ảnh cắt hai bên: hai thanh tên cạnh nhau rộng bằng nhau, tâm cách nhau 531 → biết độ phóng và độ lệch, vẽ lại cho khớp COT; null = đã khớp sẵn hoặc không dò được */
+  function chinhKhung(i, a) {
+    var W = a.width, d = a.data, cap = [];
+    for (var y = 0; y < a.height; y += 2) {
+      var ds = [], dau = -1;
+      for (var x = 0; x <= W; x++) {
+        var p = (y * W + x) * 4, l = d[p] - d[p + 2];
+        if (x < W && d[p] > 248 && d[p + 1] > 240 && l >= 3 && l <= 30) { if (dau < 0) dau = x; }
+        else if (dau >= 0) { if (x - dau > 200) ds.push([(x + dau) / 2, x - dau]); dau = -1; }
+      }
+      ds.forEach(function (t, k) { ds.slice(k + 1).forEach(function (u) { var g = u[0] - t[0]; if (Math.abs(u[1] - t[1]) < 9 && t[1] > g * .6 && t[1] < g * .92) cap.push([g, t[0]]); }); });
+    }
+    var tot = []; cap.forEach(function (c) { var n = cap.filter(function (e) { return Math.abs(e[0] - c[0]) < 5 && Math.abs(e[1] - c[1]) < 7; }); if (n.length > tot.length) tot = n; });
+    if (tot.length < 6) return null;
+    function tb(k) { return tot.reduce(function (t, c) { return t + c[k]; }, 0) / tot.length; }
+    var s = tb(0) / 531, lech = TAM - tb(1) / s;
+    if (Math.abs(s - 1) < .012 && Math.abs(tb(1) - TAM) < 7) return null;
+    var c = document.createElement('canvas'), h = Math.round(a.height / s), v; c.width = RONG; c.height = h; v = c.getContext('2d', { willReadFrequently: true });
+    v.fillStyle = '#fff'; v.fillRect(0, 0, RONG, h); v.imageSmoothingQuality = 'high'; v.drawImage(i, lech, 0, W / s, h);
+    return v.getImageData(0, 0, RONG, h);
+  }
+
   /* Đọc 1 ảnh → { loi } hoặc { tab, the: [{ so, van }] }; tabDoan = tab của ảnh trước, thử trước cho nhanh */
   function doc(f, tabDoan) {
     var u = URL.createObjectURL(f);
@@ -122,7 +146,9 @@ var DocAnh = (function () {
       if (i.naturalWidth > i.naturalHeight) return { loi: 'Cần ảnh chụp màn hình dọc' };
       if (i.naturalWidth < NHO_NHAT) return { loi: 'Ảnh quá nhỏ, dùng ảnh gốc' };
       var a = ve(i, RONG, Math.round(i.naturalHeight * RONG / i.naturalWidth));
-      var the = timThe(a).map(function (t) { t.so = docSo(a, t); return t; }).filter(function (t) { return t.so; });
+      function doThe() { return timThe(a).map(function (t) { t.so = docSo(a, t); return t; }).filter(function (t) { return t.so; }); }
+      var goc = a, the; a = chinhKhung(i, a) || a; the = doThe(); if (!the.length) { a = goc; the = doThe(); }
+      if (the.length && lechKhung(a, the)) return { loi: 'Ảnh bị cắt hai bên, bạn chụp nguyên màn hình nhé' };
       if (!the.length) { the = timTim(a).map(function (y) { var t = anhTen(a, y); t.hinh = cat(a, 908, y - 271, 376); return t; }); return the.length ? { pd: true, tab: -1, the: the } : { loi: 'Không thấy thẻ món nào' }; }
       the.forEach(function (t) { t.hinh = cat(a, t.x, t.y - 45, 300); t.anh = anhThe(a, t); t.van = t.y + 58 + 135 <= a.height ? vanThe(a, t) : null; });
       var mau = the.filter(function (t) { return t.van; }).slice(0, 3); /* 3 thẻ đủ nhận tab, đỡ tải icon */
@@ -138,19 +164,28 @@ var DocAnh = (function () {
     g.putImageData(o, 0, 0); to.width = w * 2 + 40; to.height = h * 2 + 40; g = to.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, to.width, to.height); g.imageSmoothingQuality = 'high'; g.drawImage(c, 20, 20, w * 2, h * 2); return to;
   }
   /* Nhận món theo TÊN trên thẻ, không tin riêng con số: game chỉ hiện 3 số cuối (mã 72792 hiện 792), hình các món lại giống nhau.
-     Tên khớp + trùng 3 số cuối mới là chắc; trùng hẳn tên mà lệch 1 chữ số (máy đọc nhầm số) cũng chắc; lệch nhiều hơn thì để người chơi xem lại. Tên đọc rõ mà không khớp: ma = 0, cac = [] để báo admin; ro = đọc tên rõ */
+     Tên khớp + trùng 3 số cuối mới là chắc; trùng hẳn tên mà số lệch 1 chữ số (máy đọc nhầm số) cũng chắc, tên gần khớp thì để người chơi xem lại; lệch nhiều hơn thì để người chơi xem lại. Tên đọc rõ mà không khớp: ma = 0, cac = [] để báo admin; ro = đọc tên rõ */
   function lech(x, y) { var n = 0; for (var i = 0; i < 3; i++) { if (x % 10 !== y % 10) n++; x = Math.floor(x / 10); y = Math.floor(y / 10); } return n; } /* số chữ số khác nhau trong 3 số cuối */
   function traThe(kq, ds, kho) {
-    var goc = TAB[kq.tab][1], ten = Object.keys(kho).filter(function (k) { return goc.some(function (g) { return +k > g && +k < g + 10000; }); }).map(function (k) { return { khoa: khoa(kho[k].ten), m: kho[k] }; }).filter(function (x) { return x.khoa; });
-    return may().then(function (w) { return ds.reduce(function (p, m, i) { var t = kq.the[i]; return p.then(function () { return t.chu != null ? 0 : w.recognize(t.anh).then(function (r) { t.chu = r.data.text.replace(/\s+/g, ' ').trim(); t.ro = r.data.confidence >= 70; }); }).then(function () {
+    function cua(k) { return Object.keys(kho).filter(function (ma) { return TAB[k][1].some(function (g) { return +ma > g && +ma < g + 10000; }); }).map(function (ma) { return { khoa: khoa(kho[ma].ten), m: kho[ma] }; }).filter(function (x) { return x.khoa; }); }
+    /* số thẻ khớp hẳn tên + số trong 1 mục */
+    function khop(ten) { return kq.the.filter(function (t) { var q = khoa(t.chu); return ten.some(function (x) { return x.khoa === q && x.m.ma % 1000 === t.so % 1000; }); }).length; }
+    return may().then(function (w) { return kq.the.reduce(function (p, t) { return p.then(function () { return t.chu != null ? 0 : w.recognize(t.anh).then(function (r) { t.chu = r.data.text.replace(/\s+/g, ' ').trim(); t.ro = r.data.confidence >= 70; }); }); }, Promise.resolve()); }).then(function () {
+      /* mục đoán bằng hình có thể sai (ảnh bị cắt mất ô mục): tên + số khớp mục khác nhiều hơn hẳn thì theo mục đó */
+      var ten = cua(kq.tab), n = khop(ten), dung = kq.tab;
+      if (n * 2 < kq.the.length) TAB.forEach(function (_, k) { var v = k === kq.tab ? [] : cua(k), c = khop(v); if (c > n + 1) { n = c; dung = k; ten = v; } });
+      if (dung !== kq.tab) { kq.tab = dung; return mon(kq).then(function (d) { ds = d; return ten; }); }
+      return ten;
+    }).then(function (ten) { ds.forEach(function (m, i) { var t = kq.the[i];
       var q = khoa(t.chu), gan = { diem: 0 }, tr = traTen(q, ten);
       ten.forEach(function (x) { if (x.m.ma % 1000 === t.so % 1000) { var d = giong(q, x.khoa); if (d > gan.diem) gan = { diem: d, ma: x.m.ma }; } });
       m.chu = t.chu; m.ro = t.ro;
       if (gan.diem >= .6) { m.ma = gan.ma; m.chac = gan.diem >= .75; }
+      else if (tr.diem >= .9 && tr.ds.length === 1 && lech(tr.ds[0].ma, t.so) < 2) { m.ma = tr.ds[0].ma; m.chac = tr.diem === 1; }
       else if (t.ro && q.length > 3 && tr.diem < .999) { m.ma = 0; m.cac = []; return; }
-      else { if (tr.diem >= .75) m.ma = tr.ds[0].ma; m.chac = tr.diem === 1 && tr.ds.length === 1 && lech(m.ma, t.so) < 2; }
+      else { if (tr.diem >= .75) m.ma = tr.ds[0].ma; m.chac = false; }
       m.cac = [m.ma];
-    }); }, Promise.resolve()); }).then(function () { return ds; });
+    }); return ds; });
   }
   /* Các món của ảnh theo tab đã chọn: [{ ma, chac }]; món web chưa có icon thì tin con số, trừ T.Sức (số có nhiều cách ra mã) */
   function mon(kq) { return kq.tab < 0 ? Promise.resolve([]) : Promise.all(kq.the.map(function (t) { return maTot(t, TAB[kq.tab][1]).then(function (r) { return { ma: r.ma, cac: TAB[kq.tab][1].map(function (g) { return g + t.so; }), chac: r.diem == null ? TAB[kq.tab][1].length === 1 : r.diem >= NGHI }; }); })); }
@@ -221,5 +256,5 @@ var DocAnh = (function () {
       return ra;
     });
   }
-  return { monPd: monPd, traThe: traThe, xong: xong, TAB: TAB.map(function (t) { return t[0]; }), doc: doc, mon: mon, _: { ve: ve, mo: mo, timThe: timThe, chuSo: chuSo, mucAnh: mucAnh } };
+  return { monPd: monPd, traThe: traThe, xong: xong, TAB: TAB.map(function (t) { return t[0]; }), doc: doc, mon: mon, _: { ve: ve, mo: mo, timThe: timThe, chuSo: chuSo, mucAnh: mucAnh, chinhKhung: chinhKhung } };
 })();

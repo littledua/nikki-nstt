@@ -1159,7 +1159,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .fbsua { margin: 8px 0; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; background: var(--sunk); display: grid; gap: 6px; }
 .fbsua p { margin: 0; } .fbsua textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; }
 .gybao { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; width: min(92vw, 420px); background: var(--surface); border: 2px solid var(--accent); border-radius: 16px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: grid; gap: 6px; }
-.gybao p { margin: 0; font-size: .92rem; } .gybao .btn { justify-self: end; }
+.gybao p { margin: 0; font-size: .92rem; } .dmdo { display: grid; gap: 6px; max-height: 34vh; overflow-y: auto; } .dmdo:empty { display: none; } .dmdo > span { display: flex; align-items: center; gap: 10px; font-size: .92rem; } .dmdo .pic { flex: none; width: 48px; height: 48px; } .gybao .btn { justify-self: end; }
 .kcng .kcphu { grid-row: 3; grid-column: 2 / 4; display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); }
 .kcng .kcphu input { flex: 1; min-height: 34px; } .kcng .kcphu { white-space: nowrap; } .kcng .kcbc { grid-row: 2; grid-column: 3; font-size: .85rem; color: var(--muted); }
 .kcx { border: 0; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 4px; }
@@ -1857,17 +1857,42 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       }).catch(function () {});
   }
   setTimeout(gyKiemTra, 1500);
-  /* Đồ mới đã báo: món nào admin đã thêm thì báo lại 1 lần (dmXem = các món đã xem) */
+  /* Đồ đã báo (bà dặn 24/12/2026): mỗi máy có 1 mã NK-xxxxx, không cần mở sổ. Món web có rồi thì tự vào tủ trên máy người báo: món admin bấm đẩy (Cloudflare trả mã món),
+     và món từng báo mà bản dữ liệu mới đã có đúng mục + tên. dmXem = món đã báo tin (tên, hoặc 'm' + mã), bỏ ra khỏi tủ rồi thì không tự thêm lại */
+  function mayMa() { var m = LS.get('dmMay', ''); if (!m) { m = gyMaMoi(); LS.set('dmMay', m); } return m; }
+  function maNK(m) { return 'NK-' + m.slice(0, 5).toUpperCase(); }
+  function dmDo(noi, ten) { /* mục + tên → mã món, 0 = không rõ đúng 1 món */
+    var NHOM = { 'Tóc': [1], 'Đầm': [2], 'Khoác': [3], 'Áo': [4], 'Quần': [5], 'Vớ': [6], 'Giày': [7], 'T.Sức': [8, 17, 18], 'Mặt': [9] }, muc = NHOM[noi.replace('Tủ đồ › ', '')], so = /\(số (\d+)\)\s*$/.exec(ten), q = khongDau(ten.replace(/\(số \d+\)\s*$/, ''));
+    if (!q || /^so \d+$/.test(q)) return 0;
+    var ds = Object.keys(KHO.mon).filter(function (k) { var m = KHO.mon[k]; return khongDau(m.ten) === q && (muc ? muc.indexOf(Math.floor(k / 10000)) >= 0 : noi === 'Phối đồ' || m.o === noi) && (!so || k % 1000 === so[1] % 1000); });
+    return ds.length === 1 ? +ds[0] : 0;
+  }
   setTimeout(function () {
-    var ma = LS.get('dmMa', []); if (!ma.length || document.body.classList.contains('admin-mode')) return;
-    fetch(CF_URL + '/api/do-moi/tra-loi?ma=' + ma.join()).then(function (r) { return r.ok ? r.json() : []; }).then(function (ds) {
-      var xem = LS.get('dmXem', []), ten = ds.map(function (x) { return x.ten; }).filter(function (t, i, a) { return a.indexOf(t) === i && xem.indexOf(t) < 0; }); if (!ten.length || document.querySelector('.gybao')) return;
-      var box = document.createElement('div'); box.className = 'gybao'; box.setAttribute('role', 'status');
-      box.innerHTML = '<b>🆕 Món bạn báo đã có trên web</b><p>' + ten.map(esc).join(', ') + '</p><button type="button" class="btn primary">Đã xem</button>';
-      box.querySelector('button').addEventListener('click', function () { LS.set('dmXem', xem.concat(ten).slice(-300)); box.remove(); });
-      document.body.appendChild(box);
-    }).catch(function () {});
+    var ma = LS.get('dmMa', []), cu = LS.get('dmBan', '') === BAN ? [] : LS.get('baoMon', []); if (!ma.length && !cu.length || document.body.classList.contains('admin-mode')) return;
+    (ma.length ? fetch(CF_URL + '/api/do-moi/tra-loi?ma=' + ma.join()).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }) : Promise.resolve([])).then(function (ds) {
+      ds = ds.filter(function (x) { return LS.get('dmXem', []).indexOf(x.mon ? 'm' + x.mon : x.ten) < 0; });
+      if (ds.length || cu.length) moDuLieu(function () { dmVe(ds, cu); });
+    });
   }, 2000);
+  function dmVe(ds, cu) {
+    if (document.querySelector('.gybao, dialog[open]') || ST.busy) { setTimeout(function () { dmVe(ds, cu); }, 2000); return; }
+    stKeo().then(function (ok) { if (ST.ma && !ok) return; /* sổ chưa đồng bộ được: để lần mở sau */
+      var xem = LS.get('dmXem', []), ten = [], them = [];
+      ds.forEach(function (x) { if (!x.mon) ten.push(x.ten); else if (KHO.mon[x.mon]) them.push(x.mon); });
+      cu.forEach(function (k) { var v = k.indexOf('|'), m = dmDo(k.slice(0, v), k.slice(v + 1)); if (m) them.push(m); });
+      function rieng(x, i, a) { return a.indexOf(x) === i; }
+      them = them.filter(rieng).filter(function (m) { return xem.indexOf('m' + m) < 0; }); ten = ten.filter(rieng);
+      LS.set('dmXem', xem.concat(ten, them.map(function (m) { return 'm' + m; })).slice(-600)); LS.set('dmBan', BAN);
+      them = them.filter(function (m) { return !TU || !TU.has(m); }); if (!them.length && !ten.length) return;
+      function luu(tu) { datTu(tu, true); veChip(); PD.ov = {}; veTuInfo(); if (!$('view-tu-do').hidden) veThe(); }
+      if (them.length) luu((TU ? Array.from(TU) : []).concat(them));
+      var box = document.createElement('div'); box.className = 'gybao'; box.setAttribute('role', 'status');
+      box.innerHTML = '<b>' + (them.length ? '🎁 Đã thêm ' + fmt(them.length) + ' món vào tủ của bạn' : '🆕 Món bạn báo đã có trên web') + '</b><div class="dmdo">' + them.map(function (m) { return '<span>' + hinh(m) + esc(KHO.mon[m].ten) + '</span>'; }).join('') + '</div>' + (ten.length ? '<p>' + (them.length ? 'Đã có trên web: ' : '') + ten.map(esc).join(', ') + '</p>' : '') +
+        '<div style="display:flex;gap:8px;justify-content:flex-end">' + (them.length ? '<button type="button" class="btn">Bỏ ra khỏi tủ</button>' : '') + '<button type="button" class="btn primary">Đã xem</button></div>';
+      box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (!b.classList.contains('primary')) { luu(Array.from(TU).filter(function (m) { return them.indexOf(m) < 0; })); toast('Đã bỏ ' + fmt(them.length) + ' món ra khỏi tủ'); } box.remove(); });
+      document.body.appendChild(box);
+    });
+  }
   /* Thông báo mở lại Khu Thi Đấu: mỗi máy hiện 1 lần, tới hết 31/12/2026 (bà dặn 19/12/2026) */
   function tbKtd() {
     if (LS.get('tbKtd', 0) || document.body.classList.contains('admin-mode') || Date.now() > new Date(2026, 11, 31, 23, 59).getTime()) return;
@@ -3032,13 +3057,17 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     }).catch(function () { toast('Chưa chép được thư sang Cloudflare, lần sau mở web chép lại.'); });
   }
   function laDm(f) { return /^🆕 Đồ mới: /.test(f.message); } /* thư báo đồ mới kiểu cũ (chỉ có chữ) */
+  function dmTen(m) { return !KHO || !m ? 'điền mã thì món tự vào tủ người báo' : KHO.mon[m] ? '✓ ' + esc(KHO.mon[m].ten) + ' · ' + esc(KHO.mon[m].o) : 'web chưa có mã này'; }
+  document.addEventListener('input', function (e) { if (e.target.dataset.dmmon) e.target.closest('p').querySelector('span').innerHTML = dmTen(+e.target.value.trim()); });
   function dmHtml() {
+    if (!KHO && (AD.dm || []).some(function (x) { return !x.tt; })) moDuLieu(function () { if (AD.fbDm) adRender(); });
     var moi = (AD.dm || []).filter(function (x) { return !x.tt; }), xong = (AD.dm || []).filter(function (x) { return x.tt; }), cu = AD.fb.filter(function (f) { return laDm(f) && !f.seen; });
     function hang(x) {
-      return '<div class="dmrow">' + (x.anh ? '<img alt="" src="' + esc(x.anh) + '">' : '<span class="dmtrong"></span>') + '<div><b>' + esc(x.ten) + '</b><p class="muted small">' + esc(x.noi) + ' · ' + x.lan + ' người báo' + (x.ai_bao ? ': <b>' + esc(x.ai_bao.replace(/,/g, ', ')) + '</b>' : '') + (x.tt ? ' · ' + (x.tt === 1 ? '✓ đã thêm' : 'đã bỏ qua') : '') + '</p><div class="row">' +
-        (x.tt ? '<button type="button" class="btn ghost" data-dmtt="0" data-dmk="' + esc(x.khoa) + '">Mở lại</button>' : '<button type="button" class="btn primary" data-dmtt="1" data-dmk="' + esc(x.khoa) + '">🛠 Đã thêm</button><button type="button" class="btn" data-dmtt="2" data-dmk="' + esc(x.khoa) + '">Bỏ qua</button>') + '</div></div></div>';
+      var m = x.mon || (KHO ? dmDo(x.noi, x.ten) : 0);
+      return '<div class="dmrow">' + (x.anh ? '<img alt="" src="' + esc(x.anh) + '">' : '<span class="dmtrong"></span>') + '<div><b>' + esc(x.ten) + '</b><p class="muted small">' + esc(x.noi) + ' · ' + x.lan + ' người báo' + (x.ai_bao ? ': <b>' + esc(x.ai_bao.replace(/,/g, ', ')) + '</b>' : '') + (x.tt ? ' · ' + (x.tt === 1 ? '✓ đã thêm' : 'đã bỏ qua') : '') + '</p>' + (x.tt ? '' : '<p class="small"><label>Mã món trên web <input type="text" inputmode="numeric" data-dmmon="' + esc(x.khoa) + '" value="' + (m || '') + '" placeholder="vd 72792" style="width:7.5em"></label> <span class="muted">' + dmTen(m) + '</span></p>') + '<div class="row">' +
+        (x.tt ? '<button type="button" class="btn ghost" data-dmtt="0" data-dmk="' + esc(x.khoa) + '">Mở lại</button>' : '<button type="button" class="btn primary" data-dmtt="1" data-dmk="' + esc(x.khoa) + '">🎁 Đẩy vào tủ ' + x.lan + ' người</button><button type="button" class="btn" data-dmtt="2" data-dmk="' + esc(x.khoa) + '">Bỏ qua</button>') + '</div></div></div>';
     }
-    return (!AD.dm ? '<div class="note">Chưa tải được danh sách đồ mới, bạn bấm ↻ Tải lại nhé.</div>' : moi.length ? '<div class="panel">' + moi.map(hang).join('') + '</div>' : '<div class="empty"><b>Không có đồ mới cần thêm</b>Bấm "Đã thêm" thì người báo sẽ nhận tin trên máy của họ.</div>') +
+    return (!AD.dm ? '<div class="note">Chưa tải được danh sách đồ mới, bạn bấm ↻ Tải lại nhé.</div>' : moi.length ? '<div class="panel">' + moi.map(hang).join('') + '</div>' : '<div class="empty"><b>Không có đồ mới cần thêm</b>Bấm "Đẩy vào tủ" thì món tự vào tủ của người báo.</div>') +
       (cu.length ? '<details class="panel"><summary><b>Thư cũ chưa có ảnh (' + cu.length + ')</b></summary><p><button type="button" class="btn" data-dmcu="1">✓ Đánh dấu đã xem hết</button> <button type="button" class="btn" data-dmchep="1">📋 Chép hết</button></p>' + cu.map(function (f) { return '<p class="fbmsg small">' + adTime(f.created_at) + '\n' + esc(f.message.replace(/^🆕 Đồ mới: /, '')) + '</p>'; }).join('') + '</details>' : '') +
       (xong.length ? '<details class="panel"><summary><b>Đã xử lý (' + xong.length + ')</b></summary>' + xong.map(hang).join('') + '</details>' : '');
   }
@@ -4215,7 +4244,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (d.fbsua) { AD.fbSua = d.fbsua; adRender(); if ($('fbTraLoi')) $('fbTraLoi').focus(); return; }
     var act = null;
     if (d.dmchep) { navigator.clipboard.writeText(AD.fb.filter(function (f) { return laDm(f) && !f.seen; }).map(function (f) { return f.message; }).join('\n')).then(function () { toast('Đã chép ' + b.closest('details').querySelectorAll('.fbmsg').length + ' thư'); }, function () { toast('Máy không cho chép, bạn bôi đen rồi chép tay nhé'); }); return; }
-    if (d.dmtt) act = adDm({ khoa: d.dmk, tt: +d.dmtt });
+    if (d.dmtt) {
+      var mon = d.dmtt === '1' ? +b.closest('.dmrow').querySelector('[data-dmmon]').value.trim() : 0;
+      if (d.dmtt === '1' && !(KHO && KHO.mon[mon])) { toast('Bạn điền đúng mã món đã có trên web nhé.'); return; }
+      act = adDm({ khoa: d.dmk, tt: +d.dmtt, mon: mon });
+    }
     if (d.dmcu) act = AD.sb.from('feedback').update({ seen: true }).in('id', AD.fb.filter(function (f) { return laDm(f) && !f.seen; }).map(function (f) { return f.id; }));
     if (d.fbseen) { var f = AD.fb.filter(function (x) { return x.id === d.fbseen; })[0]; if (f) act = AD.sb.from('feedback').update({ seen: !f.seen }).eq('id', f.id); }
     if (d.fbdel2) act = AD.sb.from('feedback').delete().eq('id', d.fbdel2);
@@ -5279,16 +5312,16 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       moi.map(function (x) { return '<div><input type="checkbox" data-nala="' + esc(x.k) + '" aria-label="Báo món này"' + (x.chon ? ' checked' : '') + '><img alt="" src="' + x.hinh + '"><input type="text" data-nalaten="' + esc(x.k) + '" maxlength="60" aria-label="Tên món" placeholder="Gõ tên món" value="' + esc(x.ten) + '"><span class="muted small">' + esc(x.noi) + '</span></div>'; }).join('') +
       '<div><input type="text" id="naNguoi" maxlength="40" aria-label="Tên của bạn" placeholder="Tên của bạn, để admin biết ai báo" value="' + esc(NA.nguoi != null ? NA.nguoi : LS.get('dmTen', '') || ST.ma || '') + '"></div>' +
       '<button type="button" class="btn primary" id="naBao"' + (n ? '' : ' disabled') + '>Báo admin thêm ' + n + ' món</button>' : '') +
-      (ds.length > moi.length ? '<p class="small" style="margin:' + (moi.length ? '10px' : '0') + ' 0 0"><b>✅ Đã báo admin ' + (ds.length - moi.length) + ' món.</b> Khi admin xử lý xong, web sẽ báo cho bạn ngay trên máy này.</p>' : '') + '</div>';
+      (ds.length > moi.length ? '<p class="small" style="margin:' + (moi.length ? '10px' : '0') + ' 0 0"><b>✅ Đã báo admin ' + (ds.length - moi.length) + ' món.</b> Mã của bạn: <b>' + maNK(mayMa()) + '</b>. Khi admin thêm xong, món tự vào tủ trên máy này, không cần mở sổ.</p>' : '') + '</div>';
   }
   function naBao(nut) {
-    var ds = naLaGui(), ma = gyMaMoi(), ng = $('naNguoi').value.trim(); if (!ds.length) return;
+    var ds = naLaGui(), ma = mayMa(), ng = $('naNguoi').value.trim(); if (!ds.length) return;
     if (ng.length < 2) { toast('Bạn điền tên để admin biết ai báo nhé.'); $('naNguoi').focus(); return; }
     LS.set('dmTen', ng);
     nut.disabled = true; nut.textContent = 'Đang gửi…';
     fetch(CF_URL + '/api/do-moi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ma: ma, nguoi: ng, mon: ds.map(function (x) { return { ten: x.ten.trim(), noi: x.noi, anh: x.hinh }; }) }) }).then(function (r) {
       if (!r.ok) throw r.status;
-      LS.set('dmMa', LS.get('dmMa', []).concat(ma).slice(-20)); LS.set('baoMon', LS.get('baoMon', []).concat(ds.map(function (x) { return x.k; })).slice(-300));
+      LS.set('dmMa', LS.get('dmMa', []).filter(function (x) { return x !== ma; }).concat(ma).slice(-20)); LS.set('baoMon', LS.get('baoMon', []).concat(ds.map(function (x) { return x.k; })).slice(-300));
       toast('Đã báo admin ' + ds.length + ' món, cảm ơn bạn!');
     }).catch(function (e) { toast(e === 429 ? 'Hôm nay bạn báo nhiều món rồi, mai báo tiếp nhé.' : 'Chưa gửi được. Bạn kiểm tra mạng rồi bấm lại nhé.'); }).then(naVe);
   }
@@ -5308,7 +5341,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
     if (fs.length > NA_MAX) toast('Mỗi lần tối đa ' + NA_MAX + ' ảnh: web đọc ' + NA_MAX + ' ảnh đầu, còn ' + (fs.length - NA_MAX) + ' ảnh bạn chọn lại ở lần sau nhé'); fs = fs.slice(0, NA_MAX);
     NA.dang = 1; NA.tong = fs.length; naVe0();
-    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224f'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
+    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224g'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
     Promise.all([naMo, new Promise(moDuLieu), new Promise(function doi(ok) { if (honTai && !HON) setTimeout(function () { doi(ok); }, 200); else moHon(ok); })]).then(function () {
       var i = 0, tab = null;
       return (function tiep() {
