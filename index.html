@@ -5261,7 +5261,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     track('bam', bo ? 'them-ca-bo' : 'them-vao-tu', bo ? bo[0] : null);
   }
   $('tdInfo').addEventListener('click', function (e) {
-    if (e.target.id !== 'tdXoa') return;
+    if (e.target.id === 'tdThoi') { veTuInfo(); return; }
+    if (e.target.id === 'tdXoa') { /* hỏi lại trước khi xóa (người chơi góp ý: bấm nhầm mất cả tủ) */
+      e.target.parentNode.innerHTML = '<span class="small"><b>Bạn chắc chắn muốn xóa ' + fmt(TU ? TU.size : 0) + ' món trong tủ?</b> Xóa rồi không lấy lại được' + (ST.ma ? ', tủ trong sổ ' + esc(ST.ma) + ' cũng mất' : '') + '.</span><button type="button" class="btn" id="tdThoi">Giữ lại</button><button type="button" class="btn ghost danger" id="tdXoa2">Xóa tủ đồ</button>';
+      $('tdThoi').focus(); return;
+    }
+    if (e.target.id !== 'tdXoa2') return;
     datTu([], true); veChip(); veTuInfo(); veThe(); toast('Đã xóa tủ đồ khỏi máy này');
   });
   function docFile(f) {
