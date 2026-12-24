@@ -1531,7 +1531,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         <div id="naAnh" hidden>
           <p class="small muted" style="margin:0">Vào Tủ đồ trong game, để game chỉ hiện món <b>đã nhận</b>, chụp màn hình rồi kéo xuống chụp tiếp. Mỗi ảnh khoảng 16 món, dùng ảnh gốc (đừng gửi qua Messenger, Zalo vì ảnh bị mờ). Tủ nhiều đồ thì nhập bằng file nhanh hơn.</p>
           <p class="small muted" style="margin:6px 0 0">Ảnh màn <b>Phối đồ</b> cũng đọc được, mỗi ảnh 5–6 món. Nhớ cuộn cho tên món lộ hết, đừng để nút nổi trên điện thoại che tên.</p>
-          <div class="drop" id="naDrop" tabindex="0" role="button" aria-label="Chọn ảnh chụp tủ đồ"><span><b>Chọn ảnh chụp tủ đồ</b><span class="muted small">Mỗi lần tối đa 6 ảnh, xong rồi chọn tiếp được. Ảnh đọc ngay trên máy bạn, web không gửi ảnh chụp đi đâu.</span></span></div>
+          <div class="drop" id="naDrop" tabindex="0" role="button" aria-label="Chọn ảnh chụp tủ đồ"><span><b>Chọn ảnh chụp tủ đồ</b><span class="muted small">Mỗi lần tối đa 6 ảnh, xong rồi chọn tiếp được. Ảnh đọc ngay trên máy bạn; món nào đọc chưa rõ thì web chỉ gửi ảnh cắt tên món đó cho AI đọc lại, không lưu.</span></span></div>
           <input type="file" id="naIn" accept="image/*" multiple hidden>
           <div id="naKq" aria-live="polite"></div>
         </div>
@@ -4826,7 +4826,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
      na = tab nhập tủ đồ cần mở khi bấm nút */
   var TIN = [
     { id: 'kiem-do-anh', ngay: '24/12/2026', ten: '📷 Kiểm lại đồ đã nhập bằng ảnh', noi: 'Trước 15:33 ngày 24/12, web có nhận nhầm vài món. Nếu bạn đã nhập tủ bằng ảnh, hãy bỏ món không phải của mình rồi nhập lại. Món từng bị báo "web chưa có" phần lớn giờ nhập lại là ra.', nut: 'Nhập lại ảnh', toi: '#tu-do', na: 'anh' },
-    { id: 'nhap-anh', ngay: '24/12/2026', ten: '📷 Nhập tủ đồ bằng ảnh chụp', noi: 'Không cần lấy file nữa: chụp màn Tủ đồ hoặc Phối đồ trong game, web tự đọc món và thêm vào tủ. Mỗi lần tối đa 6 ảnh, ảnh chỉ đọc trên máy bạn.', nut: 'Dùng thử', toi: '#tu-do', na: 'anh' }
+    { id: 'nhap-anh', ngay: '24/12/2026', ten: '📷 Nhập tủ đồ bằng ảnh chụp', noi: 'Không cần lấy file nữa: chụp màn Tủ đồ hoặc Phối đồ trong game, web tự đọc món và thêm vào tủ. Mỗi lần tối đa 6 ảnh. Ảnh đọc trên máy bạn, chỉ ảnh cắt tên món đọc chưa rõ mới gửi cho AI đọc lại.', nut: 'Dùng thử', toi: '#tu-do', na: 'anh' }
   ];
   function tinMoi() { var x = LS.get('tinXem', []); return (TIN || []).filter(function (t) { return x.indexOf(t.id) < 0; }); }
   function tinCham() {
@@ -5395,7 +5395,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function naVe() {
     var ds = naGom(), n = ds.filter(function (x) { return x.chon; }).length, co = ds.filter(function (x) { return x.co; }).length, xem = $('naKq').querySelector('.namon'), y = xem ? xem.scrollTop : 0;
-    $('naKq').innerHTML = (NA.dang ? '<p class="small" style="margin:10px 0">Đang đọc ảnh ' + NA.dang + '/' + NA.tong + '…' + (NA.pd ? ' Lần đầu web tải thêm bộ đọc chữ khoảng 2,5 MB, bạn chờ chút nhé.' : '') + '</p>' : '') +
+    $('naKq').innerHTML = (NA.ai ? '<p class="small" style="margin:10px 0">✨ AI đang xem lại ' + NA.ai + ' món đọc chưa rõ…</p>' : NA.dang ? '<p class="small" style="margin:10px 0">Đang đọc ảnh ' + NA.dang + '/' + NA.tong + '…' + (NA.pd ? ' Lần đầu web tải thêm bộ đọc chữ khoảng 2,5 MB, bạn chờ chút nhé.' : '') + '</p>' : '') +
       NA.anh.map(function (a, i) {
         return '<div class="naanh"><span><b>Ảnh ' + (i + 1) + '</b>' + (a.kq.loi ? '' : a.kq.pd ? ' · Phối đồ' + (a.kq.o ? ' · ' + esc(a.kq.o) : '') : ' · <select data-natab="' + i + '" aria-label="Tab của ảnh ' + (i + 1) + '">' + (a.kq.tab < 0 ? '<option value="-1">Chọn tab…</option>' : '') + DocAnh.TAB.map(function (t, k) { return '<option value="' + k + '"' + (k === a.kq.tab ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>') + '</span>' +
           (a.kq.loi ? '<span class="loi">' + esc(a.kq.loi) + '</span>' : a.kq.pd ? '<span><b class="num">' + a.kq.the.length + '</b> món' + (a.kq.sot ? ', <span class="loi">' + a.kq.sot + ' món không rõ tên</span>' : '') + '</span>' : a.kq.tab < 0 ? '<span class="loi">Chưa rõ tab nào</span>' : '<span><b class="num">' + a.kq.the.length + '</b> thẻ' + (a.kq.sot ? ', <span class="loi">' + a.kq.sot + ' thẻ chưa đọc được, bạn chụp lại hoặc dùng ảnh gốc</span>' : '') + '</span>') + '</div>'; }).join('') +
@@ -5409,15 +5409,27 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
     if (fs.length > NA_MAX) toast('Mỗi lần tối đa ' + NA_MAX + ' ảnh: web đọc ' + NA_MAX + ' ảnh đầu, còn ' + (fs.length - NA_MAX) + ' ảnh bạn chọn lại ở lần sau nhé'); fs = fs.slice(0, NA_MAX);
     NA.dang = 1; NA.tong = fs.length; naVe0();
-    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224w'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
+    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224x'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
     Promise.all([naMo, new Promise(moDuLieu), new Promise(function doi(ok) { if (honTai && !HON) setTimeout(function () { doi(ok); }, 200); else moHon(ok); })]).then(function () {
       var i = 0, tab = null;
       return (function tiep() {
         if (i >= fs.length) return;
         NA.dang = i + 1; naVe();
-        return DocAnh.doc(fs[i++], tab).then(function (kq) { var a = { kq: kq }; if (kq.pd) { NA.pd = 1; naVe(); return DocAnh.monPd(kq, KHO.mon).then(function (m) { a.mon = m; }, function () { a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }).then(function () { NA.pd = 0; NA.anh.push(a); }); } NA.anh.push(a); if (kq.loi) return; if (kq.tab >= 0) tab = kq.tab; return naThe(a); }).then(tiep);
+        return DocAnh.doc(fs[i++], tab).then(function (kq) { var a = { kq: kq }; if (kq.pd) { NA.pd = 1; naVe(); return naPd(a).then(function () { NA.pd = 0; NA.anh.push(a); }); } NA.anh.push(a); if (kq.loi) return; if (kq.tab >= 0) tab = kq.tab; return naThe(a); }).then(tiep);
       })();
-    }).then(function () { NA.dang = 0; naVe(); DocAnh.xong(); track('bam', 'nhap-anh', fs.length + ' ảnh'); }, function () { NA.dang = 0; $('naKq').innerHTML = '<div class="note">Không đọc được ảnh, bạn thử lại nhé.</div>'; });
+    }).then(naAi).then(function () { NA.dang = 0; naVe(); DocAnh.xong(); track('bam', 'nhap-anh', fs.length + ' ảnh'); }, function () { NA.dang = 0; $('naKq').innerHTML = '<div class="note">Không đọc được ảnh, bạn thử lại nhé.</div>'; });
+  }
+  function naPd(a) { return DocAnh.monPd(a.kq, KHO.mon).then(function (m) { a.mon = m; }, function () { a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }); }
+  /* Món máy đọc chưa rõ: nhờ AI trên Cloudflare đọc lại từ ảnh cắt tên món rồi tra kho lần nữa (bà duyệt 24/12/2026). Hết lượt hay rớt mạng thì giữ kết quả cũ */
+  function naAi() {
+    var ds = []; NA.anh.forEach(function (a) { if (!a.kq.loi && (a.kq.pd || a.kq.tab >= 0 && a.kq.tab !== 9)) DocAnh.chuaRo(a.kq, a.mon || []).forEach(function (t) { ds.push({ a: a, t: t }); }); });
+    ds = ds.slice(0, 40); if (!ds.length) return;
+    NA.ai = ds.length; naVe(); var nhom = []; while (ds.length) nhom.push(ds.splice(0, 8));
+    return Promise.all(nhom.map(function (n) {
+      var dung = window.AbortController ? new AbortController() : null, het = setTimeout(function () { if (dung) dung.abort(); }, 25000);
+      return fetch(CF_URL + '/api/doc-mon', { method: 'POST', signal: dung ? dung.signal : undefined, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anh: n.map(function (x) { return x.t.goc.toDataURL('image/jpeg', .85); }) }) })
+        .then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) { n.forEach(function (x, i) { if (DocAnh.nhanAi(x.t, j.mon[i])) x.a.lai = 1; }); }).catch(function () {}).then(function () { clearTimeout(het); });
+    })).then(function () { return NA.anh.reduce(function (p, a) { return p.then(function () { if (!a.lai) return; a.lai = 0; return a.kq.pd ? naPd(a) : naThe(a); }); }, Promise.resolve()); }).catch(function () {}).then(function () { NA.ai = 0; });
   }
   function naVe0() { $('naKq').innerHTML = '<p class="small" style="margin:10px 0">Đang chuẩn bị…</p>'; }
   $('naDrop').addEventListener('click', function () { $('naIn').click(); });

@@ -27,3 +27,5 @@ create table if not exists chat (id integer primary key, ma text not null, noi_d
 create table if not exists chat_cam (ma text primary key, ly_do text, luc text not null) without rowid;
 create table if not exists chat_tu (tu text primary key) without rowid;
 create table if not exists page_views (id integer primary key, visitor text, path text, loai text, chi_tiet text, thiet_bi text, nguon text, created_at text not null);
+-- Đếm lượt nhờ AI đọc tên món trong ngày (ai = mã băm của máy, đổi mỗi ngày)
+create table if not exists ai_dung (ngay text not null, ai text not null, n integer not null, primary key (ngay, ai)) without rowid;
