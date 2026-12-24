@@ -27,13 +27,13 @@ var DocAnh = (function () {
   /* Vùng tên món giữ nguyên màu, để nhờ AI đọc lại khi máy đọc chưa rõ */
   function vungTen(a, x, y, w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(a, -x, -y); return c; }
   /* Thanh tên của thẻ: đoạn dọc toàn màu kem ở mép trái thanh, trước con số */
-  function timThe(a) {
-    var W = a.width, H = a.height, d = a.data, ds = [];
+  function timThe(a, ngoai) { /* ngoai: kiểu thẻ có số nằm ngoài khung tên, thanh bắt đầu trễ hơn và bên trái là nền xám */
+    var W = a.width, H = a.height, d = a.data, ds = [], lui = ngoai ? 185 : 19;
     COT.forEach(function (x0) {
       var dau = -1;
       for (var y = 0; y <= H; y++) {
         var n = 0;
-        if (y < H) for (var x = x0 + 19; x < x0 + 37; x++) { var p = (y * W + x) * 4, r = d[p], b = d[p + 2]; if (r > 230 && d[p + 1] > 228 && r - b >= -6 && r - b <= 34) n++; }
+        if (y < H) for (var x = x0 + lui; x < x0 + lui + 18; x++) { var p = (y * W + x) * 4, r = d[p], b = d[p + 2]; if (ngoai ? r > 248 && d[p + 1] > 240 && r - b >= 3 && r - b <= 30 : r > 230 && d[p + 1] > 228 && r - b >= -6 && r - b <= 34) n++; }
         if (n >= 12) { if (dau < 0) dau = y; } else if (dau >= 0) { if (y - dau > 25 && y - dau < 75) ds.push({ x: x0, y: Math.round((y + dau) / 2) }); dau = -1; }
       }
     });
@@ -151,7 +151,11 @@ var DocAnh = (function () {
       if (i.naturalWidth > i.naturalHeight) return { loi: 'Cần ảnh chụp màn hình dọc' };
       if (i.naturalWidth < NHO_NHAT) return { loi: 'Ảnh quá nhỏ (ngang ' + i.naturalWidth + 'px), bạn chọn ảnh gốc trong máy nhé, ảnh tải từ tin nhắn hay bị thu nhỏ' };
       var a = ve(i, RONG, Math.round(i.naturalHeight * RONG / i.naturalWidth));
-      function doThe() { var ds = timThe(a); ds.forEach(function (t) { t.so = docSo(a, t); }); the = ds.filter(function (t) { return t.so != null; }); sot = ds.length - the.length; return the; }
+      function thu(kieu) { var ds = timThe(a, kieu); ds.forEach(function (t) { t.so = docSo(a, t); });
+        if (kieu) ds.slice().forEach(function (t) { /* tên dài tràn khỏi khung nên không thấy thanh: suy từ thẻ cùng hàng */ var o = { x: COT[0] + COT[1] - t.x, y: t.y }; if (!ds.some(function (e) { return e.x === o.x && Math.abs(e.y - o.y) < 40; }) && (o.so = docSo(a, o)) != null) ds.push(o); });
+        return ds; }
+      function dep(ds) { return ds.filter(function (t) { return t.so != null && t.so < 1000; }).length; }
+      function doThe() { var ds = thu(), ngoai; if (dep(ds) < 6 && dep(ngoai = thu(true)) > dep(ds)) ds = ngoai; the = ds.filter(function (t) { return t.so != null; }); sot = ds.length - the.length; return the; }
       function manPd(tim) { return { pd: true, tab: -1, the: tim.map(function (y) { var t = anhTen(a, y); t.hinh = cat(a, 908, y - 271, 376); t.goc = vungTen(a, 908, y + 16, 376, 95); return t; }) }; }
       var goc = a, tim = timTim(a), the, sot; if (tim.length > 1 && doThe().length < 6) return manPd(tim); /* cột tim bên phải là của màn Phối đồ: xét trước, kẻo nền phòng thay đồ bị tưởng là thẻ tủ đồ; nhưng đã đọc được số trên 6 thẻ thì chắc chắn là Tủ đồ (nhãn cam của thẻ nằm đúng cột tim) */
       a = chinhKhung(i, a) || a; the = doThe(); if (!the.length) { a = goc; the = doThe(); }
@@ -201,7 +205,12 @@ var DocAnh = (function () {
         var cung = ten.filter(function (x) { return x.m.ma % (t.so < 1000 ? 1000 : 10000) === t.so; }).map(function (x) { return x.m.ma - t.so; }); if (cung.length) cho.push(maTot(t, cung).then(function (r) { m.ma = r.ma; m.cac = [r.ma]; }));
       } }
       m.cac = [m.ma];
-    }); return Promise.all(cho).then(function () { return ds; }); });
+    }); return Promise.all(cho).then(function () { /* ảnh màn Tìm lẫn nhiều loại đồ: tên không khớp hẳn trong mục thì tìm món trùng hẳn tên + số ở mọi mục */
+      var het; ds.forEach(function (m, i) {
+        var t = kq.the[i], q = khoa(t.chu), o; if (q.length < 4 || m.ma && kho[m.ma] && khoa(kho[m.ma].ten) === q) return;
+        het = het || Object.keys(kho).map(function (ma) { return { khoa: khoa(kho[ma].ten), ma: +ma }; });
+        o = het.filter(function (x) { return x.khoa === q && x.ma % 1000 === t.so % 1000; }); if (o.length === 1) { m.ma = o[0].ma; m.chac = true; m.cac = [m.ma]; }
+      }); return ds; }); });
   }
   /* Các món của ảnh theo tab đã chọn: [{ ma, chac }]; món web chưa có icon thì tin con số, trừ T.Sức (số có nhiều cách ra mã) */
   function mon(kq) { return kq.tab < 0 ? Promise.resolve([]) : Promise.all(kq.the.map(function (t) { return maTot(t, TAB[kq.tab][1]).then(function (r) { return { ma: r.ma, cac: TAB[kq.tab][1].map(function (g) { return g + t.so; }), chac: r.diem == null ? TAB[kq.tab][1].length === 1 : r.diem >= NGHI }; }); })); }
