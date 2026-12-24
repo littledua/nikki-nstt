@@ -2,7 +2,7 @@
    Mỗi thẻ có số thứ tự; mã món = gốc của tab + số (Tóc 004 → 10004). Tab được nhận bằng cách so hình thẻ với icon của web.
    Màn Phối đồ (1 cột, có tim và tên, không có mã): đọc tên món bằng Tesseract.js rồi tra tên trong kho. */
 var DocAnh = (function () {
-  var RONG = 1284, COT = [219, 750], TAM = 459, BUOC = 308.3, NHO_NHAT = 750; /* mọi ảnh đưa về ngang 1284 rồi đọc theo tỉ lệ 2 cột thẻ */
+  var RONG = 1284, COT = [219, 750], TAM = 459, BUOC = 308.3, NHO_NHAT = 540; /* mọi ảnh đưa về ngang 1284 rồi đọc theo tỉ lệ 2 cột thẻ */
   var TAB = [['Tóc', [10000]], ['Đầm', [20000]], ['Khoác', [30000]], ['Áo', [40000]], ['Quần', [50000]], ['Vớ', [60000]], ['Giày', [70000]], ['T.Sức', [80000, 180000, 170000]], ['Mặt', [90000]], ['Hồn Đom Đóm', [880000]]];
   var MAU = ['668beghgda8669dfhgggggb87ciihedfijfb9ekgca9aeihebgke8666bfihdgjc66669ejiehic66669djjfhib66668cijghib66668cijgiib66668biifijc66668ciiehkc66669dhhdhkd7666aehgbgle8666bghe9ekhc878digc7ciigcbcgjea69dhkjjjigb7679dhhihfc86 8.4',
     '77789bdfffed9aabdfhjjhgfdddeghjkkiggefffgikkkihgcccdegijjigg7778acgiiigg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568bfhihgg55568behihgf55568adghgff 4.3',
@@ -147,11 +147,11 @@ var DocAnh = (function () {
       URL.revokeObjectURL(u);
       if (!i) return { loi: 'Không mở được ảnh' };
       if (i.naturalWidth > i.naturalHeight) return { loi: 'Cần ảnh chụp màn hình dọc' };
-      if (i.naturalWidth < NHO_NHAT) return { loi: 'Ảnh quá nhỏ, dùng ảnh gốc' };
+      if (i.naturalWidth < NHO_NHAT) return { loi: 'Ảnh quá nhỏ (ngang ' + i.naturalWidth + 'px), bạn chọn ảnh gốc trong máy nhé, ảnh tải từ tin nhắn hay bị thu nhỏ' };
       var a = ve(i, RONG, Math.round(i.naturalHeight * RONG / i.naturalWidth));
-      function doThe() { return timThe(a).map(function (t) { t.so = docSo(a, t); return t; }).filter(function (t) { return t.so != null; }); }
+      function doThe() { var ds = timThe(a); ds.forEach(function (t) { t.so = docSo(a, t); }); the = ds.filter(function (t) { return t.so != null; }); sot = ds.length - the.length; return the; }
       function manPd(tim) { return { pd: true, tab: -1, the: tim.map(function (y) { var t = anhTen(a, y); t.hinh = cat(a, 908, y - 271, 376); return t; }) }; }
-      var goc = a, tim = timTim(a), the; if (tim.length > 1) return manPd(tim); /* cột tim bên phải chỉ màn Phối đồ mới có: xét trước, kẻo nền phòng thay đồ bị tưởng là thẻ tủ đồ */
+      var goc = a, tim = timTim(a), the, sot; if (tim.length > 1) return manPd(tim); /* cột tim bên phải chỉ màn Phối đồ mới có: xét trước, kẻo nền phòng thay đồ bị tưởng là thẻ tủ đồ */
       a = chinhKhung(i, a) || a; the = doThe(); if (!the.length) { a = goc; the = doThe(); }
       if (the.length && lechKhung(a, the)) return { loi: 'Ảnh bị cắt hai bên, bạn chụp nguyên màn hình nhé' };
       if (!the.length) return tim.length ? manPd(tim) : { loi: 'Không thấy thẻ món nào' };
@@ -159,7 +159,7 @@ var DocAnh = (function () {
       var mau = the.filter(function (t) { return t.van; }).slice(0, 3); /* 3 thẻ đủ nhận tab, đỡ tải icon */
       return mucAnh(a).then(function (k) { return k >= 0 ? { k: k, diem: 1 } : tabDoan != null ? thuTab(mau, tabDoan) : { diem: 0 }; }).then(function (r) {
         return r.diem >= DUNG ? r : Promise.all(TAB.map(function (_, k) { return thuTab(mau, k); })).then(function (ds) { return ds.sort(function (p, q) { return q.diem - p.diem; })[0]; });
-      }).then(function (r) { return { tab: r.diem >= DUNG ? r.k : -1, the: the }; });
+      }).then(function (r) { return { tab: r.diem >= DUNG ? r.k : -1, the: the, sot: sot }; });
     });
   }
   /* Chữ tên trên thanh của thẻ, phóng 2 lần cho dễ đọc */
