@@ -1,4 +1,4 @@
-/* Đọc ảnh chụp tủ đồ trong game (Nhập tủ đồ › Ảnh chụp). Chạy trên máy người dùng, không gửi ảnh đi đâu.
+/* Đọc ảnh chụp tủ đồ trong game (Nhập tủ đồ › Ảnh chụp). Chạy trên máy người dùng; chỉ khi bấm Báo admin mới gửi ảnh cắt của món.
    Mỗi thẻ có số thứ tự; mã món = gốc của tab + số (Tóc 004 → 10004). Tab được nhận bằng cách so hình thẻ với icon của web.
    Màn Phối đồ (1 cột, có tim và tên, không có mã): đọc tên món bằng Tesseract.js rồi tra tên trong kho. */
 var DocAnh = (function () {
@@ -19,6 +19,11 @@ var DocAnh = (function () {
   function mo(nguon) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i.naturalWidth ? i : null); }; i.onerror = function () { ok(null); }; i.src = nguon; }); }
   function ve(anh, w, h, nen) { var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d', { willReadFrequently: true }); if (nen) { g.fillStyle = nen; g.fillRect(0, 0, w, h); } g.imageSmoothingQuality = 'high'; g.drawImage(anh, 0, 0, w, h); return g.getImageData(0, 0, w, h); }
 
+  /* Ảnh cắt vuông của 1 món (188×188 JPEG, ~5 KB) để gửi kèm khi báo admin */
+  function cat(a, x, y, c) {
+    var g = document.createElement('canvas'), n = document.createElement('canvas'); g.width = g.height = c; n.width = n.height = 188;
+    g.getContext('2d').putImageData(a, -x, -y); var t = n.getContext('2d'); t.fillStyle = '#fff'; t.fillRect(0, 0, 188, 188); t.imageSmoothingQuality = 'high'; t.drawImage(g, 0, 0, 188, 188); return n.toDataURL('image/jpeg', .75);
+  }
   /* Thanh tên của thẻ: đoạn dọc toàn màu kem ở mép trái thanh, trước con số */
   function timThe(a) {
     var W = a.width, H = a.height, d = a.data, ds = [];
@@ -111,16 +116,31 @@ var DocAnh = (function () {
       if (i.naturalWidth < NHO_NHAT) return { loi: 'Ảnh quá nhỏ, dùng ảnh gốc' };
       var a = ve(i, RONG, Math.round(i.naturalHeight * RONG / i.naturalWidth));
       var the = timThe(a).map(function (t) { t.so = docSo(a, t); return t; }).filter(function (t) { return t.so; });
-      if (!the.length) { the = timTim(a).map(function (y) { return anhTen(a, y); }); return the.length ? { pd: true, tab: -1, the: the } : { loi: 'Không thấy thẻ món nào' }; }
-      the.forEach(function (t) { t.van = t.y + 58 + 135 <= a.height ? vanThe(a, t) : null; });
+      if (!the.length) { the = timTim(a).map(function (y) { var t = anhTen(a, y); t.hinh = cat(a, 908, y - 271, 376); return t; }); return the.length ? { pd: true, tab: -1, the: the } : { loi: 'Không thấy thẻ món nào' }; }
+      the.forEach(function (t) { t.hinh = cat(a, t.x, t.y - 45, 300); t.anh = anhThe(a, t); t.van = t.y + 58 + 135 <= a.height ? vanThe(a, t) : null; });
       var mau = the.filter(function (t) { return t.van; }).slice(0, 3); /* 3 thẻ đủ nhận tab, đỡ tải icon */
       return (tabDoan != null ? thuTab(mau, tabDoan) : Promise.resolve({ diem: 0 })).then(function (r) {
         return r.diem >= DUNG ? r : Promise.all(TAB.map(function (_, k) { return thuTab(mau, k); })).then(function (ds) { return ds.sort(function (p, q) { return q.diem - p.diem; })[0]; });
       }).then(function (r) { return { tab: r.diem >= DUNG ? r.k : -1, the: the }; });
     });
   }
+  /* Chữ tên trên thanh của thẻ, phóng 2 lần cho dễ đọc */
+  function anhThe(a, t) {
+    var w = 380, h = 44, c = document.createElement('canvas'), to = document.createElement('canvas'), g = c.getContext('2d'), o = g.createImageData(w, h); c.width = w; c.height = h;
+    for (var i = 0; i < w * h; i++) { var p = ((t.y - 22 + (i / w | 0)) * a.width + t.x + 100 + i % w) * 4, s = (a.data[p] + a.data[p + 1] + a.data[p + 2]) / 3; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = Math.max(0, Math.min(1, (s - 100) / 90)) * 255; o.data[i * 4 + 3] = 255; }
+    g.putImageData(o, 0, 0); to.width = w * 2 + 40; to.height = h * 2 + 40; g = to.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, to.width, to.height); g.imageSmoothingQuality = 'high'; g.drawImage(c, 20, 20, w * 2, h * 2); return to;
+  }
+  /* Thẻ có số mà web không có món: đọc tên trên thẻ; tên có trong kho thì là đọc sai số, đổi về đúng món. Còn lại ghi tên vào m.chu để báo admin */
+  function traThe(kq, ds, kho) {
+    var la = ds.map(function (m, i) { return { m: m, t: kq.the[i] }; }).filter(function (x) { return !x.m.cac.some(function (k) { return kho[k]; }); }); if (!la.length) return Promise.resolve(ds);
+    var goc = TAB[kq.tab][1], ten = Object.keys(kho).filter(function (k) { return goc.some(function (g) { return +k > g && +k < g + 10000; }); }).map(function (k) { return { khoa: khoa(kho[k].ten), m: kho[k] }; }).filter(function (x) { return x.khoa; });
+    return may().then(function (w) { return la.reduce(function (p, x) { return p.then(function () { return w.recognize(x.t.anh); }).then(function (r) {
+      var chu = r.data.text.replace(/\s+/g, ' ').trim(), tr = traTen(khoa(chu), ten); x.m.chu = chu;
+      if (tr.diem >= .75) { x.m.ma = tr.ds[0].ma; x.m.cac = [x.m.ma]; x.m.chac = !!tr.chac && tr.ds.length === 1; }
+    }); }, Promise.resolve()); }).then(function () { return ds; }, function () { return ds; }); /* không tải được bộ đọc chữ: giữ theo số */
+  }
   /* Các món của ảnh theo tab đã chọn: [{ ma, chac }]; món web chưa có icon thì tin con số, trừ T.Sức (số có nhiều cách ra mã) */
-  function mon(kq) { return kq.tab < 0 ? Promise.resolve([]) : Promise.all(kq.the.map(function (t) { return maTot(t, TAB[kq.tab][1]).then(function (r) { return { ma: r.ma, chac: r.diem == null ? TAB[kq.tab][1].length === 1 : r.diem >= NGHI }; }); })); }
+  function mon(kq) { return kq.tab < 0 ? Promise.resolve([]) : Promise.all(kq.the.map(function (t) { return maTot(t, TAB[kq.tab][1]).then(function (r) { return { ma: r.ma, cac: TAB[kq.tab][1].map(function (g) { return g + t.so; }), chac: r.diem == null ? TAB[kq.tab][1].length === 1 : r.diem >= NGHI }; }); })); }
 
   /* ---------- Màn Phối đồ trong game (bà duyệt 24/12/2026) ---------- */
   var TIM_X = 1091, TIM_R = 28.4, HANG = 411.3; /* tâm hàng tim, bề ngang 1 tim, khoảng cách 2 món (ảnh ngang 1284) */
@@ -173,7 +193,7 @@ var DocAnh = (function () {
     /* tên chỉ hơn kém phần đuôi (vd "-Đỏ") có thể là món khác màu: không coi là chắc */
     return { diem: tot, chac: tot === 1 || (tot >= .9 && tot - nhi >= .1 && q.indexOf(k) && k.indexOf(q)), ds: ds.filter(function (x) { return x.khoa === k; }).map(function (x) { return x.m; }) };
   }
-  /* Các món của ảnh màn Phối đồ: cả ảnh cùng 1 loại đồ nên lấy loại có nhiều tên khớp nhất, rồi tra lại trong loại đó. kq.o = loại đồ, kq.sot = số tên không đọc được, kq.la = các tên đó [{ chu, che }] */
+  /* Các món của ảnh màn Phối đồ: cả ảnh cùng 1 loại đồ nên lấy loại có nhiều tên khớp nhất, rồi tra lại trong loại đó. kq.o = loại đồ, kq.sot = số tên không đọc được, kq.la = các tên đó [{ chu, che, hinh }] */
   function monPd(kq, kho) {
     var ds = Object.keys(kho).map(function (k) { return { khoa: khoa(kho[k].ten), m: kho[k] }; }).filter(function (x) { return x.khoa; });
     return may().then(function (w) { return kq.the.reduce(function (p, t) { return p.then(function () { return w.recognize(t.anh); }).then(function (r) { t.chu = r.data.text.trim(); t.q = khoa(t.chu); }); }, Promise.resolve()); }).then(function () {
@@ -182,11 +202,11 @@ var DocAnh = (function () {
       kq.o = Object.keys(phieu).sort(function (a, b) { return phieu[b] - phieu[a]; })[0];
       var cung = kq.o ? ds.filter(function (x) { return x.m.o === kq.o; }) : ds;
       kq.the.forEach(function (t) {
-        var r = traTen(t.q, cung); if (r.diem < .75) { kq.sot++; kq.la.push({ chu: t.chu.replace(/\s+/g, ' '), che: !!t.che }); return; }
+        var r = traTen(t.q, cung); if (r.diem < .75) { kq.sot++; kq.la.push({ chu: t.chu.replace(/\s+/g, ' '), che: !!t.che, hinh: t.hinh }); return; }
         r.ds.forEach(function (m) { ra.push({ ma: m.ma, chac: !!r.chac && !!kq.o && !t.che && r.ds.length === 1 }); });
       });
       return ra;
     });
   }
-  return { monPd: monPd, xong: xong, TAB: TAB.map(function (t) { return t[0]; }), doc: doc, mon: mon, _: { ve: ve, mo: mo, timThe: timThe, chuSo: chuSo } };
+  return { monPd: monPd, traThe: traThe, xong: xong, TAB: TAB.map(function (t) { return t[0]; }), doc: doc, mon: mon, _: { ve: ve, mo: mo, timThe: timThe, chuSo: chuSo } };
 })();
