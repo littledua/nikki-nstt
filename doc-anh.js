@@ -172,8 +172,9 @@ var DocAnh = (function () {
      Tên khớp + trùng 3 số cuối mới là chắc; trùng hẳn tên mà số lệch 1 chữ số (máy đọc nhầm số) cũng chắc, tên gần khớp thì để người chơi xem lại; lệch nhiều hơn thì để người chơi xem lại. Tên đọc rõ mà không khớp: ma = 0, cac = [] để báo admin; ro = đọc tên rõ */
   function so8(x) { return ('00' + x % 1000).slice(-3).replace(/[69]/g, '8'); } /* 6, 8, 9 máy hay đọc lẫn nhau (bà dặn 24/12/2026): coi như một */
   function lech(x, y) { x = so8(x); y = so8(y); return (x[0] !== y[0]) + (x[1] !== y[1]) + (x[2] !== y[2]); } /* số chữ số khác nhau trong 3 số cuối */
+  var LOAI = ['Tóc', 'Đầm', 'Áo khoác', 'Áo', 'Quần', 'Phụ kiện chân', 'Giày']; /* vài món mã nhóm khác nhưng game xếp theo loại (85735 nằm trong tab Vớ) */
   function traThe(kq, ds, kho) {
-    function cua(k) { return Object.keys(kho).filter(function (ma) { return TAB[k][1].some(function (g) { return +ma > g && +ma < g + 10000; }); }).map(function (ma) { return { khoa: khoa(kho[ma].ten), m: kho[ma] }; }).filter(function (x) { return x.khoa; }); }
+    function cua(k) { return Object.keys(kho).filter(function (ma) { return TAB[k][1].some(function (g) { return +ma > g && +ma < g + 10000; }) || !!kho[ma].o && kho[ma].o === LOAI[k]; }).map(function (ma) { return { khoa: khoa(kho[ma].ten), m: kho[ma] }; }).filter(function (x) { return x.khoa; }); }
     /* số thẻ khớp hẳn tên + số trong 1 mục */
     function khop(ten) { return kq.the.filter(function (t) { var q = khoa(t.chu); return ten.some(function (x) { return x.khoa === q && x.m.ma % 1000 === t.so % 1000; }); }).length; }
     return may().then(function (w) { return kq.the.reduce(function (p, t) { return p.then(function () { return t.chu != null ? 0 : w.recognize(t.anh).then(function (r) { t.chu = r.data.text.replace(/\s+/g, ' ').trim(); t.ro = r.data.confidence >= 70; }); }); }, Promise.resolve()); }).then(function () {
