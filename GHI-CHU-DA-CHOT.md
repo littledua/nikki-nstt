@@ -210,3 +210,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 24/12/2026: CHỜ BÀ CHỐT từ gói đó: (1) 3 bộ bản Trung, 51 món web chưa có: Đạp Sóng Ngâm Ca (20), Mộng Khúc Tâm Hải (17), Vực Biếc Lôi Ca (14), chưa thêm; (2) web thiếu tag "Cổ tích" ở 51 món, "Động vật" ở 3 món, "Đông" ở 2 món của các bộ VN, thêm vào thì điểm Khu Thi Đấu của các món này đổi nên hỏi trước.
 - 24/12/2026 (chiều): đã đẩy 185009 vào tủ 10 máy và 186325 vào tủ 3 máy; tổng 46 báo cáo, 39 máy, không còn món nào chờ.
 - 24/12/2026: ĐẨY LÊN WEB đọc ảnh gộp chữ bị đọc lặp ("Hoa Môộc 628" = Hoa Mộc 80828, nhận chắc, khỏi xem lại). Cả kho chỉ 3 cặp tên giống nhau khi gộp, vẫn phân biệt bằng số.
+- 24/12/2026 BÀ CHỐT: 3 bộ bản Trung (Đạp Sóng Ngâm Ca 20 món, Mộng Khúc Tâm Hải 17, Vực Biếc Lôi Ca 14) CHỈ LƯU, chờ về VN mới đẩy lên web. Đã lưu ở nhánh dev `tools/cho-ve-vn/` (bo-trung.json + 51 icon, đúng định dạng web). Khi về VN: sửa tên theo game rồi ghép vào du-lieu.json, tag-mon.json, img/.
