@@ -68,7 +68,8 @@ var DocAnh = (function () {
       }
     }
     kq.sort(function (p, q) { return p.x - q.x; });
-    for (var j = 1; j < kq.length; j++) if (kq[j].x - kq[j - 1].x - kq[j - 1].w > 12) { kq.length = j; break; }
+    for (var j = 1; j < kq.length; j++) if (kq[j].x - kq[j - 1].x + (kq[j].w - kq[j - 1].w) / 2 > 17) { kq.length = j; break; } /* số cách đều 13px; xa hơn là chữ đầu của tên dài */
+    if (kq.length) t.het = Math.min(100, 22 + kq[kq.length - 1].x + kq[kq.length - 1].w + 4); /* tên bắt đầu sau số */
     return kq.map(function (o) { /* co về 12×18 rồi chuẩn hóa; số 217 là tỉ lệ ngang/cao (phân biệt số 1) */
       var v = [], tb = 0, l = 0;
       for (var r = 0; r < 18; r++) for (var c = 0; c < 12; c++) {
@@ -163,8 +164,8 @@ var DocAnh = (function () {
   }
   /* Chữ tên trên thanh của thẻ, phóng 2 lần cho dễ đọc */
   function anhThe(a, t) {
-    var w = 380, h = 44, c = document.createElement('canvas'), to = document.createElement('canvas'), g = c.getContext('2d'), o = g.createImageData(w, h); c.width = w; c.height = h;
-    for (var i = 0; i < w * h; i++) { var p = ((t.y - 22 + (i / w | 0)) * a.width + t.x + 100 + i % w) * 4, s = (a.data[p] + a.data[p + 1] + a.data[p + 2]) / 3; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = Math.max(0, Math.min(1, (s - 100) / 90)) * 255; o.data[i * 4 + 3] = 255; }
+    var l = t.het || 100, w = 480 - l, h = 44, c = document.createElement('canvas'), to = document.createElement('canvas'), g = c.getContext('2d'), o = g.createImageData(w, h); c.width = w; c.height = h;
+    for (var i = 0; i < w * h; i++) { var p = ((t.y - 22 + (i / w | 0)) * a.width + t.x + l + i % w) * 4, s = (a.data[p] + a.data[p + 1] + a.data[p + 2]) / 3; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = Math.max(0, Math.min(1, (s - 100) / 90)) * 255; o.data[i * 4 + 3] = 255; }
     g.putImageData(o, 0, 0); to.width = w * 2 + 40; to.height = h * 2 + 40; g = to.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, to.width, to.height); g.imageSmoothingQuality = 'high'; g.drawImage(c, 20, 20, w * 2, h * 2); return to;
   }
   /* Nhận món theo TÊN trên thẻ, không tin riêng con số: game chỉ hiện 3 số cuối (mã 72792 hiện 792), hình các món lại giống nhau.
