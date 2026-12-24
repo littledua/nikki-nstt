@@ -3017,7 +3017,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* ---------- Trang admin (nút "Quản trị" ở cuối trang, …/#admin) ----------
      Supabase: đăng nhập email + mật khẩu. Quyền admin theo bảng admins (supabase/01-gop-y.sql).
      Khóa publishable được phép để công khai: dữ liệu đã khóa bằng luật (RLS) trong Supabase. */
-  var SB_URL = 'https://yxlrhuzkgdigoacowsee.supabase.co', SB_KEY = 'sb_publishable_mUagOfOiaQ2AeIYJ3XVIqQ_fYmBXtX1', CF_URL = 'https://nikki-diary-5wt.pages.dev'; /* CF: máy chủ Cloudflare (tạm có đuôi -5wt), mã ở thư mục cloudflare/ */
+  var SB_URL = 'https://yxlrhuzkgdigoacowsee.supabase.co', SB_KEY = 'sb_publishable_mUagOfOiaQ2AeIYJ3XVIqQ_fYmBXtX1', CF_URL = 'https://nikki-diary.pages.dev'; /* CF: máy chủ Cloudflare, mã ở thư mục cloudflare/ */
   var SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
   var AD = { sb: null, loading: null, user: null, admin: false, fb: null, fbAll: false, del: null, busy: false, tab: LS.get('adTab', 'tong-quan'), skSub: 'lich', efMoi: false, st: null, stErr: false, st7: null };
   if (/[?&]mo=hop-thu/.test(location.search)) { AD.tab = 'gop-y'; try { history.replaceState(null, '', location.pathname + location.hash); } catch (er) {} } /* bấm thông báo góp ý mới */
