@@ -195,3 +195,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 24/12/2026: ĐẨY LÊN WEB đọc ảnh nhận số 000 (31 món mã tròn nghìn, vd Khoác 32000 Ánh Dương Ấm Áp, trước đây bị bỏ hẳn, không báo món mới) và tên bị thẻ cắt đuôi (vd "Quai Chèo Dễ Thương-Vải" = Vải Đay).
 - 24/12/2026: ĐẨY LÊN WEB nút "Xóa tủ đồ" hỏi lại trước khi xóa (người chơi góp ý bấm nhầm mất cả tủ): ghi rõ số món, có nút "Giữ lại"; có sổ thì báo tủ trong sổ cũng mất.
 - 24/12/2026: đã đẩy 23 món vào tủ của 8 người báo bằng ảnh (web đều có sẵn, do máy đọc nhầm). Còn chờ xem: "Ngọt Ngào Dành Riêng" (T.Sức, số 009), web chưa có tên này.
+- 24/12/2026: ĐẨY LÊN WEB đọc ảnh: xét màn Phối đồ trước (cột tim bên phải) rồi mới tới màn Tủ đồ, nên hình gửi admin cắt đúng món ở cột phải (bà báo máy cắt nhầm vào nhân vật); Hồn Đom Đóm không báo "món mới" nữa vì web đủ 164/164; ảnh chỉ 1 thẻ mà đoán sai mục cũng tự sửa theo tên. Kiểm trên 14 ảnh Phối đồ và 10 ảnh Tủ đồ thật: phân biệt đúng hết.
