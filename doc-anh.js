@@ -83,7 +83,9 @@ var DocAnh = (function () {
   function docSo(a, t) {
     var ds = chuSo(a, t); if (ds.length < 3 || ds.length > 5) return null; /* null = không ra số; 0 = số 000 (vd 32000) */
     return +ds.map(function (v) {
-      var tot = 0, min = 1e9; MAU.forEach(function (m, so) { var e = 0; for (var i = 0; i < 217; i++) e += (m[i] - v[i]) * (m[i] - v[i]); if (e < min) { min = e; tot = so; } }); return tot;
+      var tot = 0, min = 1e9; MAU.forEach(function (m, so) { var e = 0; for (var i = 0; i < 217; i++) e += (m[i] - v[i]) * (m[i] - v[i]); if (e < min) { min = e; tot = so; } });
+      if (tot === 8) { var ho = 0; for (var r = 3; r < 6; r++) for (var c = 1; c < 4; c++) ho += (v[r * 12 + c + 7] - v[r * 12 + c]) / 9; if (ho < -.25) tot = 6; } /* nửa trên hở bên phải là số 6 */
+      return tot;
     }).join('');
   }
   /* Vân hình 16×13 (bỏ phần dưới có tim), tương quan 1 = giống hệt */
@@ -167,7 +169,8 @@ var DocAnh = (function () {
   }
   /* Nhận món theo TÊN trên thẻ, không tin riêng con số: game chỉ hiện 3 số cuối (mã 72792 hiện 792), hình các món lại giống nhau.
      Tên khớp + trùng 3 số cuối mới là chắc; trùng hẳn tên mà số lệch 1 chữ số (máy đọc nhầm số) cũng chắc, tên gần khớp thì để người chơi xem lại; lệch nhiều hơn thì để người chơi xem lại. Tên đọc rõ mà không khớp: ma = 0, cac = [] để báo admin; ro = đọc tên rõ */
-  function lech(x, y) { var n = 0; for (var i = 0; i < 3; i++) { if (x % 10 !== y % 10) n++; x = Math.floor(x / 10); y = Math.floor(y / 10); } return n; } /* số chữ số khác nhau trong 3 số cuối */
+  function so8(x) { return ('00' + x % 1000).slice(-3).replace(/[69]/g, '8'); } /* 6, 8, 9 máy hay đọc lẫn nhau (bà dặn 24/12/2026): coi như một */
+  function lech(x, y) { x = so8(x); y = so8(y); return (x[0] !== y[0]) + (x[1] !== y[1]) + (x[2] !== y[2]); } /* số chữ số khác nhau trong 3 số cuối */
   function traThe(kq, ds, kho) {
     function cua(k) { return Object.keys(kho).filter(function (ma) { return TAB[k][1].some(function (g) { return +ma > g && +ma < g + 10000; }); }).map(function (ma) { return { khoa: khoa(kho[ma].ten), m: kho[ma] }; }).filter(function (x) { return x.khoa; }); }
     /* số thẻ khớp hẳn tên + số trong 1 mục */
@@ -184,8 +187,8 @@ var DocAnh = (function () {
       ten.forEach(function (x) { if (x.m.ma % 1000 === t.so % 1000) { var d = Math.max(giong(q, x.khoa), cut(x) ? .8 : 0); if (d > gan.diem) gan = { diem: d, ma: x.m.ma }; } });
       m.chu = t.chu; m.ro = t.ro;
       if (gan.diem >= .6) { m.ma = gan.ma; m.chac = gan.diem >= .75; }
-      else if (tr.diem >= .9 && tr.ds.length === 1 && lech(tr.ds[0].ma, t.so) < 2) { m.ma = tr.ds[0].ma; m.chac = tr.diem === 1; }
-      else if (tr.diem < 1 && (dai = ten.filter(function (x) { return cut(x) && lech(x.m.ma, t.so) < 2; })).length === 1) { m.ma = dai[0].m.ma; m.chac = false; }
+      else if (tr.diem >= .9 && tr.ds.length === 1 && lech(tr.ds[0].ma, t.so) < 2) { m.ma = tr.ds[0].ma; m.chac = tr.diem === 1 || !lech(m.ma, t.so); }
+      else if (tr.diem < 1 && (dai = ten.filter(function (x) { return cut(x) && lech(x.m.ma, t.so) < 2; })).length === 1) { m.ma = dai[0].m.ma; m.chac = !lech(m.ma, t.so); }
       else if (t.ro && q.length > 3 && tr.diem < .999) { m.ma = 0; m.cac = []; return; }
       else { if (tr.diem >= .75) m.ma = tr.ds[0].ma; m.chac = false; }
       m.cac = [m.ma];

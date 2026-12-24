@@ -1874,6 +1874,18 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       if (ds.length || cu.length) moDuLieu(function () { dmVe(ds, cu); });
     });
   }, 2000);
+  /* Tab để sẵn từ trước vẫn chạy bản cũ: quay lại sau 10 phút mà web có bản mới thì tự tải lại (bà dặn 24/12/2026). Đang gõ dở, đang mở khung hay đang nhập ảnh thì thôi */
+  var anLuc = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { anLuc = Date.now(); return; }
+    if (Date.now() - anLuc < 6e5 || document.body.classList.contains('admin-mode')) return;
+    fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      var moi = Date.parse(r.headers.get('last-modified')), ban = r.ok && moi > Date.parse(document.lastModified) + 1000;
+      if (!ban || sessionStorage.getItem('taiLai') === String(moi) || NA.anh.length || NA.dang || ST.busy || LS.get('sotayCho', false) || document.querySelector('dialog[open]')) return;
+      if (Array.from(document.querySelectorAll('textarea, input[type=text]')).some(function (o) { return o.value !== o.defaultValue; })) return;
+      sessionStorage.setItem('taiLai', String(moi)); location.reload();
+    }).catch(function () {});
+  });
   function dmVe(ds, cu) {
     if (document.querySelector('.gybao, dialog[open]') || ST.busy) { setTimeout(function () { dmVe(ds, cu); }, 2000); return; }
     stKeo().then(function (ok) { if (ST.ma && !ok) return; /* sổ chưa đồng bộ được: để lần mở sau */
@@ -5364,7 +5376,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
     if (fs.length > NA_MAX) toast('Mỗi lần tối đa ' + NA_MAX + ' ảnh: web đọc ' + NA_MAX + ' ảnh đầu, còn ' + (fs.length - NA_MAX) + ' ảnh bạn chọn lại ở lần sau nhé'); fs = fs.slice(0, NA_MAX);
     NA.dang = 1; NA.tong = fs.length; naVe0();
-    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224i'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
+    naMo = naMo || new Promise(function (ok, loi) { var s = document.createElement('script'); s.src = 'doc-anh.js?v=20261224k'; s.onload = ok; s.onerror = function () { naMo = null; loi(); }; document.head.appendChild(s); });
     Promise.all([naMo, new Promise(moDuLieu), new Promise(function doi(ok) { if (honTai && !HON) setTimeout(function () { doi(ok); }, 200); else moHon(ok); })]).then(function () {
       var i = 0, tab = null;
       return (function tiep() {
