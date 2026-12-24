@@ -237,4 +237,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 24/12/2026: bà chốt nhập tủ đồ có 3 tab riêng File / Ảnh / Video, mỗi tab chỉ có ghi chú của nó cho gọn. Tab Video vẫn ẩn, chờ bà thử trên điện thoại.
 - 24/12/2026: bà cho MỞ tab Video (nhập tủ đồ) cho mọi người; 3 tab File / Ảnh chụp / Video.
 - 24/12/2026: 15 món báo thiếu web đều có sẵn, đã đẩy vào tủ người báo. Sửa 2 nguyên nhân: ảnh màn Tìm lẫn nhiều loại đồ (giờ tra tên + số ở mọi mục), và kiểu thẻ có số nằm ngoài khung tên (trước đọc ra số 17171). Kiểu thẻ này mới thử trên ảnh dựng lại từ ảnh cắt, chưa có ảnh chụp gốc.
-- 24/12/2026: bà dặn CHẶN thư báo món không ảnh, không ID. Trang mở từ trước 15h (bản cũ) khi nhập ảnh sẽ tự tải lại; máy chủ mới từ chối báo món thiếu ảnh hoặc thiếu tên. Cổng góp ý cũ cần bà chạy `supabase/10-chan-thu-khong-anh.sql` 1 lần (ĐANG CHỜ).
+- 24/12/2026: bà dặn CHẶN thư báo món không ảnh, không ID. Trang mở từ trước 15h (bản cũ) khi nhập ảnh sẽ tự tải lại; máy chủ mới từ chối báo món thiếu ảnh hoặc thiếu tên. Cổng góp ý cũ: bà đã chạy `supabase/10-chan-thu-khong-anh.sql`, thử lại thấy chặn đúng, góp ý thường không bị chặn.
