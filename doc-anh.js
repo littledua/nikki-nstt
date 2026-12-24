@@ -235,7 +235,7 @@ var DocAnh = (function () {
       .then(function () { return Tesseract.createWorker('vie'); }).then(function (w) { return w.setParameters({ tessedit_pageseg_mode: '6' }).then(function () { return w; }); }).catch(function (e) { MAY = null; throw e; });
   }
   function xong() { if (MAY) MAY.then(function (w) { w.terminate(); }); MAY = null; }
-  function khoa(t) { return t.toLowerCase().replace(/[đð]/g, 'd').normalize('NFD').replace(/[^a-z0-9]/g, ''); }
+  function khoa(t) { return t.toLowerCase().replace(/[đð]/g, 'd').normalize('NFD').replace(/[^a-z0-9]/g, '').replace(/([a-z])\1+/g, '$1'); } /* máy hay đọc lặp chữ: Môộc = Mộc */
   function giong(a, b) { /* 1 = giống hệt, trừ dần theo số chữ khác */
     if (a === b) return 1; var n = b.length, t = [], i, j; if (Math.abs(a.length - n) > 6) return 0;
     for (j = 0; j <= n; j++) t[j] = j;
