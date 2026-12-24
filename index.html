@@ -811,6 +811,8 @@ body.admin-mode .book::before { display: none; }
 .stbtn.dang { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .stbtn.loi { border-color: var(--warn); color: var(--warn); }
 @media (max-width: 480px) { .stbtn span { display: none; } .stbtn { padding: 0 10px; } }
+@media (max-width: 420px) { .bhead { column-gap: 6px; } .bhead .brand { gap: 8px; } .bhead .bnut { gap: 5px; } .bhead .bnut button { width: 37px; height: 37px; padding: 0; justify-content: center; } } /* đủ 4 nút trên 1 hàng ở điện thoại nhỏ */
+@media (max-width: 380px) { .bhead .brand { gap: 6px; } .bhead .brand .mark { width: 32px; height: 32px; } .bhead .brand h1 { font-size: 1.08rem; white-space: nowrap; } .bhead .bnut { gap: 4px; } .bhead .bnut button { width: 35px; height: 35px; } }
 .stpinmoi { font: 700 1.05rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .1em; user-select: all; }
 .sttabs { margin: 4px 0 12px; }
 .s2cu { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
@@ -855,6 +857,10 @@ nav.marks a[data-view="chat"] { position: relative; }
 .stkp { font: 700 1.6rem/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; text-align: center; padding: 14px; border: 2px dashed var(--accent); border-radius: 12px; background: var(--accent-soft); color: var(--ink); user-select: all; }
 .stds { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .modebtn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer; flex: none; }
+.tinbtn { position: relative; }
+.tin { padding: 12px 0 14px; border-top: 1px solid var(--line); }
+.tin p { margin: 4px 0 10px; color: var(--muted); }
+.tin em { font-style: normal; font-size: .72rem; background: #e5484d; color: #fff; border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
 .modebtn:hover { border-color: var(--accent); color: var(--accent); }
 .modebtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .modes { margin-top: -4px; }
@@ -1444,6 +1450,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     <a class="brand" href="#chao"><span class="mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M12.5 6.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/></svg></span><div><h1>Nikki Diary</h1><small>Sổ tay của người chơi Ngôi Sao Thời Trang</small></div></a>
     <span class="chip-status" id="wardChip" hidden></span>
     <div class="bnut"><button type="button" class="stbtn" id="stBtn" aria-haspopup="dialog" aria-label="Sổ của tôi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="stBtnTxt">Sổ của tôi</span></button>
+    <button type="button" class="modebtn tinbtn" id="tinBtn" aria-haspopup="dialog" aria-label="Có gì mới" title="Có gì mới"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
     <button type="button" class="modebtn" id="modeBtn" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối"></button></div>
   </header>
 
@@ -1676,6 +1683,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   <dialog class="gydlg" id="stDlg" aria-labelledby="stTitle">
     <div class="gyhead"><h2 class="sec" id="stTitle" style="margin:0">Sổ của tôi</h2><button type="button" class="btn" id="stClose" aria-label="Đóng">✕</button></div>
     <div id="stBody"></div>
+  </dialog>
+  <dialog class="gydlg" id="tinDlg" aria-labelledby="tinTitle">
+    <div class="gyhead"><h2 class="sec" id="tinTitle" style="margin:0">Có gì mới</h2><button type="button" class="btn" data-tin="dong" aria-label="Đóng">✕</button></div>
+    <div id="tinBody"></div>
   </dialog>
   <dialog class="gydlg" id="gyDlg" aria-labelledby="gyTitle">
     <div class="gyhead"><h2 class="sec" id="gyTitle" style="margin:0">Góp ý</h2><button type="button" class="btn" id="gyClose" aria-label="Đóng">✕</button></div>
@@ -4542,16 +4553,17 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function stLoi(k) {
     return { chua_co: 'Chưa có sổ nào với ID này.', sai_pin: 'Sai mã PIN.', khoa: 'Nhập sai PIN nhiều lần quá, ID này tạm khóa 15 phút.', ma: 'ID chỉ gồm chữ không dấu, số, dấu . _ - (3 đến 32 ký tự).', pin: 'Mã PIN là 4 đến 8 chữ số.', lon: 'Dữ liệu quá lớn, không lưu được.', sai_kp: 'Sai mã khôi phục.', ten_danh_rieng: 'ID này dành riêng cho ban quản trị, bạn chọn ID khác nha.', khong_kp: 'Sổ này chưa có mã khôi phục. Bạn gửi góp ý kèm ID để chủ web đặt lại PIN giúp nhé.' }[k] || 'Chưa kết nối được (' + k + '). Bạn thử lại nhé.';
   }
-  function stGoi() { return { ward: LS.get('ward', null), bo2: LS.get('bo2', []), kc: LS.get('kc', null) }; }
+  function stGoi() { return { ward: LS.get('ward', null), bo2: LS.get('bo2', []), kc: LS.get('kc', null), tinXem: LS.get('tinXem', []) }; }
   function stGop(sv) { /* gộp sổ trên mạng với đồ đang có trên máy: tủ đồ lấy bản mới hơn, bộ đã lưu cộng lại, KC ưu tiên bản trên mạng */
     var may = stGoi(), w = sv.ward && sv.ward.ids ? (may.ward && may.ward.ids && (may.ward.at || 0) > (sv.ward.at || 0) ? may.ward : sv.ward) : may.ward;
     var bo = (sv.bo2 || []).slice(), co = {}; bo.forEach(function (b) { co[b.id] = 1; }); (may.bo2 || []).forEach(function (b) { if (!co[b.id]) bo.push(b); });
-    return { ward: w || null, bo2: bo, kc: sv.kc || may.kc || null };
+    return { ward: w || null, bo2: bo, kc: sv.kc || may.kc || null, tinXem: sv.tinXem };
   }
   function stDat(d) { /* đưa dữ liệu vào máy và vẽ lại */
     ST.keo++;
     if (d.ward && d.ward.ids) LS.set('ward', d.ward); else { try { localStorage.removeItem('nstt.ward'); } catch (e) {} }
     LS.set('bo2', d.bo2 || []); if (d.kc) LS.set('kc', d.kc);
+    if (d.tinXem) LS.set('tinXem', LS.get('tinXem', []).concat(d.tinXem.filter(function (x) { return LS.get('tinXem', []).indexOf(x) < 0; })));
     ST.keo--;
     BO = d.bo2 || []; if (d.kc) KC = d.kc;
     if (KHO) { datTu(d.ward && d.ward.ids ? String(d.ward.ids).split(',').map(Number) : [], false); veChip(); }
@@ -4595,7 +4607,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     return stRpc('so_tay_mo', { p_ma: ST.ma, p_pin: ST.pin, p_luc: ST.luc }).then(function (j) { /* có p_luc: không có gì mới thì máy chủ không gửi lại cả sổ */
       if (j.loi) { if (j.loi === 'sai_pin' || j.loi === 'chua_co') { var t = stLoi(j.loi); stThoat(true); ST.loi = t; } stNut(); return; }
       if (j.sua_luc !== ST.luc && j.du_lieu && Object.keys(j.du_lieu).length) { stDat(j.du_lieu); ST.luc = j.sua_luc; stNho(); }
-      ST.loi = ''; stNut();
+      ST.loi = ''; stNut(); return true;
     }).catch(function () {});
   }
   function stThoat(giu) {
@@ -4606,6 +4618,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function stNut() {
     if (typeof chVe === 'function') chVe();
+    tinCham();
     $('stBtnTxt').textContent = ST.ma ? ST.ma : 'Sổ của tôi'; $('stBtn').setAttribute('aria-label', ST.ma ? 'Sổ của tôi: ' + ST.ma : 'Sổ của tôi');
     $('stBtn').classList.toggle('dang', !!ST.ma); $('stBtn').classList.toggle('loi', !!(ST.ma && ST.loi));
     $('stBtn').title = ST.ma ? (ST.loi || (LS.get('sotayCho', false) ? 'Đang lưu…' : 'Đã lưu lên mạng')) : 'Mở sổ để lưu tủ đồ theo ID';
@@ -4690,6 +4703,38 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (k === 'chepkp') { try { navigator.clipboard.writeText(ST.kp).then(function () { toast('Đã chép mã khôi phục'); }, function () {}); } catch (er) {} var r = document.createRange(); r.selectNodeContents($('stKp')); getSelection().removeAllRanges(); getSelection().addRange(r); }
     if (k === 'kpmoi') { stRpc('so_tay_kp_moi', { p_ma: ST.ma, p_pin: ST.pin }).then(function (j) { if (j.loi) { ST.loi = stLoi(j.loi); return stVe(); } ST.kp = j.khoi_phuc; stVe(); }).catch(function () { ST.loi = 'Chưa kết nối được máy chủ.'; stVe(); }); }
   });
+  /* Tin tính năng mới (bà duyệt 24/12/2026), tin mới nhất để đầu. Có sổ: chuông có số đỏ, đã xem thì lưu trong sổ nên máy khác không báo lại. Chưa có sổ: hiện khung 1 lần mỗi máy.
+     na = tab nhập tủ đồ cần mở khi bấm nút */
+  var TIN = [
+    { id: 'nhap-anh', ngay: '24/12/2026', ten: '📷 Nhập tủ đồ bằng ảnh chụp', noi: 'Không cần lấy file nữa: chụp màn Tủ đồ hoặc Phối đồ trong game, web tự đọc món và thêm vào tủ. Mỗi lần tối đa 6 ảnh, ảnh chỉ đọc trên máy bạn.', nut: 'Dùng thử', toi: '#tu-do', na: 'anh' }
+  ];
+  function tinMoi() { var x = LS.get('tinXem', []); return (TIN || []).filter(function (t) { return x.indexOf(t.id) < 0; }); }
+  function tinCham() {
+    var n = ST.ma ? tinMoi().length : 0, d = $('tinBtn').querySelector('.chdot');
+    if (d) d.remove(); if (n) $('tinBtn').insertAdjacentHTML('beforeend', '<span class="chdot">' + n + '</span>');
+    $('tinBtn').setAttribute('aria-label', 'Có gì mới' + (n ? ', ' + n + ' tin chưa xem' : ''));
+  }
+  function tinDaXem() {
+    if (!tinMoi().length) return;
+    LS.set('tinXem', TIN.map(function (t) { return t.id; })); tinCham();
+    stKeo().then(function (ok) { if (ok) stHen(); }); /* lấy bản mới nhất trên mạng rồi mới lưu, để không đè đồ vừa sửa ở máy khác */
+  }
+  function tinDi(t) { location.hash = t.toi; if (t.na) { var b = $('naTab').querySelector('[data-na="' + t.na + '"]'); b.click(); setTimeout(function () { b.scrollIntoView({ block: 'center' }); }, 300); } }
+  function tinHien() { /* chưa có sổ: khung hiện tin mới nhất; đang có khung khác thì đợi đóng xong */
+    var t = tinMoi()[0]; if (ST.ma || !t || document.body.classList.contains('admin-mode')) return;
+    if (document.querySelector('.gybao, dialog[open]')) { setTimeout(tinHien, 2000); return; }
+    var box = document.createElement('div'); box.className = 'gybao'; box.setAttribute('role', 'status');
+    box.innerHTML = '<b>' + esc(t.ten) + '</b><p>' + esc(t.noi) + '</p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn">Đã xem</button><button type="button" class="btn primary">' + esc(t.nut) + '</button></div>';
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; tinDaXem(); box.remove(); if (b.classList.contains('primary')) tinDi(t); });
+    document.body.appendChild(box);
+  }
+  $('tinBtn').addEventListener('click', function () {
+    var moi = tinMoi();
+    $('tinBody').innerHTML = TIN.map(function (t, i) { return '<div class="tin"><span class="muted small">' + esc(t.ngay) + '</span><br><b>' + esc(t.ten) + (moi.indexOf(t) < 0 ? '' : '<em>Mới</em>') + '</b><p>' + esc(t.noi) + '</p><button type="button" class="btn primary" data-tin="' + i + '">' + esc(t.nut) + '</button></div>'; }).join('');
+    $('tinDlg').showModal(); tinDaXem();
+  });
+  $('tinDlg').addEventListener('click', function (e) { var b = e.target.closest('[data-tin]'); if (!b && e.target !== this) return; this.close(); if (b && TIN[b.dataset.tin]) tinDi(TIN[b.dataset.tin]); });
+  setTimeout(tinHien, 3000); /* sau khung góp ý (1,5 giây) và khung Khu Thi Đấu (2,5 giây) */
   stNut();
   if (ST.ma) stKeo();
   document.addEventListener('visibilitychange', function () { if (!document.hidden && ST.ma && Date.now() - (ST.keoLuc || 0) > 60000) stKeo(); });
