@@ -16,7 +16,7 @@ var DocAnh = (function () {
     '459dgiigd9647beggfffgeb8agihdbbdgigadkhd9768chjdfmfa64469gkegmf854458fkfflfa6446aglgekhc7558dilhbhihdbbdhklg8chjihghiklf68cfgggffikf568abccaafje798777779fjd9da85447bgicaffc756aegf9afhgbabehfb77bgiiijjhc7557befggfd854 8.0'].map(function (s) { var p = s.split(' '), v = p[0].split('').map(function (c) { return parseInt(c, 36) / 5 - 2.5; }); v.push(+p[1]); return v; }); /* mẫu 10 chữ số 12×18, lấy từ ảnh chụp thật */
   var DUNG = 0.65, NGHI = 0.5; /* điểm khớp icon: đúng tab ~0,85; sai tab ≤0,4 */
 
-  function mo(nguon) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i.naturalWidth ? i : null); }; i.onerror = function () { ok(null); }; i.src = nguon; }); }
+  function mo(nguon) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i.naturalWidth ? i : null); }; i.onerror = function () { ok(null); }; if (/^https:/.test(nguon)) i.crossOrigin = 'anonymous'; i.src = nguon; }); }
   function ve(anh, w, h, nen) { var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d', { willReadFrequently: true }); if (nen) { g.fillStyle = nen; g.fillRect(0, 0, w, h); } g.imageSmoothingQuality = 'high'; g.drawImage(anh, 0, 0, w, h); return g.getImageData(0, 0, w, h); }
 
   /* Ảnh cắt vuông của 1 món (188×188 JPEG, ~5 KB) để gửi kèm khi báo admin */
@@ -101,7 +101,7 @@ var DocAnh = (function () {
     return Float32Array.from(v, function (q) { return q / l; });
   }
   var ICON = {};
-  function icon(ma) { return ICON[ma] || (ICON[ma] = mo('img/' + ma + '.webp').then(function (i) { return i && van(ve(i, 128, 128, '#e8e8e8'), 0, 0, 128); })); }
+  function icon(ma) { return ICON[ma] || (ICON[ma] = mo((window.nhaAnh ? nhaAnh(ma) : '') + 'img/' + ma + '.webp').then(function (i) { return i && van(ve(i, 128, 128, '#e8e8e8'), 0, 0, 128); })); }
   function vanThe(a, t) { var ds = [];[134, 142, 150].forEach(function (c) { [-6, 0, 6].forEach(function (x) { [-6, 0, 6].forEach(function (y) { ds.push(van(a, t.x + 25 + x, t.y + 58 + y, c)); }); }); }); return ds; }
   /* điểm khớp của thẻ với mã món; null = web chưa có icon món đó hoặc hình thẻ bị cắt */
   function khop(t, ma) { return t.van ? icon(ma).then(function (v) { return v && Math.max.apply(null, t.van.map(function (q) { var s = 0; for (var i = 0; i < v.length; i++) s += q[i] * v[i]; return s; })); }) : Promise.resolve(null); }
