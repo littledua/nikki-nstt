@@ -253,6 +253,7 @@ body.no-phoido #wardChip { display: none !important; }
 .fblist { display: grid; gap: 10px; }
 .fbcard { padding: 14px 16px; }
 .fbcard.seen { opacity: .7; }
+.ptso { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; } .ptso .panel { margin: 0; padding: 12px; } .ptma { line-height: 2.1; margin: 4px 0 14px; } .ptma + .dmrow { margin-top: -8px; } .ptnh { margin: 0; } .ptnut { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .dmrow { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); } .dmrow:first-child { border-top: 0; } .dmrow img, .dmrow .dmtrong { flex: none; width: 104px; height: 104px; border-radius: 12px; border: 1px solid var(--line); background: var(--sunk); } .dmrow p { margin: 2px 0 6px; } .dmrow .row { gap: 6px; }
 .fbhead { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .fbmsg { white-space: pre-wrap; word-break: break-word; margin: 8px 0 10px; line-height: 1.55; }
@@ -1871,8 +1872,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
      và món từng báo mà bản dữ liệu mới đã có đúng mục + tên. dmXem = món đã báo tin (tên, hoặc 'm' + mã), bỏ ra khỏi tủ rồi thì không tự thêm lại */
   function mayMa() { var m = LS.get('dmMay', ''); if (!m) { m = gyMaMoi(); LS.set('dmMay', m); } return m; }
   function maNK(m) { return 'NK-' + m.slice(0, 5).toUpperCase(); }
+  var DM_NHOM = { 'Tóc': [1], 'Đầm': [2], 'Khoác': [3], 'Áo': [4], 'Quần': [5], 'Vớ': [6], 'Giày': [7], 'T.Sức': [8, 17, 18], 'Mặt': [9] }; /* mục trong game → đầu mã món */
   function dmDo(noi, ten) { /* mục + tên → mã món, 0 = không rõ đúng 1 món */
-    var NHOM = { 'Tóc': [1], 'Đầm': [2], 'Khoác': [3], 'Áo': [4], 'Quần': [5], 'Vớ': [6], 'Giày': [7], 'T.Sức': [8, 17, 18], 'Mặt': [9] }, muc = NHOM[noi.replace('Tủ đồ › ', '')], so = /\(số (\d+)\)\s*$/.exec(ten), q = khongDau(ten.replace(/\(số \d+\)\s*$/, ''));
+    var muc = DM_NHOM[noi.replace('Tủ đồ › ', '')], so = /\(số (\d+)\)\s*$/.exec(ten), q = khongDau(ten.replace(/\(số \d+\)\s*$/, ''));
     if (!q || /^so \d+$/.test(q)) return 0;
     var ds = Object.keys(KHO.mon).filter(function (k) { var m = KHO.mon[k]; return khongDau(m.ten) === q && (muc ? muc.indexOf(Math.floor(k / 10000)) >= 0 || m.o === ({ 'Khoác': 'Áo khoác', 'Vớ': 'Phụ kiện chân' }[noi.slice(8)] || noi.slice(8)) : noi === 'Phối đồ' || m.o === noi) && (!so || k % 1000 === so[1] % 1000); });
     return ds.length === 1 ? +ds[0] : 0;
@@ -3097,6 +3099,43 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       (cu.length ? '<details class="panel"><summary><b>Thư cũ chưa có ảnh (' + cu.length + ')</b></summary><p><button type="button" class="btn" data-dmcu="1">✓ Đánh dấu đã xem hết</button> <button type="button" class="btn" data-dmchep="1">📋 Chép hết</button></p>' + cu.map(function (f) { return '<p class="fbmsg small">' + adTime(f.created_at) + '\n' + esc(f.message.replace(/^🆕 Đồ mới: /, '')) + '</p>'; }).join('') + '</details>' : '') +
       (xong.length ? '<details class="panel"><summary><b>Đã xử lý (' + xong.length + ')</b></summary>' + xong.map(hang).join('') + '</details>' : '');
   }
+  /* Món theo patch (bà duyệt 24/12/2026): so tên file icon của patch mới với mốc cũ. Danh sách mã chỉ nằm trong trình duyệt của admin, không gửi đi đâu.
+     LS patch = { moc: mã, mocN: ngày, moi: mã, moiN: ngày } */
+  var PT_LOAI = { 1: 'Tóc', 2: 'Đầm', 3: 'Áo khoác', 4: 'Áo', 5: 'Quần', 6: 'Vớ', 7: 'Giày', 8: 'Phụ kiện', 17: 'Phụ kiện', 18: 'Phụ kiện', 9: 'Trang điểm', 88: 'Hồn Đom Đóm' };
+  function ptLoai(ma) { return PT_LOAI[Math.floor(ma / 10000)] || 'Chưa rõ'; }
+  function ptSan() { /* mã mới so với mốc → { co: web đã có, can: còn phải săn, kèm thư báo có thể là món đó } */
+    var P = LS.get('patch', {}), cu = {}, web = {}, kq = { co: [], can: [] };
+    (P.moc || []).forEach(function (m) { cu[m] = 1; }); HON.forEach(function (h) { web[h.ma] = 1; });
+    var bao = (AD.dm || []).filter(function (x) { return !x.tt; }).map(function (x) { var n = /\(số (\d+)\)\s*$|^Số (\d+)$/.exec(x.ten); return { x: x, so: n && +(n[1] || n[2]) % 1000, muc: DM_NHOM[x.noi.replace('Tủ đồ › ', '')] }; }).filter(function (b) { return b.so != null && b.muc; });
+    (P.moi || []).forEach(function (m) {
+      if (cu[m]) return;
+      if (KHO.mon[m] || web[m]) kq.co.push(m);
+      else kq.can.push({ ma: m, bao: bao.filter(function (b) { return b.so === m % 1000 && b.muc.indexOf(Math.floor(m / 10000)) >= 0; }).map(function (b) { return b.x; }) });
+    });
+    return kq;
+  }
+  function ptNhan(f) {
+    if (f) f.text().then(function (t) {
+      var ma = {}; t.replace(/\\/g, '/').replace(/icon\/clothes\/icon(\d{5,6})(?!\d)/g, function (_, m) { ma[m] = 1; }); ma = Object.keys(ma).map(Number);
+      if (!ma.length) { toast('File này không có mã món nào. Bạn chọn đúng ten-file-patch.txt nhé.'); return; }
+      var P = LS.get('patch', {}), nay = new Date().toLocaleDateString('vi-VN');
+      if (P.moc) { P.moi = ma; P.moiN = nay; } else { P.moc = ma; P.mocN = nay; }
+      LS.set('patch', P); adRender();
+    });
+  }
+  function ptHtml() {
+    var P = LS.get('patch', {}), so = function (n) { return n.toLocaleString('vi-VN'); };
+    var h = '<div class="panel"><label class="drop" id="ptTha"><span><b>Thả ' + (P.moc ? 'ten-file-patch.txt của patch mới' : 'ten-file-patch.txt đầu tiên để làm mốc') + '</b><span class="muted small">' + (P.moc ? 'Mốc đang dùng: ' + so(P.moc.length) + ' mã, lưu ngày ' + P.mocN : 'Chưa có mốc. Lần sau thả file mới, web so với file này.') + '</span></span><span class="btn primary">Chọn file</span><input type="file" id="ptIn" accept=".txt" hidden></label></div>';
+    if (!P.moi) return h;
+    if (!KHO || !HON) { moDuLieu(function () { moHon(function () { if (AD.tab === 'patch') adRender(); }); }); return h + '<p class="muted">Đang so…</p>'; }
+    var k = ptSan(), nhom = {}; k.can.forEach(function (x) { var l = ptLoai(x.ma); (nhom[l] = nhom[l] || []).push(x); });
+    return h + '<div class="ptso">' + [[k.co.length + k.can.length, 'mã mới so với mốc'], [k.co.length, 'web đã có'], [k.can.length, 'còn phải săn']].map(function (x) { return '<div class="panel"><span class="stat">' + so(x[0]) + '</span><br>' + x[1] + '</div>'; }).join('') + '</div>' +
+      (k.can.length ? '<div class="panel">' + Object.keys(nhom).map(function (l) {
+        return '<h3 class="ptnh">' + l + ' (' + nhom[l].length + ')</h3><p class="ptma">' + nhom[l].map(function (x) { return '<span class="tag' + (x.bao.length ? ' hot' : '') + '">' + x.ma + '</span>'; }).join(' ') + '</p>' +
+          nhom[l].filter(function (x) { return x.bao.length; }).map(function (x) { return x.bao.map(function (b) { return '<div class="dmrow">' + (b.anh ? '<img alt="" src="' + esc(b.anh) + '">' : '<span class="dmtrong"></span>') + '<div><b>' + x.ma + '</b><p class="small">Có thể là <b>' + esc(b.ten) + '</b>, ' + b.lan + ' người báo</p><button type="button" class="btn" data-ptthu="1">Mở trong Hộp thư</button></div></div>'; }).join(''); }).join('');
+      }).join('') + (AD.dm ? '' : '<div class="note">Chưa tải được thư báo đồ mới nên chưa ghép được với người báo.</div>') + '</div>' : '<div class="empty"><b>Không có món nào phải săn</b>Patch này không thêm mã nào web chưa có.</div>') +
+      '<p class="ptnut">' + (k.can.length ? '<button type="button" class="btn primary" data-ptchep="1">📋 Chép danh sách</button> ' : '') + '<button type="button" class="btn" data-ptmoc="1">Lưu làm mốc cho patch sau</button></p>';
+  }
   function adTime(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }); }
   function adRender() {
     var box = $('adBody');
@@ -3122,6 +3161,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var head = function (h, sub) { return '<div class="adhead"><h2>' + h + '</h2>' + (sub ? '<p class="muted small">' + sub + '</p>' : '') + '</div>'; };
     var body = AD.tab === 'su-kien' ? head('Sự kiện', 'Lịch đã mở nằm trong su-kien.txt, sắp ra mắt nằm trong du-doan.txt.') + skHtml()
       : AD.tab === 'gop-y' ? head('Hộp thư', 'Góp ý người chơi gửi từ nút 💬 trên web.') + fbHtml(unseen, dmMoi)
+      : AD.tab === 'patch' ? head('Món theo patch', 'So tên file của patch mới với lần trước để biết game vừa thêm món nào.') + ptHtml()
       : AD.tab === 'thong-ke' ? head('Lượt truy cập') + (S2.cu ? '<div class="note small" style="margin-bottom:10px">Đang dùng bản thống kê cũ. Chạy file <code>supabase/07-thong-ke-chi-tiet.sql</code> trong Supabase để có bản chi tiết (phiên, người mới, cộng đồng…).</div>' + stHtml() : s2Html())
       : AD.tab === 'cai-dat' ? (AD.cdXem ? '' : head('Cài đặt')) + cdHtml()
       : tqHtml(unseen);
@@ -3136,6 +3176,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     ['tong-quan', 'Tổng quan', AD_IC('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>')],
     ['su-kien', 'Sự kiện', AD_IC('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')],
     ['gop-y', 'Hộp thư', AD_IC('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')],
+    ['patch', 'Món theo patch', AD_IC('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>')],
     ['thong-ke', 'Lượt truy cập', AD_IC('<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>')],
     ['cai-dat', 'Cài đặt', AD_IC('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>')]
   ], AD_TAB = {}; AD_TABS.forEach(function (t) { AD_TAB[t[0]] = 1; });
@@ -3803,6 +3844,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     /* thả nhiều ảnh vào một ô bộ: điền lần lượt từ bộ đó, thiếu bộ thì tự thêm bộ mới */
     fdDoc(); fs.forEach(function (f, j) { var i = +k + j; if (!FD.bos[i]) FD.bos.push({ loai: 'Phụ', ten: '', gia: '' }); FD.bos[i].file = f; FD.bos[i].url = URL.createObjectURL(f); FD.bos[i].anh = ''; }); fdVe();
   });
+  $('adBody').addEventListener('change', function (e) { if (e.target.id === 'ptIn') ptNhan(e.target.files[0]); });
+  $('adBody').addEventListener('dragover', function (e) { if (e.target.closest('#ptTha')) e.preventDefault(); });
+  $('adBody').addEventListener('drop', function (e) { if (e.target.closest('#ptTha')) { e.preventDefault(); ptNhan(e.dataTransfer.files[0]); } });
   /* Thả ảnh lệch ra ngoài ô thì trình duyệt không tự mở ảnh (mất form đang điền) */
   window.addEventListener('dragover', function (e) { if (FD.mo && document.body.classList.contains('admin-mode')) e.preventDefault(); });
   window.addEventListener('drop', function (e) { if (FD.mo && document.body.classList.contains('admin-mode') && !(e.target.closest && e.target.closest('.fdanh'))) e.preventDefault(); });
@@ -4294,6 +4338,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (d.fbsua) { AD.fbSua = d.fbsua; adRender(); if ($('fbTraLoi')) $('fbTraLoi').focus(); return; }
     var act = null;
     if (d.dmchep) { navigator.clipboard.writeText(AD.fb.filter(function (f) { return laDm(f) && !f.seen; }).map(function (f) { return f.message; }).join('\n')).then(function () { toast('Đã chép ' + b.closest('details').querySelectorAll('.fbmsg').length + ' thư'); }, function () { toast('Máy không cho chép, bạn bôi đen rồi chép tay nhé'); }); return; }
+    if (d.ptthu) { AD.tab = 'gop-y'; AD.fbDm = true; adRender(); window.scrollTo(0, 0); return; }
+    if (d.ptmoc) { var P = LS.get('patch', {}); LS.set('patch', { moc: P.moi, mocN: P.moiN }); adRender(); toast('Đã lưu mốc mới. Patch sau web so với bản này.'); return; }
+    if (d.ptchep) { var nh = {}; ptSan().can.forEach(function (x) { var l = ptLoai(x.ma); (nh[l] = nh[l] || []).push(x.ma); }); navigator.clipboard.writeText('Món mới trong patch, web chưa có:\n' + Object.keys(nh).map(function (l) { return l + ' (' + nh[l].length + '): ' + nh[l].join(', '); }).join('\n')).then(function () { toast('Đã chép danh sách'); }, function () { toast('Máy không cho chép, bạn bôi đen rồi chép tay nhé'); }); return; }
     if (d.dmtt) {
       var mon = d.dmtt === '1' ? +b.closest('.dmrow').querySelector('[data-dmmon]').value.trim() : 0;
       if (d.dmtt === '1' && !(KHO && KHO.mon[mon])) { toast('Bạn điền đúng mã món đã có trên web nhé.'); return; }
