@@ -4,7 +4,8 @@ create table if not exists do_moi (
   ten text not null, noi text not null,
   anh text not null default '',         -- ảnh cắt của món (JPEG, data URL)
   tt integer not null default 0,        -- 0 chưa xử lý · 1 đã thêm · 2 bỏ qua
-  tao integer not null, luc integer not null
+  tao integer not null, luc integer not null,
+  mon integer                           -- mã món trên web, có thì tự vào tủ người báo
 );
 create table if not exists do_moi_bao (
   ma text not null, khoa text not null, -- ma = mã ngẫu nhiên máy người báo giữ để nhận tin "đã thêm"

@@ -38,14 +38,14 @@ async function bao(req, env) {
 }
 async function traLoi(url, env) { /* máy người báo hỏi: món nào của tôi đã được thêm */
   const ds = (url.searchParams.get('ma') || '').split(',').filter(x => UUID.test(x)).slice(0, 20); if (!ds.length) return [];
-  return (await env.DB.prepare('select b.ma, d.ten from do_moi_bao b join do_moi d on d.khoa=b.khoa where d.tt=1 and b.ma in (' + ds.map(() => '?').join() + ')').bind(...ds).all()).results;
+  return (await env.DB.prepare('select b.ma, d.ten, d.mon from do_moi_bao b join do_moi d on d.khoa=b.khoa where d.tt=1 and b.ma in (' + ds.map(() => '?').join() + ')').bind(...ds).all()).results;
 }
 async function dsAdmin(env) {
-  return (await env.DB.prepare('select d.*, (select count(distinct ma) from do_moi_bao b where b.khoa=d.khoa) lan, (select group_concat(distinct nguoi) from do_moi_bao b where b.khoa=d.khoa and nguoi<>\'\') ai_bao from do_moi d order by d.tt=0 desc, lan desc, d.luc desc limit 300').all()).results;
+  return (await env.DB.prepare('select d.*, (select count(distinct ma) from do_moi_bao b where b.khoa=d.khoa) lan, (select group_concat(distinct trim(nguoi || \' (NK-\' || upper(substr(ma,1,5)) || \')\')) from do_moi_bao b where b.khoa=d.khoa) ai_bao from do_moi d order by d.tt=0 desc, lan desc, d.luc desc limit 300').all()).results;
 }
 async function suaAdmin(req, env) {
-  const j = await docThan(req, 2000); if (typeof j.khoa !== 'string' || ![0, 1, 2].includes(j.tt)) throw new Loi(400, 'sai_dang');
-  await env.DB.prepare('update do_moi set tt=?2 where khoa=?1').bind(j.khoa, j.tt).run(); return { ok: true };
+  const j = await docThan(req, 2000); if (typeof j.khoa !== 'string' || ![0, 1, 2].includes(j.tt) || !(j.mon == null || Number.isInteger(j.mon) && j.mon >= 0 && j.mon < 1e6)) throw new Loi(400, 'sai_dang');
+  await env.DB.prepare('update do_moi set tt=?2, mon=?3 where khoa=?1').bind(j.khoa, j.tt, j.mon || null).run(); return { ok: true };
 }
 
 /* Chép thư góp ý từ Supabase sang (trang quản trị tự gửi khi admin mở) */
