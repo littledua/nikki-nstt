@@ -12,6 +12,7 @@ create table if not exists do_moi_bao (
   ai text not null,                     -- băm IP + muối riêng, đổi theo ngày: chỉ để đếm và chặn gửi quá nhiều
   luc integer not null,
   nguoi text not null default '',       -- tên người báo tự điền
+  tu text not null default '',          -- báo từ nhập 'anh' hay 'video' (24/12/2026); trống = báo trước khi có cột này
   primary key (ma, khoa)
 );
 create index if not exists do_moi_bao_khoa on do_moi_bao (khoa);
