@@ -4320,7 +4320,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261225s';
+  var BAN = '20261225t';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -4330,7 +4330,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     ['pdKq', 'tdCards', 'savedList'].forEach(function (id) { if ($(id)) $(id).innerHTML = '<p class="muted">Đang mở sổ…</p>'; });
     fetch('du-lieu.json?v=' + BAN).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
       KHO = TinhDiem.taoKho(j);
-      KHO.bo = j.bo || []; KHO.boCua = {}; KHO.anhBo = j.anh_bo || []; KHO.anhSan = j.anh_bo_san || {}; KHO.cachNhan = j.cach_nhan || {}; /* bộ có poster: mã món đầu của bộ → dd/bo-<mã>.webp, hoặc ảnh đã có sẵn ở dự đoán / sự kiện */
+      KHO.bo = j.bo || []; KHO.boCua = {}; KHO.anhBo = j.anh_bo || []; KHO.anhSan = j.anh_bo_san || {}; KHO.cachNhan = j.cach_nhan || {}; KHO.cheMau = j.che_mau || {}; /* bộ có poster: mã món đầu của bộ → dd/bo-<mã>.webp, hoặc ảnh đã có sẵn ở dự đoán / sự kiện */
       KHO.bo.forEach(function (b, k) { b[2] = khongDau(b[0]); b[1].forEach(function (i) { (KHO.boCua[i] = KHO.boCua[i] || []).push(k); }); });
       var w = LS.get('ward', null);
       if (w && w.ids) datTu(String(w.ids).split(',').map(Number), false);
@@ -5074,7 +5074,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var co = !!(TU && TU.has(m.ma)), cap = m.diem.map(function (d, k) { return [d, k]; }).filter(function (x) { return x[0]; }).sort(function (a, b) { return b[0] - a[0]; });
     return '<div class="nm">' + esc(m.ten) + '</div>' + ((KHO.boCua[m.ma] || []).slice(0, 1).map(function (k) { return '<button type="button" class="bolink" data-bo="' + k + '">Bộ ' + esc(KHO.bo[k][0]) + '</button>'; }).join('')) + '<div class="grades">' + cap.slice(0, soDiem).map(function (x, i) {
         return '<span class="pc' + x[1] + (i < 2 ? ' top' : '') + '">' + esc(KHO.pc[x[1]]) + ' ' + CHU[m.chu.charAt(x[1])] + '</span>';
-      }).join('') + (cap.length ? '' : '<span class="sub">Chưa có thuộc tính</span>') + '</div>' + cachNhan(KHO.boCua[m.ma]) +
+      }).join('') + (cap.length ? '' : '<span class="sub">Chưa có thuộc tính</span>') + '</div>' + cachNhan(KHO.boCua[m.ma], m.ma) +
       (TD.kho ? (co || !KHO.boCua[m.ma] ? '<button type="button" class="own" data-co="' + m.ma + '" aria-pressed="' + co + '">' + (co ? '✓ Đã có trong tủ' : '+ Thêm vào tủ') + '</button>'
         /* món thuộc bộ: lưu riêng món này, hoặc lưu cả bộ (người chơi xin cả hai, 14/11/2026) */
         : '<div class="own2"><button type="button" class="own" data-co="' + m.ma + '" data-mot="1" aria-pressed="false">+ Món này</button><button type="button" class="own" data-co="' + m.ma + '" aria-pressed="false">+ Cả bộ</button></div>') : '');
@@ -5205,7 +5205,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var g = e.type === 'Linh Cảm Không Gian' && /Gồm:\s*([^,¶]+)/i.exec(e.how), n = g ? g[1].trim() : e.name, big = g || e.type === 'Big Event';
     return (big && !/^Big /.test(n) ? 'Big Event ' : '') + n + (big && EV.lckg[n] ? ' (Linh Cảm Không Gian)' : '');
   }
-  function cachNhan(ds) {
+  function cachNhan(ds, ma) { /* ma: đang xem 1 món; món chế màu (che_mau: món → món gốc) và món lẻ có cách nhận riêng */
     if (!EV.list) return '';
     if (KHO.skTu !== EV.list) {
       KHO.skTu = EV.list; var ten = {}, sk = {}, dang = {}, now = today(), sach = function (t) { return t.replace(/^\[[^\]]*\]\s*/, '').normalize('NFC').trim().toLowerCase(); }; KHO.skBo = {};
@@ -5214,7 +5214,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       KHO.bo.forEach(function (b, k) { var c = KHO.cachNhan[b[1][0]], cu = KHO.skBo[k]; if (c && !(cu && dang[k])) KHO.skBo[k] = [(sk[c] || c) + (cu ? ' (trước ở ' + cu.join(' · ') + ')' : '')]; }); /* bộ đã chuyển sang chế bản vẽ, Đảo Huyền Bí…: ghi chỗ lấy hiện giờ trước; sự kiện đang mở thì vẫn ghi sự kiện */
     }
     var k = (ds || []).filter(function (x) { return KHO.skBo[x]; })[0];
-    return k == null ? '' : '<div class="cachnhan">Cách nhận: <b>' + esc(KHO.skBo[k].join(' · ')) + '</b></div>';
+    var goc = KHO.mon[KHO.cheMau[ma]], t = goc ? 'Chế màu từ món ' + goc.ten : k != null ? KHO.skBo[k].join(' · ') : ds ? '' : KHO.cachNhan[ma];
+    return t ? '<div class="cachnhan">Cách nhận: <b>' + esc(t) + '</b></div>' : '';
   }
   function theBo(k, dangXem) {
     var b = KHO.bo[k], co = coBo(b);
