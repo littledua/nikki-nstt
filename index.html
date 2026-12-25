@@ -2396,7 +2396,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function ddMoi() { var m; do { m = 'sk' + Math.random().toString(36).slice(2, 8); } while ((DD || []).some(function (x) { return x.ma === m; })); return m; }
   var TY_GIA = 4000; /* 1 tệ ≈ 4.000 đ (ước tính, bà dặn) */
   function ddGia(t) { /* "¥68" → "¥68 (khoảng 245.000đ)" */
-    return esc(t).replace(/(?:¥|￥)\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*(?:¥|￥|tệ|元)/g, function (m, a, b) {
+    return esc(t).replace(' · Ngày cuối', '<br>Ngày cuối').replace(/(?:¥|￥)\s*(\d+(?:[.,]\d+)?)|(\d+(?:[.,]\d+)?)\s*(?:¥|￥|tệ|元)/g, function (m, a, b) {
       var n = parseFloat((a || b).replace(',', '.')); return '¥' + (a || b) + ' <span class="muted">(khoảng ' + fmt(Math.round(n * TY_GIA / 1000) * 1000) + 'đ)</span>'; });
   }
   var DD_HIEN = 6;
@@ -2453,7 +2453,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     KC.muc.forEach(function (m) {
       var ds = DD.filter(function (x) { return !x.an && x.d && m.ten.indexOf(x.ten + ' (') === 0; }), n = ds.length === 1 && efISO(ds[0].d);
       if (n && n !== m.ngay) { m.ngay = n; doi = true; }
-      var o = n && ddMocs(ds[0]).filter(function (x) { return m.ten === ds[0].ten + ' (' + x.ten + ')'; })[0]; /* số KC của mốc được sửa thì mục đã để dành đổi theo (bà dặn 25/12/2026) */
+      var ms = n ? ddMocs(ds[0]) : [], o = ms.filter(function (x) { return m.ten === ds[0].ten + ' (' + x.ten + ')'; })[0], cung = o ? [] : ms.filter(function (x) { return x.kc === +m.kc && (x.kc2 || 0) === (+m.kc2 || 0); });
+      if (cung.length === 1) { m.ten = ds[0].ten + ' (' + cung[0].ten + ')'; doi = true; } /* mốc được đổi tên (vd tách theo từng bộ) mà số KC còn y nguyên thì đổi tên theo */
+      /* số KC của mốc được sửa thì mục đã để dành đổi theo (bà dặn 25/12/2026) */
       if (o && (o.kc !== +m.kc || (o.kc2 || 0) !== (+m.kc2 || 0))) { m.kc = o.kc; m.kc2 = o.kc2 || 0; doi = true; }
     });
     if (doi) kcLuu();
@@ -2461,7 +2463,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* ảnh thu nhỏ: ảnh sự kiện + ảnh bộ của mốc đang chọn (bộ có giá = số KC mốc, ưu tiên bộ chính) — bà xin 15/12/2026 */
   function kcAnh(m) {
     var e = kcDD(m); if (!e) return '';
-    var bo = e.bos.filter(function (b) { return b.anh && +String(b.gia || '').replace(/\D/g, '') === +m.kc; }).sort(function (a, b) { return (b.loai === 'Chính') - (a.loai === 'Chính'); })[0];
+    var bo = e.bos.filter(function (b) { return b.anh && (String(b.gia || '').replace(/[.,](?=\d{3})/g, '').match(/\d+/g) || []).indexOf(String(+m.kc)) >= 0; }).sort(function (a, b) { return (b.loai === 'Chính') - (a.loai === 'Chính'); })[0];
     var anh = function (f) { return '<span class="ddanh"><img loading="lazy" decoding="async" alt="" src="dd/' + f + '" onerror="this.parentNode.remove()"></span>'; };
     return '<span class="kcanh">' + (e.anh ? anh(e.anh) : '') + (bo ? anh(bo.anh) : '') + '</span>';
   }
@@ -4410,7 +4412,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261225zf';
+  var BAN = '20261225zg';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
