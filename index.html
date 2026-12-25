@@ -3690,8 +3690,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       tt('fdLink', 'Link bài đăng (để dẫn nguồn)', c[9], 'vd facebook.com/1767346485393508', ' inputmode="url" spellcheck="false"') +
       thuocChon('fd', (DD || []).filter(function (x) { return EV_DAI[x.loai] && x !== e; }).map(function (x) { return x.ten; }), e && e.thuoc) +
       '<label class="fdf"><span class="adlbl">Các mốc để tính KC (mỗi dòng: tên mốc = số KC)</span><textarea id="fdMoc" rows="3" placeholder="Mốc 114 = 3300&#10;Mốc 205 = 6030">' + esc(moc) + '</textarea></label>' +
-      '<label class="fdf"><span class="adlbl">Mô tả / cách chơi (ghi tự do; dán vào là web tự đọc tổn thất)</span><textarea id="fdMoTa" rows="4" placeholder="vd: 1 nhận từ Phủ Mộng Đào&#10;2 Nâng cấp…">' + esc(e ? e.mota.join('\n') : '') + '</textarea></label><button type="button" class="linkbtn small" id="fdTtDoc">Đọc tổn thất từ cách chơi</button><div id="fdTT">' + fdTtVe() + '</div>' +
-      '<div class="fdf"><span class="adlbl">Ảnh banner</span><div class="fdban">' + fdAnh('ban', FD.ban) + '</div></div>' +
+      '<label class="fdf"><span class="adlbl">Mô tả / cách chơi (ghi tự do; dán vào là web tự đọc tổn thất)</span><textarea id="fdMoTa" rows="4" placeholder="vd: 1 nhận từ Phủ Mộng Đào&#10;2 Nâng cấp…">' + esc(e ? e.mota.join('\n') : '') + '</textarea></label><button type="button" class="linkbtn small" id="fdTtDoc">Đọc tổn thất từ cách chơi</button><div id="fdTT">' + (FD.tt && FD.tt.ban ? '' : fdTtVe()) + '</div>' +
+      '<div class="fdf"><span class="adlbl">Ảnh banner</span><div class="fdban">' + fdAnh('ban', FD.ban) + '</div></div>' + (FD.ban ? '<button type="button" class="linkbtn small" id="fdBanDoc">Đọc tổn thất từ banner</button>' : '') + '<div id="fdTB">' + (FD.tt && FD.tt.ban ? fdTtVe() : '') + '</div>' +
       '<label class="hienweb"><input type="checkbox" id="fdHien"' + (e && e.an ? '' : ' checked') + '> <span><b>Hiện trên web</b><small>Bỏ tick để ẩn sự kiện này khỏi web (vẫn còn trong admin)</small></span></label>' +
       '<p class="adlbl" style="margin:14px 0 6px">Các bộ đồ và khung avatar</p><div id="fdBos">' + FD.bos.map(fdBo).join('') + '</div>' +
       '<button type="button" class="btn" id="fdThemBo">＋ Thêm bộ / khung</button>' +
@@ -3761,6 +3761,35 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     kq.forEach(function (x) { delete x.vo; });
     return { hang: kq, nghi: nghi };
   }
+  /* Kết quả AI đọc banner { chung, dong: [{ nhan, bo, so }] } → cùng dạng với ttDoc */
+  function ttBanner(j, bos) {
+    var kq = [], ten = (bos || []).filter(function (b) { return /^(Chính|Chế màu)$/.test(b.loai) && fdSach(b.ten); }).map(function (b) { return fdSach(b.ten).normalize('NFC'); }), biet = ten.length, truoc = null, HAI = /ngày cuối.*ngày đầu/i, caHai = HAI.test(j.chung) || j.dong.some(function (x) { return HAI.test(x.nhan); });
+    if (!biet) j.dong.forEach(function (x) { var t = fdSach(x.bo).normalize('NFC'); if (t && !/khung/i.test(t) && ten.indexOf(t) < 0) ten.push(t); });
+    var chinh = ten.filter(function (t) { return !/siêu hiếm/i.test(t); }), hiem = ten.filter(function (t) { return /siêu hiếm/i.test(t); })[0] || '';
+    j.dong.forEach(function (x) {
+      var n = (x.so.replace(/[.,](?=\d{3})/g, '').match(/\d+/g) || []).map(Number), nhan = x.nhan.normalize('NFC'), moc = /(?:mốc|cố định)\s*(\d+)/i.exec(nhan), ngay = !HAI.test(nhan) && /ngày (đầu|cuối)/i.exec(nhan), bon = /cả \d+ bộ(?: chính)?|bộ (?:\d|cuối|được chọn|còn lại)/i.exec(nhan), bo = fdSach(x.bo).normalize('NFC'), r;
+      if (!n.length || Math.max.apply(0, n) < 300) return;
+      var cap = caHai && !ngay || moc && ngay && !/hiếm/i.test(nhan); if (cap && n.length === 2) ngay = null; /* "Mốc 93: 2.220 - 2.670" là ngày cuối - ngày đầu */
+      ngay = ngay && (/đầu/i.test(ngay[1]) ? 'd' : 'c'); bo = bo && ten.filter(function (t) { return t === bo || t.indexOf(bo + ' ') === 0; })[0] || '';
+      var t = /khung/i.test(nhan + ' ' + x.bo) ? 'Khung Avatar' + (moc ? ' (mốc ' + moc[1] + ')' : '') : /[st]iêu hiếm|shtt/i.test(nhan) || hiem && bo === hiem ? 'Siêu Hiếm Tương Tác' + (moc ? ' (mốc ' + moc[1] + ')' : '') : moc ? 'Mốc ' + moc[1] : bon ? bon[0][0].toUpperCase() + bon[0].slice(1).toLowerCase() : ngay || /tổn thất|trọn bộ|full|cần|kim cương/i.test(nhan) ? '' : null;
+      if (t === null) return;
+      /* bảng: hàng "Ngày Cuối" nằm ngay sau hàng "Mốc 205" là của mốc đó */
+      if (t === '' && ngay && truoc && /mốc/i.test(truoc.ten) && !truoc[ngay]) { r = truoc; if (r.k) { r[ngay === 'c' ? 'd' : 'c'] = r.k; delete r.k; } }
+      else {
+        bo = /^Khung|^Cả|^Bộ/.test(t) ? '' : /^Siêu/.test(t) ? hiem || bo : bo || (t === '' && chinh.length === 1 ? chinh[0] : '');
+        r = kq.filter(function (y) { return y.ten === t && y.bo === bo && !(ngay ? y[ngay] : y.k); })[0]; if (!r) kq.push(r = { ten: t, bo: bo });
+      }
+      if (moc && !ngay && !r.k && !r.d) { var cu = kq.filter(function (y) { return y !== r && y.ten === t && y.k; })[0]; if (cu) { kq.pop(); cu.d = cu.k; delete cu.k; r = cu; ngay = 'c'; } }
+      truoc = r; var s = n.length > 1 ? Math.min.apply(0, n) + '-' + Math.max.apply(0, n) : String(n[0]);
+      if (ngay) r[ngay] = s; else if (cap && n.length === 2) { r.d = String(Math.max.apply(0, n)); r.c = String(Math.min.apply(0, n)); } else r.k = s;
+    });
+    /* 2 bộ mà AI ghi cùng 1 tên cho cả 2 → dòng sau lấy tên còn lại */
+    var ng = kq.filter(function (x) { return !x.ten; }); if (chinh.length === 2 && ng.length === 2 && ng[0].bo && (ng[1].bo === ng[0].bo || !ng[1].bo)) ng[1].bo = chinh[chinh[0] === ng[0].bo ? 1 : 0];
+    /* mốc nào cũng ghi chung 1 bộ là AI đoán → bỏ tên; đủ số mốc bằng số bộ thì gắn lần lượt */
+    var mc = kq.filter(function (x) { return /^Mốc/.test(x.ten); });
+    if (chinh.length > 1 && mc.length > 1) { var khac = {}; mc.forEach(function (x) { if (x.bo) khac[x.bo] = (khac[x.bo] || 0) + 1; }); mc.forEach(function (x) { if (khac[x.bo] > 1) x.bo = ''; }); if (mc.length === chinh.length) mc.forEach(function (x, k) { x.bo = chinh[k]; }); }
+    return { hang: kq, nghi: chinh.length > 1, ban: 1 };
+  }
   /* Các dòng tổn thất → ô tổng, các mốc và giá từng bộ của form */
   function ttGhi(hang) {
     function cao(t) { var n = String(t || '').replace(/[.,](?=\d{3})/g, '').match(/\d+/g); return n ? Math.max.apply(0, n.map(Number)) : 0; }
@@ -3783,23 +3812,34 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var ten = FD.bos.map(function (b) { return fdSach(b.ten); }).filter(Boolean); tt.hang.forEach(function (x) { if (x.bo && ten.indexOf(x.bo) < 0) ten.push(x.bo); });
     var o = function (k, c, n, v) { return '<input type="text" data-tt="' + c + '" data-k="' + k + '" value="' + esc(String(v || '').replace(/\d+/g, function (x) { return fmt(+x); })) + '" placeholder="' + n + '" aria-label="' + n + '" inputmode="numeric">'; };
     var rieng = tt.hang.filter(function (x) { return !x.ten && x.bo; }).length;
-    return '<div class="ttkq"><b>Tổn thất đọc được từ cách chơi</b><div class="tthang small muted"><span>Bộ / mục</span><span>Ngày đầu</span><span>Ngày cuối</span><span></span></div>' +
+    return '<div class="ttkq"><b>Tổn thất đọc được từ ' + (tt.ban ? 'banner' : 'cách chơi') + '</b><div class="tthang small muted"><span>Bộ / mục</span><span>Ngày đầu</span><span>Ngày cuối</span><span></span></div>' +
       tt.hang.map(function (x, k) {
         return '<div class="tthang"><div>' + (x.ten ? '<b class="small">' + esc(x.ten) + '</b>' : '') + (/^(NVĐB|Khung)/.test(x.ten) ? '' : '<select data-tt="bo" data-k="' + k + '" aria-label="Bộ"><option value="">' + (x.ten ? '(chưa gắn bộ)' : '(cả sự kiện)') + '</option>' + ten.map(function (t) { return '<option' + (t === x.bo ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>') + '</div>' +
           (x.k ? '<div class="ttmot">' + o(k, 'k', 'KC', x.k) + '</div>' : o(k, 'd', 'Ngày đầu', x.d) + o(k, 'c', 'Ngày cuối', x.c)) + '<button type="button" class="ddx" data-ttxoa="' + k + '" aria-label="Bỏ dòng này">✕</button></div>';
-      }).join('') + (tt.nghi ? '<p class="small" style="margin:8px 0 0;color:var(--warn)">Bài không nói rõ số nào của bộ nào, web xếp theo thứ tự. Bạn xem lại tên bộ giúp nhé.</p>' : '') +
+      }).join('') + (tt.nghi ? '<p class="small" style="margin:8px 0 0;color:var(--warn)">' + (tt.ban ? 'AI nhận bộ theo hình trên banner, có thể nhầm. Bạn so lại với ảnh giúp nhé.' : 'Bài không nói rõ số nào của bộ nào, web xếp theo thứ tự. Bạn xem lại tên bộ giúp nhé.') + '</p>' : '') +
       '<p class="muted small" style="margin:8px 0">Bấm Điền thì web thay ô KC cả sự kiện, các mốc và giá của những bộ ở trên.</p>' +
       '<div class="ttnut"><button type="button" class="btn primary" id="ttDien">Điền vào form</button>' + (rieng === 2 ? '<button type="button" class="btn ghost" id="ttDoi">⇅ Đổi chỗ 2 bộ</button>' : '') + '<button type="button" class="btn ghost" id="ttBo">Bỏ qua</button></div></div>';
+  }
+  function fdTtHien() { var b = FD.tt && FD.tt.ban; $('fdTT').innerHTML = b ? '' : fdTtVe(); $('fdTB').innerHTML = b ? fdTtVe() : ''; }
+  /* Banner → AI đọc số kim cương (máy chủ chỉ nhận của admin, không lưu ảnh) */
+  function fdBanDoc(nut) {
+    var a = FD.ban, u = a.file ? URL.createObjectURL(a.file) : a.du || 'dd/' + a.anh, im = new Image(); nut.disabled = true; nut.textContent = 'Đang đọc banner…';
+    new Promise(function (ok, hong) { im.onload = ok; im.onerror = hong; im.src = u; }).then(function () {
+      var sc = 1000 / Math.max(im.naturalWidth, im.naturalHeight), cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * sc); cv.height = Math.round(im.naturalHeight * sc); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      fdDoc(); return adDm({ anh: cv.toDataURL('image/jpeg', 0.85), bo: FD.bos.filter(function (b) { return /^(Chính|Chế màu)$/.test(b.loai) && fdSach(b.ten); }).map(function (b) { return fdSach(b.ten); }) }, 'doc-banner');
+    }).then(function (j) {
+      if (!FD.mo || FD.ban !== a) return; fdDoc(); var tt = ttBanner(j, FD.bos); FD.tt = tt.hang.length ? tt : null; fdTtHien(); if (!FD.tt) toast('Banner này AI không thấy số kim cương nào.');
+    }).catch(function () { toast('Chưa đọc được banner. Bạn thử lại giúp nhé.'); }).then(function () { if (a.file) URL.revokeObjectURL(u); nut.disabled = false; nut.textContent = 'Đọc tổn thất từ banner'; });
   }
   function fdTtDoc(tay) {
     if (!$('fdMoTa')) return; fdDoc(); var tt = ttDoc($('fdMoTa').value, FD.bos), khoa = JSON.stringify(tt);
     if (!tay && khoa === FD.ttKhoa) return;
-    FD.ttKhoa = khoa; FD.tt = tt.hang.length ? tt : null; $('fdTT').innerHTML = fdTtVe();
+    FD.ttKhoa = khoa; FD.tt = tt.hang.length ? tt : null; fdTtHien();
     if (tay && !FD.tt) toast('Không thấy số KC tổn thất nào trong cách chơi.');
   }
   function fdTtDien() {
     fdDoc(); var g = ttGhi(FD.tt.hang);
-    if (g.tong) $('fdTong').value = g.tong; if (g.moc.length || g.tong) $('fdMoc').value = g.moc.join('\n');
+    if (g.tong) $('fdTong').value = g.tong; if (g.moc.length || g.tong) $('fdMoc').value = g.moc.concat(FD.tt.ban ? $('fdMoc').value.split('\n').filter(function (l) { return /^NVĐB/.test(l); }) : []).join('\n'); /* banner không ghi NVĐB nên giữ mốc đã có */
     Object.keys(g.gia).forEach(function (t) {
       var b = FD.bos.filter(function (x) { return t === '*khung' ? x.loai === 'Khung full' || x.loai === 'Khung' : fdSach(x.ten).normalize('NFC') === t; })[0];
       if (!b) { if (t === '*khung') return; b = FD.bos.filter(function (x) { return !x.ten && !x.gia && !x.anh && !x.file && /^(Chính|Phụ)$/.test(x.loai); })[0]; if (!b) FD.bos.push(b = {}); b.loai = 'Chính'; b.ten = t; }
@@ -3924,9 +3964,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if ((b = t.closest('[data-fdboanh]'))) { fdDoc(); var k = b.dataset.fdboanh; if (k === 'ban') FD.ban = null; else { FD.bos[+k].anh = ''; FD.bos[+k].file = null; FD.bos[+k].url = ''; FD.bos[+k].du = ''; } fdVe(); fdNhapSau(); return; }
     if (t.id === 'fdTtDoc') return fdTtDoc(true);
     if (t.id === 'ttDien') return fdTtDien();
-    if (t.id === 'ttBo') { FD.tt = null; $('fdTT').innerHTML = ''; return; }
-    if (t.id === 'ttDoi') { var hai = FD.tt.hang.filter(function (x) { return !x.ten && x.bo; }), tam = hai[0].bo; hai[0].bo = hai[1].bo; hai[1].bo = tam; $('fdTT').innerHTML = fdTtVe(); return; }
-    if ((b = t.closest('[data-ttxoa]'))) { FD.tt.hang.splice(+b.dataset.ttxoa, 1); if (!FD.tt.hang.length) FD.tt = null; $('fdTT').innerHTML = fdTtVe(); return; }
+    if (t.id === 'ttBo') { FD.tt = null; fdTtHien(); return; }
+    if (t.id === 'ttDoi') { var hai = FD.tt.hang.filter(function (x) { return !x.ten && x.bo; }), tam = hai[0].bo; hai[0].bo = hai[1].bo; hai[1].bo = tam; fdTtHien(); return; }
+    if ((b = t.closest('[data-ttxoa]'))) { FD.tt.hang.splice(+b.dataset.ttxoa, 1); if (!FD.tt.hang.length) FD.tt = null; fdTtHien(); return; }
+    if (t.id === 'fdBanDoc') return fdBanDoc(t);
     if (t.id === 'fdLuu') return fdLuu();
     if (t.id === 'fdXoa') return fdXoa();
   });
@@ -4476,7 +4517,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261225zh';
+  var BAN = '20261225zi';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
