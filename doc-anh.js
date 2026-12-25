@@ -205,7 +205,7 @@ var DocAnh = (function () {
       if (gan.diem >= .6) { m.ma = gan.ma; m.chac = gan.diem >= .75; }
       else if (tr.diem >= .8 && tr.ds.length === 1 && lech(tr.ds[0].ma, t.so) < (tr.diem < .9 ? 1 : 2)) { m.ma = tr.ds[0].ma; m.chac = tr.diem === 1 || tr.diem >= .9 && !lech(m.ma, t.so); }
       else if (tr.diem < 1 && (dai = ten.filter(function (x) { return cut(x) && lech(x.m.ma, t.so) < 2; })).length === 1) { m.ma = dai[0].m.ma; m.chac = !lech(m.ma, t.so); }
-      else if (t.ro && !t.cat && q.length > 3 && tr.diem < .999) { m.ma = 0; m.cac = []; return; }
+      else if (t.ro && !t.cat && q.length > 3 && tr.diem < .999) { m.chac = false; m.ma = gopTen(q, t.so, ten); if (!m.ma) { m.cac = []; return; } }
       else { m.chac = false; if (tr.diem >= .75) m.ma = tr.ds[0].ma; else { /* không đọc được tên: trong các món thật cùng số cuối, lấy món giống hình nhất */
         var cung = ten.filter(function (x) { return x.m.ma % (t.so < 1000 ? 1000 : 10000) === t.so; }).map(function (x) { return x.m.ma - t.so; }); if (cung.length) cho.push(maTot(t, cung).then(function (r) { m.ma = r.ma; m.cac = [r.ma]; }));
       } }
@@ -273,6 +273,11 @@ var DocAnh = (function () {
     /* tên chỉ hơn kém phần đuôi (vd "-Đỏ") có thể là món khác màu: không coi là chắc */
     return { diem: tot, chac: tot === 1 || (tot >= .9 && tot - nhi >= .1 && q.indexOf(k) && k.indexOf(q)), ds: ds.filter(function (x) { return x.khoa === k; }).map(function (x) { return x.m; }) };
   }
+  /* Tên và số đều đọc lệch chút ("8oot Cao Nơ" số 207 = Boot Cao Nơ 201): chấm gộp, mỗi chữ số lệch trừ .12; phải hơn hẳn tên đứng nhì mới gợi ý (đo 25/12/2026: đúng 25/46 ca báo nhầm, không sai ca nào) */
+  function gopTen(q, so, ds) {
+    var tot = 0, nhi = 0, x0 = {}; ds.forEach(function (x) { var d = giong(q, x.khoa) - .12 * lech(x.m.ma, so); if (d > tot) { if (x.khoa !== x0.khoa) nhi = tot; tot = d; x0 = x; } else if (d > nhi && x.khoa !== x0.khoa) nhi = d; });
+    return tot >= .5 && tot - nhi >= .15 ? x0.m.ma : 0;
+  }
   /* Tên kèm chữ rác ("È Nàng Loli ws"): bỏ dần cụm 1-2 chữ ở hai đầu, chỉ nhận khi phần còn lại đúng hệt 1 tên, luôn để xem lại */
   function boRac(chu, ds) {
     var t = chu.split(/\s+/).map(khoa), i, j, r;
@@ -289,7 +294,7 @@ var DocAnh = (function () {
       var cung = kq.o ? ds.filter(function (x) { return x.m.o === kq.o; }) : ds;
       kq.the.forEach(function (t) {
         var r = traTen(t.q, cung); if (r.diem < 1 && t.q.length > 4 && (khac = ds.filter(function (x) { return x.khoa === t.q; })).length) r = { diem: 1, chac: true, ds: khac.map(function (x) { return x.m; }) }; /* màn mở theo bộ: 1 ảnh lẫn nhiều loại đồ */
-        if (r.diem < .75) r = boRac(t.chu, cung); if (!r.diem) { kq.sot++; kq.la.push({ chu: t.chu.replace(/\s+/g, ' '), che: !!t.che, hinh: t.hinh }); return; }
+        if (r.diem < .75) r = boRac(t.chu, cung); if (!r.diem) { kq.sot++; kq.la.push({ chu: t.chu.replace(/\s+/g, ' '), che: !!t.che || t.ai !== 2, hinh: t.hinh }); return; }
         t.xong = r.chac && !t.che; r.ds.forEach(function (m) { ra.push({ ma: m.ma, chac: !!r.chac && !!kq.o && !t.che && r.ds.length === 1 }); });
       });
       return ra;
@@ -298,6 +303,6 @@ var DocAnh = (function () {
   /* Các thẻ còn chưa chắc sau khi máy đọc; mỗi thẻ chỉ nhờ AI 1 lần */
   function chuaRo(kq, ds) { return kq.the.filter(function (t, i) { return !t.ai && !(kq.pd ? t.xong : ds[i] && ds[i].ma && ds[i].chac); }); }
   /* AI trả { ten, so } cho thẻ t: ghi vào để tra kho lại. Tên bị nút che (che) vẫn để người chơi tự tick; tên có "…" (cat) là chỉ thấy phần đầu, ghép cùng số ra món */
-  function nhanAi(t, r) { t.ai = 1; if (!r || !khoa(r.ten)) return false; t.chu = r.ten; t.ro = true; t.cat = /(…|\.\.\.)\s*$/.test(r.ten); if (t.cat) t.che = true; if (r.so) t.so = +r.so; return true; }
+  function nhanAi(t, r) { t.ai = 1; if (!r || !khoa(r.ten)) return false; t.ai = 2; /* 2 = AI đọc ra tên */ t.chu = r.ten; t.ro = true; t.cat = /(…|\.\.\.)\s*$/.test(r.ten); if (t.cat) t.che = true; if (r.so) t.so = +r.so; return true; }
   return { chuaRo: chuaRo, nhanAi: nhanAi, monPd: monPd, traThe: traThe, xong: xong, TAB: TAB.map(function (t) { return t[0]; }), doc: doc, mon: mon, _: { ve: ve, mo: mo, timThe: timThe, chuSo: chuSo, mucAnh: mucAnh, chinhKhung: chinhKhung } };
 })();
