@@ -4517,7 +4517,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261225zi';
+  var BAN = '20261225zj';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -5636,7 +5636,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       (NA.anh.length && !NA.dang ? '<button type="button" class="btn primary" id="naThem"' + (n ? '' : ' disabled') + '>Thêm ' + fmt(n) + ' món vào tủ</button> <button type="button" class="btn ghost" id="naBo">Bỏ hết' + (NA.anh.some(function (a) { return a.vid; }) ? '' : ' ảnh') + '</button><p class="muted small" style="margin:8px 0 0">Chỉ thêm, không xóa món đã có trong tủ' + (co ? ' · ' + fmt(co) + ' món đã có sẵn' : '') + '.</p>' : '');
     xem = $('naKq').querySelector('.namon'); if (xem) xem.scrollTop = y;
   }
-  function naThe(a) { return DocAnh.mon(a.kq).then(function (m) { if (a.kq.tab < 0 || a.kq.tab === 9) return m; NA.pd = 1; if (NA.dang) naVe(); return DocAnh.traThe(a.kq, m, (HON || []).reduce(function (g, h) { g[h.ma] = h; return g; }, Object.assign({}, KHO.mon))); }).then(function (m) { a.mon = m; }, function () { a.mon = []; a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }).then(function () { NA.pd = 0; }); } /* tab 9 = Hồn Đom Đóm, nằm ngoài kho đồ */
+  function naThe(a) { return DocAnh.mon(a.kq).then(function (m) { if (a.kq.tab < 0 || a.kq.tab === 9) return m; NA.pd = 1; if (NA.dang) naVe(); return DocAnh.traThe(a.kq, m, naKho()); }).then(function (m) { a.mon = m; }, function () { a.mon = []; a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }).then(function () { NA.pd = 0; }); } /* tab 9 = Hồn Đom Đóm, nằm ngoài kho đồ */
   function naDoc(fs) {
     fs = [].slice.call(fs); if (!fs.length || NA.dang) return;
     var vid = fs.filter(function (f) { return /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name); })[0]; NA.nhac = ''; if (vid) fs = [vid];
@@ -5653,7 +5653,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       })();
     }).then(naAi).then(function () { NA.dang = 0; naVe(); DocAnh.xong(); track('bam', 'nhap-anh', vid ? '1 video' : fs.length + ' ảnh'); }, function () { NA.dang = 0; $('naKq').innerHTML = '<div class="note">Không đọc được ảnh, bạn thử lại nhé.</div>'; });
   }
-  function naPd(a) { return DocAnh.monPd(a.kq, KHO.mon).then(function (m) { a.mon = m; }, function () { a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }); }
+  function naKho() { return (HON || []).reduce(function (g, h) { g[h.ma] = Object.assign({ o: 'Hồn đom đóm' }, h); return g; }, Object.assign({}, KHO.mon)); } /* kho đồ + hồn: màn Phối đồ cũng có mục hồn */
+  function naPd(a) { return DocAnh.monPd(a.kq, naKho()).then(function (m) { a.mon = m; }, function () { a.kq = { loi: 'Chưa tải được bộ đọc chữ, bạn thử lại nhé' }; }); }
   /* Món máy đọc chưa rõ: nhờ AI trên Cloudflare đọc lại từ ảnh cắt tên món rồi tra kho lần nữa (bà duyệt 24/12/2026). Hết lượt hay rớt mạng thì giữ kết quả cũ */
   function naAi() {
     var ds = []; NA.anh.forEach(function (a) { if (!a.kq.loi && (a.kq.pd || a.kq.tab >= 0 && a.kq.tab !== 9)) DocAnh.chuaRo(a.kq, a.mon || []).forEach(function (t) { ds.push({ a: a, t: t }); }); });
