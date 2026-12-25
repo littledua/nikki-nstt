@@ -2453,8 +2453,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     KC.muc.forEach(function (m) {
       var ds = DD.filter(function (x) { return !x.an && x.d && m.ten.indexOf(x.ten + ' (') === 0; }), n = ds.length === 1 && efISO(ds[0].d);
       if (n && n !== m.ngay) { m.ngay = n; doi = true; }
-      var ms = n ? ddMocs(ds[0]) : [], o = ms.filter(function (x) { return m.ten === ds[0].ten + ' (' + x.ten + ')'; })[0], cung = o ? [] : ms.filter(function (x) { return x.kc === +m.kc && (x.kc2 || 0) === (+m.kc2 || 0); });
-      if (cung.length === 1) { m.ten = ds[0].ten + ' (' + cung[0].ten + ')'; doi = true; } /* mốc được đổi tên (vd tách theo từng bộ) mà số KC còn y nguyên thì đổi tên theo */
+      var ms = n ? ddMocs(ds[0]) : [], o = ms.filter(function (x) { return m.ten === ds[0].ten + ' (' + x.ten + ')'; })[0], cung = o ? [] : ms.filter(function (x) { return x.kc === +m.kc; });
+      if (cung.length === 1) { o = cung[0]; m.ten = ds[0].ten + ' (' + o.ten + ')'; doi = true; } /* mốc được đổi tên (vd tách theo từng bộ) mà số KC còn y nguyên thì đổi tên theo */
       /* số KC của mốc được sửa thì mục đã để dành đổi theo (bà dặn 25/12/2026) */
       if (o && (o.kc !== +m.kc || (o.kc2 || 0) !== (+m.kc2 || 0))) { m.kc = o.kc; m.kc2 = o.kc2 || 0; doi = true; }
     });
@@ -4412,7 +4412,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261225zg';
+  var BAN = '20261225zh';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
