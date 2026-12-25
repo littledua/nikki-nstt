@@ -1168,6 +1168,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .kcx { border: 0; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 4px; }
 .kcsum { margin-top: 12px; background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; font-size: .92rem; }
 .kcsum b { font-size: 1.15rem; color: var(--accent); }
+.kctn { margin-top: 6px; }
 .kcmuc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
 .kcrow { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; border: 1px solid var(--line); border-left-width: 5px; border-radius: 14px; padding: 10px 12px; background: var(--surface); }
 .kcrow.du { border-left-color: var(--own); }
@@ -2286,6 +2287,26 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     return (EV.list || []).filter(function (e) { return !e.an && !evPerm(e) && e.start && (e.start > now || (e.end && e.end >= now)); }).sort(function (a, b) { return (a.start > now ? a.start : a.end) - (b.start > now ? b.start : b.end); })
       .map(function (e) { var mo = e.start <= now, c = e.cost || byName[e.name]; return { ten: e.name, ngay: evFmt(mo ? e.end : e.start), mo: mo, kc: kcSo(c), kc2: kcMin(c) }; });
   }
+  /* Tính nhanh (bà duyệt 25/12/2026): tới 1 ngày có bao nhiêu KC / muốn có số KC này thì cần mấy ngày. luc(d) = tổng KC tới ngày d; kq = các sự kiện đã để dành, xếp theo ngày */
+  function kcNhanh(now, ngay, luc, kq) {
+    var chi = function (d) { return KC.tnTru ? kq.reduce(function (t, r) { return r.m.d <= d ? r.chi : t; }, 0) : 0; }, co = luc(now), kd = '', kk = '', hop = function (a, b) { return '<div class="kcsum kctn">' + a + (b ? '<br><span class="muted small">' + b + '</span>' : '') + '</div>'; };
+    var d = evDate(KC.tnNgay);
+    if (d) { var n = Math.round((d - now) / DAY); kd = n < 0 ? hop('Ngày này đã qua, bạn chọn ngày khác nhé.') : hop('Lúc đó có khoảng <b class="num">' + fmt(Math.floor(luc(d) - chi(d))) + '</b> KC', (n ? 'Còn ' + fmt(n) + ' ngày, tích thêm được ' + fmt(Math.floor(luc(d) - co)) + ' KC' : 'Là hôm nay') + (chi(d) ? ', đã trừ ' + fmt(Math.floor(chi(d))) + ' KC cho sự kiện' : '')); }
+    if (+KC.tnKc) {
+      var XA = 1825, t = co, x = new Date(now), cuoi = -1; /* cuoi = ngày cuối cùng còn thiếu; sau ngày đó luôn đủ, kể cả đã tiêu cho sự kiện */
+      for (var i = 0; i <= XA; i++) {
+        if (i) { var tr = x; x = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i); t += ngay + kcLuc(x, x) + kcLich(tr, x); }
+        if (t - chi(x) < KC.tnKc - 1e-6) cuoi = i;
+      }
+      var den = new Date(now.getFullYear(), now.getMonth(), now.getDate() + cuoi + 1), tru = chi(den);
+      kk = cuoi < 0 ? hop('✓ Đã đủ rồi') : cuoi === XA ? hop('Với các nguồn đang tick thì hơn 5 năm nữa mới đủ.', 'Bạn điền thêm nguồn KC ở khung 1 nhé.') :
+        hop('Cần khoảng <b class="num">' + fmt(cuoi + 1) + '</b> ngày nữa, tới <b class="num">' + efISO(den) + '</b>', 'Còn thiếu ' + fmt(Math.ceil(+KC.tnKc + tru - co)) + ' KC so với ' + fmt(Math.floor(co)) + ' đang có' + (tru ? ' (gồm ' + fmt(Math.floor(tru)) + ' KC cho sự kiện)' : ''));
+    }
+    return '<h2 class="sec">2. Tính nhanh</h2>' +
+      '<label class="field"><span>Tới ngày</span><input type="text" id="kcTnNgay" inputmode="numeric" data-ngay maxlength="10" value="' + esc(KC.tnNgay || '') + '" placeholder="vd 15/02/2027"></label>' + kd +
+      '<label class="field" style="margin-top:12px"><span>Muốn có bao nhiêu KC</span><input type="number" min="0" inputmode="numeric" id="kcTnKc" value="' + (+KC.tnKc || '') + '" placeholder="vd 10000"></label>' + kk +
+      (kq.length ? '<label class="check" style="margin-top:10px"><input type="checkbox" id="kcTnTru"' + (KC.tnTru ? ' checked' : '') + '> Trừ KC của các sự kiện để dành ở dưới</label>' : '');
+  }
   function kcHtml(now) {
     var ngay = kcMoiNgay(), sap = kcSapToi(now);
     /* KC đang có tính từ ngày điền (bà dặn 21/12/2026): số điền = sau khi xong nhiệm vụ/điểm danh/share ngày đó; tick "chưa xong" thì cộng cả KC ngày đó. b0 = ngày cuối đã tính vào số điền */
@@ -2293,12 +2314,13 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var coNay = (+KC.co || 0) + ngay * Math.max(0, Math.round((now - b0) / DAY)) + kcLuc(b1, now) + kcLich(b0, now);
     var muc = KC.muc.map(function (m, i) { var a = +m.kc || 0, b = +m.kc2 || 0; return { i: i, ten: m.ten, d: evDate(m.ngay), ngay: m.ngay, kc: a, kc2: b && b < a ? b : a }; }).filter(function (m) { return m.d; }).sort(function (a, b) { return a.d - b.d; });
     /* tính song song 2 mức: ngày đầu (kc) và ngày cuối (kc2) */
+    var luc = function (d) { return (+KC.co || 0) + kcSan() + ngay * Math.max(0, Math.round((d - b0) / DAY)) + kcLuc(b1, d) + kcLich(b0, d); };
     var daChi = 0, daChi2 = 0, kq = muc.map(function (m) {
-      var co = (+KC.co || 0) + kcSan() + ngay * Math.max(0, Math.round((m.d - b0) / DAY)) + kcLuc(b1, m.d) + kcLich(b0, m.d), conLai = co - daChi, conLai2 = co - daChi2;
+      var co = luc(m.d), conLai = co - daChi, conLai2 = co - daChi2;
       var du = conLai >= m.kc, du2 = conLai2 >= m.kc2, thieu = m.kc - conLai, thieu2 = m.kc2 - conLai2;
       var r = { m: m, coLuc: Math.floor(conLai), coLuc2: Math.floor(conLai2), du: du, du2: du2, thieu: Math.ceil(thieu), thieu2: Math.ceil(thieu2), them: ngay > 0 && !du ? Math.ceil(thieu / ngay) : 0, them2: ngay > 0 && !du2 ? Math.ceil(thieu2 / ngay) : 0 };
       /* sự kiện trước luôn được tiêu trước: đủ thì trừ đúng số cần, thiếu thì coi như tiêu hết số đang có rồi tích lại từ 0 cho sự kiện sau (bà chốt 13/12/2026) */
-      daChi += du ? m.kc : Math.max(0, conLai); daChi2 += du2 ? m.kc2 : Math.max(0, conLai2); return r;
+      daChi += du ? m.kc : Math.max(0, conLai); daChi2 += du2 ? m.kc2 : Math.max(0, conLai2); r.chi = daChi; return r;
     });
     var nguon = KC.nguon.map(function (n, i) {
       return '<div class="kcng"><label class="check"><input type="checkbox" data-kcbat="' + i + '"' + (n.bat ? ' checked' : '') + '></label>' +
@@ -2325,7 +2347,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
             return '<br>＋ <b class="num">' + fmt(+n.so) + '</b> KC ' + (n.ky === 'tuan' ? 'mỗi ' + ['Chủ nhật', 'thứ 2', 'thứ 3', 'thứ 4', 'thứ 5', 'thứ 6', 'thứ 7'][+n.thu % 7] : 'mỗi ' + kcChuKy(n) + ' ngày') + (toi ? ', lần tới ' + stDM(toi) : '') + ' (' + esc(n.ten) + ')'; }).join('') +
           (kcSan() ? '<br>＋ <b class="num">' + fmt(kcSan()) + '</b> KC tích sẵn' : '') +
           (kcLuc(now, new Date(8.64e15)) ? '<br>＋ <b class="num">' + fmt(kcLuc(now, new Date(8.64e15))) + '</b> KC sẽ nhận theo ngày đã ghi' : '') + '</div></div>' +
-      '<div class="panel kccol"><h2 class="sec">2. Sự kiện muốn để dành</h2>' +
+      '<div class="panel kccol">' + kcNhanh(now, ngay, luc, kq) + '<h2 class="sec" style="margin-top:20px">3. Sự kiện muốn để dành</h2>' +
         (muc.length ? '' : '<p class="muted small" style="margin:0 0 10px">Thêm sự kiện bạn muốn lấy, web tính xem tới ngày đó bạn có đủ KC không.</p>') +
         '<div class="kcmuc">' + kq.map(function (r) {
           var hai = r.m.kc2 < r.m.kc, kqMot = function (du, co, can, thieu, them) { return du ? '✓ Đủ' + (co - can > 0 ? ', dư khoảng ' + fmt(co - can) + ' KC' : '') : '✗ Thiếu khoảng ' + fmt(thieu) + ' KC' + (them ? ' · cần tích thêm khoảng ' + them + ' ngày' : ''); };
@@ -2611,6 +2633,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var t = e.target, d = t.dataset;
     if (t.id === 'kcCo') { KC.co = +t.value || 0; KC.coAt = evFmt(today()); }
     else if (t.id === 'kcChua') KC.chua = t.checked;
+    else if (t.id === 'kcTnNgay') { var tn = evDMY(t.value); if (!tn && t.value.trim()) { toast('Ngày ghi dạng ngày/tháng/năm, vd 15/02/2027'); return; } KC.tnNgay = tn; }
+    else if (t.id === 'kcTnKc') KC.tnKc = Math.max(0, +t.value || 0);
+    else if (t.id === 'kcTnTru') KC.tnTru = t.checked;
     else if (t.id === 'kcThemNguon') { var mu = KC_MAU[t.value]; if (!t.value) return; KC.nguon.push(mu ? { ten: mu[0], so: 0, ky: mu[1], thu: mu[2], bat: true } : { ten: 'Nguồn mới', so: 0, ky: 'ngay', bat: true }); }
     else if (d.kcso !== undefined) KC.nguon[+d.kcso].so = +t.value || 0;
     else if (d.kcten !== undefined) KC.nguon[+d.kcten].ten = t.value.trim() || 'Nguồn';
