@@ -278,3 +278,5 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 25/12/2026: thư thử lúc 08:04 UTC đã gọi được bot kiểm ngay (chạy qua API, không phải theo lịch), bot đọc đúng thư và đặt lại trạng thái xong. Đã tắt lịch mỗi giờ.
 - 25/12/2026 (bà báo, đã đẩy): nút Tải lại ở Hộp thư nay chỉ cập nhật danh sách tại chỗ, không xóa trắng cả trang quản trị nữa; mất mạng thì giữ thư cũ và báo lỗi.
 - 25/12/2026 (bot tự kiểm): món báo thiếu "Ban Mat (số 999)" ở Tủ đồ › Tóc là Ban Mai (12959), AI đọc nhầm chữ và số; web có sẵn, đã duyệt vào tủ người báo.
+
+- 25/12/2026 (bot tự kiểm, đã đẩy): 32 món Giày báo thiếu từ 1 video, web có sẵn hết, đã duyệt vào tủ. Nguyên nhân: mỗi lần nhập chỉ nhờ AI đọc lại 40 thẻ chưa rõ, thẻ dư giữ tên máy đọc sai nên thành "món mới"; nay đọc tới 120 thẻ (bằng trần mỗi máy mỗi ngày), gửi cùng lúc tối đa 5 nhóm. Thử 6/6 Đạt với máy chủ giả, chưa thử video thật.
