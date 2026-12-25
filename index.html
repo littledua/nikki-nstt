@@ -5658,9 +5658,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* Món máy đọc chưa rõ: nhờ AI trên Cloudflare đọc lại từ ảnh cắt tên món rồi tra kho lần nữa (bà duyệt 24/12/2026). Hết lượt hay rớt mạng thì giữ kết quả cũ */
   function naAi() {
     var ds = []; NA.anh.forEach(function (a) { if (!a.kq.loi && (a.kq.pd || a.kq.tab >= 0 && a.kq.tab !== 9)) DocAnh.chuaRo(a.kq, a.mon || []).forEach(function (t) { ds.push({ a: a, t: t }); }); });
-    ds = ds.slice(0, 40); if (!ds.length) return;
-    NA.ai = ds.length; naVe(); var nhom = []; while (ds.length) nhom.push(ds.splice(0, 8));
-    return Promise.all(nhom.map(function (n) {
+    ds = ds.slice(0, 120); /* = trần mỗi máy mỗi ngày; trước là 40 nên video nhiều thẻ mờ bị sót, tên đọc sai thành "món mới" */ if (!ds.length) return;
+    NA.ai = ds.length; naVe(); var nhom = [], luot = []; while (ds.length) nhom.push(ds.splice(0, 8));
+    return Promise.all(nhom.map(function (n, i) { return luot[i] = Promise.resolve(luot[i - 5]).then(function () { /* gửi cùng lúc tối đa 5 nhóm */
       var dung = window.AbortController ? new AbortController() : null, het = setTimeout(function () { if (dung) dung.abort(); }, 25000);
       return fetch(CF_URL + '/api/doc-mon', { method: 'POST', signal: dung ? dung.signal : undefined, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anh: n.map(function (x) { return x.t.goc.toDataURL('image/jpeg', .85); }) }) })
         .then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) {
@@ -5668,7 +5668,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
           var so = {}; n.forEach(function (x, i) { var r = j.mon[i]; if (r && r.ten) (so[r.ten] = so[r.ten] || {})[r.so || x.t.so] = 1; });
           n.forEach(function (x, i) { var r = j.mon[i], bia = r && r.ten && Object.keys(so[r.ten]).length > 1 && !Object.keys(KHO.mon).some(function (k) { return KHO.mon[k].ten === r.ten; }); if (DocAnh.nhanAi(x.t, bia ? null : r)) x.a.lai = 1; });
         }).catch(function () {}).then(function () { clearTimeout(het); });
-    })).then(function () { return NA.anh.reduce(function (p, a) { return p.then(function () { if (!a.lai) return; a.lai = 0; return a.kq.pd ? naPd(a) : naThe(a); }); }, Promise.resolve()); }).catch(function () {}).then(function () { NA.ai = 0; });
+    }); })).then(function () { return NA.anh.reduce(function (p, a) { return p.then(function () { if (!a.lai) return; a.lai = 0; return a.kq.pd ? naPd(a) : naThe(a); }); }, Promise.resolve()); }).catch(function () {}).then(function () { NA.ai = 0; });
   }
   function naLech(a, b) { var s = 0; for (var i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]); return s / (a.length / 4); }
   /* Đọc video quay màn Tủ đồ: tua từng 0,1 giây, chỗ nào màn hình đứng yên thì đọc như 1 ảnh chụp; chỉ giữ mã món và vài thẻ chưa rõ cho nhẹ máy */
