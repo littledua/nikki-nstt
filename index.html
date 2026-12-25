@@ -5508,7 +5508,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     return Promise.all(nhom.map(function (n) {
       var dung = window.AbortController ? new AbortController() : null, het = setTimeout(function () { if (dung) dung.abort(); }, 25000);
       return fetch(CF_URL + '/api/doc-mon', { method: 'POST', signal: dung ? dung.signal : undefined, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anh: n.map(function (x) { return x.t.goc.toDataURL('image/jpeg', .85); }) }) })
-        .then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) { n.forEach(function (x, i) { if (DocAnh.nhanAi(x.t, j.mon[i])) x.a.lai = 1; }); }).catch(function () {}).then(function () { clearTimeout(het); });
+        .then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) {
+          /* AI đọc không ra thì hay bịa cùng 1 tên cho nhiều thẻ khác số (vd "Thanh Kiếm Cổ"): tên trùng mà web không có thì bỏ, giữ kết quả máy đọc */
+          var so = {}; n.forEach(function (x, i) { var r = j.mon[i]; if (r && r.ten) (so[r.ten] = so[r.ten] || {})[r.so || x.t.so] = 1; });
+          n.forEach(function (x, i) { var r = j.mon[i], bia = r && r.ten && Object.keys(so[r.ten]).length > 1 && !Object.keys(KHO.mon).some(function (k) { return KHO.mon[k].ten === r.ten; }); if (DocAnh.nhanAi(x.t, bia ? null : r)) x.a.lai = 1; });
+        }).catch(function () {}).then(function () { clearTimeout(het); });
     })).then(function () { return NA.anh.reduce(function (p, a) { return p.then(function () { if (!a.lai) return; a.lai = 0; return a.kq.pd ? naPd(a) : naThe(a); }); }, Promise.resolve()); }).catch(function () {}).then(function () { NA.ai = 0; });
   }
   function naLech(a, b) { var s = 0; for (var i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]); return s / (a.length / 4); }
