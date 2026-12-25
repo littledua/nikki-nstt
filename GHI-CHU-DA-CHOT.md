@@ -278,3 +278,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 25/12/2026: trong game Vô Cùng Quý Giá có 2 mục: Sưu Tầm Cổ và Ánh Sáng Lấp Lánh (mục này chứa các bộ sự kiện 100 ngày đã chuyển vào). Chờ bà gửi ảnh bên trong từng mục để ghi đủ danh sách bộ.
 - 25/12/2026: bà xác nhận: Giai Nhân, Grace, Băng Phong Chiến Ca, Bạch Anh Luyến Ca, Bài Ca Thời Gian nằm ở Vô Cùng Quý Giá - Sưu Tầm Cổ; bộ 100 ngày đã chuyển vào (Hương Thơm Trong Đêm) nằm ở mục Ánh Sáng Lấp Lánh. Web ghi kèm tên mục; các bộ còn lại của 2 mục chờ ảnh.
 - 25/12/2026: bà dặn Sưu Tầm Cổ đều là chế bản vẽ, có chế màu nữa: ghi "Chế bản vẽ (Vô Cùng Quý Giá - Sưu Tầm Cổ)". Món chế màu ghi "Chế màu từ món …" (khóa `che_mau` trong du-lieu.json: món → món gốc, 3950 món; so hình 3.789/3.797 cặp trùng dáng). Món lẻ chế bản vẽ: 267 món. Món lẻ còn lại chưa ghi.
+- 25/12/2026: bà gửi ảnh mục Biển Sao Trói Buộc: gồm Hồi Ức, Kết Duyên, Du Hành, Ước Thề Biển Sao. Cách nhận ghi "Chế bản vẽ (Biển Sao Trói Buộc)".
