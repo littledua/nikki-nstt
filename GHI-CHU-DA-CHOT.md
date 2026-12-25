@@ -243,3 +243,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 25/12/2026: bà báo thẻ bộ có poster vẫn hiện icon: do trình duyệt cũ không hiểu :has(). Đổi sang class `cop` trên thẻ; mở bộ có poster cũng ẩn hàng icon trong thẻ vì món đã liệt kê ở dưới. Từ nay CSS quan trọng không dùng :has().
 - 25/12/2026: bà báo: Anh Đào Tỏa Sáng là bộ chế màu (từ bộ Hương Thơm Trong Đêm, cùng hình khác màu); bộ gốc ban đầu ở sự kiện 100 ngày, sau chuyển vào Vô Cùng Quý Giá. Ghi: "Chế màu từ bộ …", "Vô Cùng Quý Giá (trước ở sự kiện 100 ngày)".
 - 25/12/2026: bà báo Vô Cùng Quý Giá có: Bạch Anh Luyến Ca, Băng Phong Chiến Ca, Giai Nhân, Bài Ca Thời Gian, Grace (bà gọi "Glace") và nhiều bộ nữa. Đã ghi 5 bộ này; chờ bà gửi ảnh danh sách để ghi đủ.
+- 25/12/2026: bà xác nhận các bộ chế màu của sự kiện 100 ngày: Văn Chương Thi Vị (từ Hoàng Kim Phù Du), Trận Chiến Rực Lửa (từ Lời Thề Kiếm Và Băng), Hương Hoa Thức Giấc (từ Hoa Ngọc Say Giấc).
