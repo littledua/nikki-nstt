@@ -1352,11 +1352,17 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .bocard .bonut .btn.du { color: var(--own); border-color: var(--own); }
 @media (max-width: 480px) { #view-tu-do.kho .bocard.on .boitems { display: none; } } /* đang xem bộ: món đã hiện thành dòng bên dưới */
 /* Kho đồ đang xem 1 bộ: ẩn phần tra cứu, trông như trang riêng */
-#view-tu-do.xembo #tdHead, #view-tu-do.xembo #tdTitle, #view-tu-do.xembo #tdTitle + .note, #view-tu-do.xembo .tdtab, #view-tu-do.xembo .filters, #view-tu-do.xembo #fTag, #view-tu-do.xembo .pager { display: none; }
+#view-tu-do.xembo #tdHead, #view-tu-do.xembo #tdTitle, #view-tu-do.xembo .tdtab, #view-tu-do.xembo .filters, #view-tu-do.xembo #fTag, #view-tu-do.xembo .pager { display: none; }
 .bocard .boback { align-self: flex-start; min-height: 42px; font-size: .92rem; }
 #view-tu-do.dshon #fO, #view-tu-do.dshon #fOwn, #view-tu-do.dshon #fSort, #view-tu-do.dshon #fTag, #view-tu-do.dshon .pager { display: none; }
 .honcards .icard .honTim { display: block; text-align: center; }
 #tdNhap { grid-template-columns: minmax(0, 1fr); }
+.cotu > .sec, .cotu:not(.mo) > #tdMo, .cotu:not(.mo) #tdXoa { display: none; } /* nút Xóa chỉ hiện khi mở phần cập nhật */
+.tdgon .btn { min-height: 36px; padding: 5px 13px; font-size: .88rem; }
+.tdgon { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+#tdInfo .counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+#tdInfo .counts button { display: inline-flex; align-items: baseline; gap: 6px; width: auto; padding: 5px 10px; }
+#tdInfo .counts b { display: inline; margin: 0; font-size: .9rem; }
 .hdmo { display: flex; justify-content: center; margin: 0 0 10px; }
 #view-huong-dan > .panel { max-width: 860px; }
 #view-huong-dan > .panel > h2.sec:first-child { display: none; }
@@ -1530,6 +1536,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       <div class="panel pin">
         <h2 class="sec">Nhập tủ đồ</h2>
         <div id="tdInfo"></div>
+        <div id="tdMo">
         <div class="tdtab natab" id="naTab" role="tablist" aria-label="Cách nhập tủ đồ"><button type="button" role="tab" data-na="file" aria-selected="true">File</button><button type="button" role="tab" data-na="anh" aria-selected="false">Ảnh chụp</button><button type="button" role="tab" data-na="vid" aria-selected="false">Video</button></div>
         <div id="naFile">
         <a class="btn ghost hdmo" href="#huong-dan">📖 Cách lấy file tủ đồ (có ảnh từng bước)</a>
@@ -1550,11 +1557,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
           <input type="file" id="nvIn" accept="video/*" hidden>
         </div>
         <div id="naKq" aria-live="polite" hidden></div>
+        </div>
       </div>
     </div>
     <div class="panel">
       <h2 class="sec" id="tdTitle">Đồ của bạn</h2>
-      <p class="note" style="margin:0 0 10px">Hình ảnh món đồ đang được cập nhật, những món chưa có ảnh tạm thời để trống.</p>
       <div class="tdtab" id="fChe" role="tablist" aria-label="Cách tìm"><button type="button" role="tab" data-che="mon" aria-selected="true">Tìm món</button><button type="button" role="tab" data-che="bo" aria-selected="false">Tìm theo bộ</button><button type="button" role="tab" data-che="hon" aria-selected="false">Hồn đom đóm</button></div>
       <div class="filters">
         <label class="q"><input type="search" id="fQ" placeholder="Tìm tên món hoặc tên bộ…" aria-label="Tìm tên món hoặc tên bộ"></label>
@@ -4369,7 +4376,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261225za';
+  var BAN = '20261225zb';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -5069,7 +5076,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     TD.kho = kho; TD.bo = -1;
     $('tdHead').innerHTML = kho
       ? '<p class="eyebrow">Kho đồ chung</p><h2 class="h1">Tra cứu <span class="hl">các bộ đồ</span> trong game.</h2><p class="lede">Tab <b>Tìm món</b>: gõ tên món, bấm vào dòng để thêm vào tủ. Tab <b>Tìm theo bộ</b>: gõ tên bộ, bấm <b>+ Cả bộ</b>, muốn xem bộ có gì thì bấm vào tên bộ.</p>'
-      : '<p class="eyebrow">Tủ đồ cá nhân</p><h2 class="h1">Tủ đồ <span class="hl">của bạn</span>.</h2><p class="lede">Nhập file tủ đồ để mục Phối đồ chỉ gợi ý món bạn có. File chỉ đọc trên máy bạn. Muốn đổi máy vẫn còn tủ đồ thì mở <button type="button" class="linkbtn" onclick="document.getElementById(\'stBtn\').click()">Sổ của tôi</button> (lưu danh sách món theo ID của bạn).</p>';
+      : '<p class="eyebrow">Tủ đồ cá nhân</p><h2 class="h1">Tủ đồ <span class="hl">của bạn</span>.</h2><p class="lede">Muốn đổi máy vẫn còn tủ đồ thì lưu vào <button type="button" class="linkbtn" onclick="document.getElementById(\'stBtn\').click()">Sổ của tôi</button>.</p>';
     $('tdNhap').hidden = kho; $('view-tu-do').classList.toggle('kho', kho);
     $('tdTitle').textContent = kho ? 'Các bộ đồ' : 'Đồ của bạn';
     if (!$('fO').options.length) {
@@ -5081,13 +5088,14 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     veTuInfo(); veThe();
   }
   function veTuInfo() {
+    var the = $('tdInfo').parentNode, mo = the.classList.contains('mo'); the.classList.toggle('cotu', !!TU); /* đã có tủ: gập phần nhập lại cho gọn */
     if (!TU) { $('tdInfo').innerHTML = '<p class="muted" style="margin:0">Chưa nhập tủ đồ. Mục Phối đồ đang gợi ý từ toàn bộ đồ.</p>'; return; }
     var dem = {}, la = 0;
     var soHon = 0;
     TU.forEach(function (ma) { var m = KHO.mon[ma]; if (!m) { if (ma >= 880000 && ma < 890000) soHon++; else la++; return; } var g = m.trangSuc ? 'Trang sức' : m.o === 'Phụ kiện chân' ? 'Vớ' : m.o; dem[g] = (dem[g] || 0) + 1; });
-    $('tdInfo').innerHTML = '<p style="margin:0"><b class="stat num">' + fmt(TU.size) + '</b> món trong tủ' + (la ? ' <span class="muted small">(' + fmt(la) + ' món chưa có trong dữ liệu)</span>' : '') + '</p>' +
-      '<div class="counts">' + KHO.o.slice(0, 9).concat(['Trang sức']).filter(function (g) { return dem[g]; }).map(function (g) { return '<button type="button" data-loco="' + esc(g) + '">' + esc(g) + '<b class="num">' + fmt(dem[g]) + '</b></button>'; }).join('') + (soHon ? '<button type="button" data-loco="hon">Hồn đom đóm<b class="num">' + fmt(soHon) + '</b></button>' : '') + '</div>' +
-      '<div class="row" style="margin-top:10px"><button type="button" class="btn ghost danger" id="tdXoa">Xóa tủ đồ khỏi máy này</button></div>';
+    $('tdInfo').innerHTML = '<div class="tdgon"><p style="margin:0"><b class="stat num">' + fmt(TU.size) + '</b> món trong tủ' + (la ? ' <span class="muted small">(' + fmt(la) + ' món chưa có trong dữ liệu)</span>' : '') + '</p>' +
+      '<div class="row"><button type="button" class="btn" id="tdCapNhat" aria-expanded="' + mo + '" aria-controls="tdMo">' + (mo ? 'Thu gọn' : 'Cập nhật tủ') + '</button><button type="button" class="btn ghost danger" id="tdXoa">Xóa tủ</button></div></div>' +
+      '<div class="counts">' + KHO.o.slice(0, 9).concat(['Trang sức']).filter(function (g) { return dem[g]; }).map(function (g) { return '<button type="button" data-loco="' + esc(g) + '">' + esc(g) + '<b class="num">' + fmt(dem[g]) + '</b></button>'; }).join('') + (soHon ? '<button type="button" data-loco="hon">Hồn đom đóm<b class="num">' + fmt(soHon) + '</b></button>' : '') + '</div>';
   }
   function locThe() {
     var q = khongDau(TD.q), pc = TD.pc === '' ? -1 : +TD.pc, ds = [];
@@ -5405,6 +5413,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   $('tdInfo').addEventListener('click', function (e) {
     if (e.target.id === 'tdThoi') { veTuInfo(); return; }
+    if (e.target.id === 'tdCapNhat') { this.parentNode.classList.toggle('mo'); veTuInfo(); $('tdCapNhat').focus(); return; }
     if (e.target.id === 'tdXoa') { /* hỏi lại trước khi xóa (người chơi góp ý: bấm nhầm mất cả tủ) */
       e.target.parentNode.innerHTML = '<span class="small"><b>Bạn chắc chắn muốn xóa ' + fmt(TU ? TU.size : 0) + ' món trong tủ?</b> Xóa rồi không lấy lại được' + (ST.ma ? ', tủ trong sổ ' + esc(ST.ma) + ' cũng mất' : '') + '.</span><button type="button" class="btn" id="tdThoi">Giữ lại</button><button type="button" class="btn ghost danger" id="tdXoa2">Xóa tủ đồ</button>';
       $('tdThoi').focus(); return;
@@ -5436,7 +5445,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   $('naTab').addEventListener('click', function (e) {
     var b = e.target.closest('[data-na]'); if (!b) return;
     this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-    $('naFile').hidden = b.dataset.na !== 'file'; $('naAnh').hidden = b.dataset.na !== 'anh'; $('naVid').hidden = b.dataset.na !== 'vid'; $('naKq').hidden = b.dataset.na === 'file';
+    $('tdInfo').parentNode.classList.add('mo'); if (KHO) veTuInfo(); $('naFile').hidden = b.dataset.na !== 'file'; $('naAnh').hidden = b.dataset.na !== 'anh'; $('naVid').hidden = b.dataset.na !== 'vid'; $('naKq').hidden = b.dataset.na === 'file';
   });
   var VID_MAX = 180; /* giây; đọc từ video: bà duyệt và mở cho mọi người 24/12/2026 */
   function naTen(ma) { var m = KHO && KHO.mon[ma], h = m || (HON || []).filter(function (x) { return x.ma === ma; })[0]; return h ? h.ten : ''; }
