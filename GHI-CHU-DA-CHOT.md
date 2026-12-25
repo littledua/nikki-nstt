@@ -281,3 +281,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 25/12/2026: bà gửi ảnh mục Biển Sao Trói Buộc: gồm Hồi Ức, Kết Duyên, Du Hành, Ước Thề Biển Sao. Cách nhận ghi "Chế bản vẽ (Biển Sao Trói Buộc)".
 - 25/12/2026: bà dặn có cả đồ quay lầu, phụ kiện tặng dịp lễ, đồ rớt chặng, mua shop. Đã thêm cách nhận cho 2433 món lẻ và 389 bộ (Mua shop vàng / kim cương, Shop Liên Minh, Rơi ở chặng …, Quay lầu, Quà đăng nhập dịp lễ, Quà tặng, Thưởng khi đủ bộ …). Bộ gồm nhiều nguồn: món trong bộ ghi nguồn riêng ở khóa `cach_mon` (1167 món). "Quay lầu" chưa tách từng lầu; số chặng theo bản Trung, chờ bà đối chiếu trong game. Chưa ghi: đồ đổi điểm, bộ Xưởng hội.
 - 25/12/2026: bà đối chiếu trong game: số chặng rơi đồ khớp bản Việt (hỏi 2 món Nhà Khoa Học 3-11, Bầu Trời 7-6 Thiếu Nữ). Bản 20261225v đã thử trên web thật: đạt hết.
+- 25/12/2026: bà sửa: Shop Liên Minh gọi là "Shop Hội". Đã đổi trong cách nhận.
