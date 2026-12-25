@@ -277,3 +277,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 25/12/2026 (đã đẩy): ảnh Phối đồ mở theo bộ lẫn nhiều loại đồ trong 1 ảnh, web chỉ tra 1 loại nên báo nhầm món mới; nay tên khớp hẳn thì nhận ở mọi loại. 47 món báo thiếu (4 bộ Cán Cân Vàng, Song Tử Đa Chiều, Vấn Vương, Bài Thơ Kinh Điển) web có sẵn, đã duyệt vào tủ.
 - 25/12/2026: thư thử lúc 08:04 UTC đã gọi được bot kiểm ngay (chạy qua API, không phải theo lịch), bot đọc đúng thư và đặt lại trạng thái xong. Đã tắt lịch mỗi giờ.
 - 25/12/2026 (bà báo, đã đẩy): nút Tải lại ở Hộp thư nay chỉ cập nhật danh sách tại chỗ, không xóa trắng cả trang quản trị nữa; mất mạng thì giữ thư cũ và báo lỗi.
+- 25/12/2026 (bot tự kiểm): món báo thiếu "Ban Mat (số 999)" ở Tủ đồ › Tóc là Ban Mai (12959), AI đọc nhầm chữ và số; web có sẵn, đã duyệt vào tủ người báo.
