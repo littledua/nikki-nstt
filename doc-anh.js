@@ -283,12 +283,13 @@ var DocAnh = (function () {
   function monPd(kq, kho) {
     var ds = Object.keys(kho).map(function (k) { return { khoa: khoa(kho[k].ten), m: kho[k] }; }).filter(function (x) { return x.khoa; });
     return may().then(function (w) { return kq.the.reduce(function (p, t) { return p.then(function () { return t.ai ? 0 : w.recognize(t.anh).then(function (r) { t.chu = r.data.text.trim(); }); }).then(function () { t.q = khoa(t.chu); }); }, Promise.resolve()); }).then(function () {
-      var phieu = {}, ra = []; kq.sot = 0; kq.la = [];
+      var phieu = {}, ra = [], khac; kq.sot = 0; kq.la = [];
       kq.the.forEach(function (t) { var r = traTen(t.q, ds), o = {}; if (r.chac) { r.ds.forEach(function (m) { o[m.o] = 1; }); Object.keys(o).forEach(function (k) { phieu[k] = (phieu[k] || 0) + 1 / Object.keys(o).length; }); } });
       kq.o = Object.keys(phieu).sort(function (a, b) { return phieu[b] - phieu[a]; })[0];
       var cung = kq.o ? ds.filter(function (x) { return x.m.o === kq.o; }) : ds;
       kq.the.forEach(function (t) {
-        var r = traTen(t.q, cung); if (r.diem < .75) r = boRac(t.chu, cung); if (!r.diem) { kq.sot++; kq.la.push({ chu: t.chu.replace(/\s+/g, ' '), che: !!t.che, hinh: t.hinh }); return; }
+        var r = traTen(t.q, cung); if (r.diem < 1 && t.q.length > 4 && (khac = ds.filter(function (x) { return x.khoa === t.q; })).length) r = { diem: 1, chac: true, ds: khac.map(function (x) { return x.m; }) }; /* màn mở theo bộ: 1 ảnh lẫn nhiều loại đồ */
+        if (r.diem < .75) r = boRac(t.chu, cung); if (!r.diem) { kq.sot++; kq.la.push({ chu: t.chu.replace(/\s+/g, ' '), che: !!t.che, hinh: t.hinh }); return; }
         t.xong = r.chac && !t.che; r.ds.forEach(function (m) { ra.push({ ma: m.ma, chac: !!r.chac && !!kq.o && !t.che && r.ds.length === 1 }); });
       });
       return ra;

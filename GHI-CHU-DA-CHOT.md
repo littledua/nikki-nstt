@@ -274,3 +274,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 25/12/2026 (bà yêu cầu): bot tự kiểm hộp thư mỗi giờ 1 lần, cả ngày đêm (phút 39), thay cho lịch 2 tiếng.
 - 25/12/2026 (đã đẩy): đọc ảnh màn Phối đồ nay nhận cả Hồn đom đóm (trước chỉ tra kho đồ nên báo nhầm là món mới). Thỏ Và Hội Ngộ, Vị Ngọt, Nơ Kẹo Mềm là hồn 880024, 880065, 880066, web có sẵn, đã duyệt vào tủ người báo.
 - 25/12/2026 (bà yêu cầu): có thư góp ý hoặc món báo thiếu mới thì máy chủ gọi bot kiểm ngay, không theo lịch; tối đa 30 lần mỗi ngày, bot đang chạy thì không gọi chồng, chỉ báo "có thư" chứ không gửi nội dung. Chờ bà tạo khóa và dán vào Cloudflare; chạy được rồi thì tắt lịch mỗi giờ.
+- 25/12/2026 (đã đẩy): ảnh Phối đồ mở theo bộ lẫn nhiều loại đồ trong 1 ảnh, web chỉ tra 1 loại nên báo nhầm món mới; nay tên khớp hẳn thì nhận ở mọi loại. 47 món báo thiếu (4 bộ Cán Cân Vàng, Song Tử Đa Chiều, Vấn Vương, Bài Thơ Kinh Điển) web có sẵn, đã duyệt vào tủ.
