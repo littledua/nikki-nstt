@@ -1303,6 +1303,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .bohead b { font-family: var(--f-display); font-size: 1.02rem; }
 .boposter { display: block; max-width: 100%; max-height: 300px; margin: 6px auto; border-radius: 12px; }
 .boposter[data-hdzoom] { cursor: zoom-in; }
+.bocard:not(.on):has(.boposter) .bopics, .bomo:has(.boposter) ~ .boitems { display: none; } /* thẻ bộ có poster: hiện poster thay icon, ảnh hỏng thì icon tự hiện lại */
 .boitems { display: flex; flex-wrap: wrap; gap: 4px; }
 .boitems:empty { display: none; }
 .boitems span img { display: none; }
@@ -4362,7 +4363,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261225g';
+  var BAN = '20261225h';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -4372,7 +4373,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     ['pdKq', 'tdCards', 'savedList'].forEach(function (id) { if ($(id)) $(id).innerHTML = '<p class="muted">Đang mở sổ…</p>'; });
     fetch('du-lieu.json?v=' + BAN).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
       KHO = TinhDiem.taoKho(j);
-      KHO.bo = j.bo || []; KHO.boCua = {}; KHO.bienSao = j.bien_sao || []; KHO.anhBo = j.anh_bo || []; /* bộ có poster: mã món đầu của bộ → dd/bo-<mã>.webp */
+      KHO.bo = j.bo || []; KHO.boCua = {}; KHO.bienSao = j.bien_sao || []; KHO.anhBo = j.anh_bo || []; KHO.anhSan = j.anh_bo_san || {}; /* bộ có poster: mã món đầu của bộ → dd/bo-<mã>.webp, hoặc ảnh đã có sẵn ở dự đoán / sự kiện */
       KHO.bo.forEach(function (b, k) { b[2] = khongDau(b[0]); b[1].forEach(function (i) { (KHO.boCua[i] = KHO.boCua[i] || []).push(k); }); });
       var w = LS.get('ward', null);
       if (w && w.ids) datTu(String(w.ids).split(',').map(Number), false);
@@ -5263,7 +5264,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var tg = TAGM && TAGM.bo[k] && TAGM.bo[k].length ? '<div class="botags">' + TAGM.bo[k].map(function (c) { return '<button type="button" data-tag="' + c + '" title="Xem các bộ ' + esc(TAGM.ten[c]) + '">' + esc(TAGM.ten[c]) + '</button>'; }).join('') + '</div>' : '';
     var moBo = TD.che === 'bo' && !dangXem; /* tab Tìm theo bộ: bấm tên / ảnh bộ để mở xem bộ */
     var nutCa = co === b[1].length ? '<button type="button" class="btn du" data-cabo="' + k + '">✓ Đã đủ bộ</button>' : '<button type="button" class="btn primary" data-cabo="' + k + '">+ Cả bộ' + (co ? ' (thêm ' + (b[1].length - co) + ' món)' : '') + '</button>';
-    var ap = KHO.anhBo.indexOf(b[1][0]) < 0 ? '' : '<img class="boposter" loading="lazy" decoding="async" alt="Ảnh bộ ' + esc(b[0]) + '" src="dd/bo-' + b[1][0] + '.webp"' + (moBo ? '' : ' data-hdzoom') + ' onerror="this.remove()">'; /* bấm để phóng to; ở danh sách bộ thì bấm là mở bộ */
+    var fa = KHO.anhSan[b[1][0]] || (KHO.anhBo.indexOf(b[1][0]) < 0 ? '' : 'dd/bo-' + b[1][0] + '.webp');
+    var ap = !fa ? '' : '<img class="boposter" loading="lazy" decoding="async" alt="Ảnh bộ ' + esc(b[0]) + '" src="' + fa + '"' + (moBo ? '' : ' data-hdzoom') + ' onerror="this.remove()">'; /* bấm để phóng to; ở danh sách bộ thì bấm là mở bộ */
     var veLai = dangXem; /* Kho đồ: xem bộ như một trang riêng, có nút quay lại trang tra cứu */
     return '<div class="bocard' + (dangXem ? ' on' : '') + '">' + (veLai ? '<button type="button" class="btn ghost boback" data-bo="-1">← Quay lại trang tra cứu</button>' : '') + (moBo ? '<div class="bomo" data-bo="' + k + '" role="button" tabindex="0" aria-label="Xem bộ ' + esc(b[0]) + '">' : '') + '<div class="bohead"><b>Bộ ' + esc(b[0]) + '</b><span class="muted small">' + b[1].length + ' món' + (TU ? ' · bạn có <b>' + co + '/' + b[1].length + '</b>' : '') + (moBo ? ' · <u>xem bộ</u>' : '') + '</span></div>' + (moBo ? ap + anhBo(b, true) + '</div>' + tg : tg + ap + anhBo(b)) +
       '<div class="boitems">' + b[1].map(function (i) { var m = KHO.mon[i]; if (!m) return ''; var kh = TD.q && TD.che !== 'bo' && khongDau(m.ten).indexOf(khongDau(TD.q)) >= 0; return '<span data-xem="' + i + '" class="' + (TU && TU.has(i) ? 'co' : 'chua') + (kh ? ' khop' : '') + '" title="' + esc(m.o) + '"><img loading="lazy" decoding="async" alt="" src="' + nhaAnh(i) + 'img/' + i + '.webp" onerror="iconLoi(this)">' + esc(m.ten) + '</span>'; }).join('') + '</div>' +
