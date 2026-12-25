@@ -32,13 +32,13 @@ var DocAnh = (function () {
   /* Vùng tên món giữ nguyên màu, để nhờ AI đọc lại khi máy đọc chưa rõ */
   function vungTen(a, x, y, w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(a, -x, -y); return c; }
   /* Thanh tên của thẻ: đoạn dọc toàn màu kem ở mép trái thanh, trước con số */
-  function timThe(a, ngoai) { /* ngoai: kiểu thẻ có số nằm ngoài khung tên, thanh bắt đầu trễ hơn và bên trái là nền xám */
-    var W = a.width, H = a.height, d = a.data, ds = [], lui = ngoai ? 185 : 19;
+  function timThe(a, ngoai) { /* ngoai: kiểu thẻ có số nằm ngoài khung tên, thanh bắt đầu trễ hơn và bên trái là nền xám; khung màu kem hay trắng tùy máy, dò sát đầu khung vì tên dài bắt đầu từ khoảng 190 */
+    var W = a.width, H = a.height, d = a.data, ds = [], lui = ngoai ? 165 : 19, rong = ngoai ? 30 : 18;
     COT.forEach(function (x0) {
       var dau = -1;
       for (var y = 0; y <= H; y++) {
         var n = 0;
-        if (y < H) for (var x = x0 + lui; x < x0 + lui + 18; x++) { var p = (y * W + x) * 4, r = d[p], b = d[p + 2]; if (ngoai ? r > 248 && d[p + 1] > 240 && r - b >= 3 && r - b <= 30 : r > 230 && d[p + 1] > 228 && r - b >= -6 && r - b <= 34) n++; }
+        if (y < H) for (var x = x0 + lui; x < x0 + lui + rong; x++) { var p = (y * W + x) * 4, r = d[p], b = d[p + 2]; if (ngoai ? r > 248 && d[p + 1] > 240 && r - b >= -6 && r - b <= 30 : r > 230 && d[p + 1] > 228 && r - b >= -6 && r - b <= 34) n++; }
         if (n >= 12) { if (dau < 0) dau = y; } else if (dau >= 0) { if (y - dau > 25 && y - dau < 75) ds.push({ x: x0, y: Math.round((y + dau) / 2) }); dau = -1; }
       }
     });
