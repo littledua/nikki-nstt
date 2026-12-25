@@ -200,12 +200,12 @@ var DocAnh = (function () {
     }).then(function (ten) { var cho = []; ds.forEach(function (m, i) { var t = kq.the[i];
       var q = khoa(t.chu), gan = { diem: 0 }, tr = traTen(q, ten), dai;
       function cut(x) { return q.length > 7 && x.khoa.indexOf(q) === 0; } /* tên dài bị thẻ cắt đuôi */
-      ten.forEach(function (x) { if (!lech(x.m.ma, t.so)) { var d = Math.max(giong(q, x.khoa), cut(x) ? .8 : 0) - (x.m.ma % 1000 === t.so % 1000 ? 0 : .05); if (d > gan.diem) gan = { diem: d, ma: x.m.ma }; } });
+      ten.forEach(function (x) { if (!lech(x.m.ma, t.so)) { var d = Math.max(giong(q, x.khoa), cut(x) ? .8 : 0, t.cat ? giong(q, x.khoa.slice(0, q.length)) * (q.length > 3 ? .8 : .7) : 0) - (x.m.ma % 1000 === t.so % 1000 ? 0 : .05); if (d > gan.diem) gan = { diem: d, ma: x.m.ma }; } });
       m.chu = t.chu; m.ro = t.ro;
       if (gan.diem >= .6) { m.ma = gan.ma; m.chac = gan.diem >= .75; }
       else if (tr.diem >= .8 && tr.ds.length === 1 && lech(tr.ds[0].ma, t.so) < (tr.diem < .9 ? 1 : 2)) { m.ma = tr.ds[0].ma; m.chac = tr.diem === 1 || tr.diem >= .9 && !lech(m.ma, t.so); }
       else if (tr.diem < 1 && (dai = ten.filter(function (x) { return cut(x) && lech(x.m.ma, t.so) < 2; })).length === 1) { m.ma = dai[0].m.ma; m.chac = !lech(m.ma, t.so); }
-      else if (t.ro && q.length > 3 && tr.diem < .999) { m.ma = 0; m.cac = []; return; }
+      else if (t.ro && !t.cat && q.length > 3 && tr.diem < .999) { m.ma = 0; m.cac = []; return; }
       else { m.chac = false; if (tr.diem >= .75) m.ma = tr.ds[0].ma; else { /* không đọc được tên: trong các món thật cùng số cuối, lấy món giống hình nhất */
         var cung = ten.filter(function (x) { return x.m.ma % (t.so < 1000 ? 1000 : 10000) === t.so; }).map(function (x) { return x.m.ma - t.so; }); if (cung.length) cho.push(maTot(t, cung).then(function (r) { m.ma = r.ma; m.cac = [r.ma]; }));
       } }
@@ -296,7 +296,7 @@ var DocAnh = (function () {
   }
   /* Các thẻ còn chưa chắc sau khi máy đọc; mỗi thẻ chỉ nhờ AI 1 lần */
   function chuaRo(kq, ds) { return kq.the.filter(function (t, i) { return !t.ai && !(kq.pd ? t.xong : ds[i] && ds[i].ma && ds[i].chac); }); }
-  /* AI trả { ten, so } cho thẻ t: ghi vào để tra kho lại. Tên bị nút che (che) vẫn để người chơi tự tick */
-  function nhanAi(t, r) { t.ai = 1; if (!r || !khoa(r.ten)) return false; t.chu = r.ten; t.ro = true; if (r.so) t.so = +r.so; return true; }
+  /* AI trả { ten, so } cho thẻ t: ghi vào để tra kho lại. Tên bị nút che (che) vẫn để người chơi tự tick; tên có "…" (cat) là chỉ thấy phần đầu, ghép cùng số ra món */
+  function nhanAi(t, r) { t.ai = 1; if (!r || !khoa(r.ten)) return false; t.chu = r.ten; t.ro = true; t.cat = /(…|\.\.\.)\s*$/.test(r.ten); if (t.cat) t.che = true; if (r.so) t.so = +r.so; return true; }
   return { chuaRo: chuaRo, nhanAi: nhanAi, monPd: monPd, traThe: traThe, xong: xong, TAB: TAB.map(function (t) { return t[0]; }), doc: doc, mon: mon, _: { ve: ve, mo: mo, timThe: timThe, chuSo: chuSo, mucAnh: mucAnh, chinhKhung: chinhKhung } };
 })();
