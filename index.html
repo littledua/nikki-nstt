@@ -2092,7 +2092,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* Lần mở thứ mấy của sự kiện (theo đúng tên): ra mắt = Lần 1, comeback lần k = Lần k+1 (bà dặn 16/11/2026).
      Dòng sớm nhất ghi Comeback → lần ra mắt nằm trước dữ liệu, nên đếm từ Lần 2. */
   function evLan(e, runs) {
-    if (evPerm(e) || e.type === 'Túi Phúc' || e.type === 'Đồng Thoại Mộng Ảo' || !e.start) return '';
+    if (evPerm(e) || e.type === 'Túi Phúc' || e.type === 'Đồng Thoại Mộng Ảo' || e.name === 'Đảo Huyền Bí' || !e.start) return ''; /* Đảo Huyền Bí ra suốt, chỉ khác bộ nạp từng đợt (bà dặn 25/12/2026) */
     var r = runs.filter(function (x) { return x.start; }).sort(function (a, b) { return a.start - b.start; });
     var i = r.indexOf(e); if (i < 0) return '';
     var n = i + 1 + (r[0].run.indexOf('comeback') === 0 ? 1 : 0);
@@ -2123,7 +2123,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var st = evBadge(e, now), runs = byName[e.name] || [e], h = evHistory(runs), lk = EV.lckg[e.name], isLc = evPerm(e), vq = EV.vcqg[e.name];
     var how = e.how || evShared(runs, 'how'), cost = e.cost || evShared(runs, 'cost'), sets = e.sets || evShared(runs, 'sets');
     var isCb = !isLc && runs.length > 1 && !(h.firstKnown && h.first === e.start) || e.run.indexOf('comeback') === 0;
-    var cb = e.type === 'Túi Phúc' ? 'Event nạp, đi kèm Big Event Tết, không comeback.' : isLc ? 'Mở vĩnh viễn, không còn comeback.'
+    var cb = e.type === 'Túi Phúc' ? 'Event nạp, đi kèm Big Event Tết, không comeback.' : e.name === 'Đảo Huyền Bí' ? 'Mở thường xuyên, mỗi đợt nạp bộ khác nhau.' : isLc ? 'Mở vĩnh viễn, không còn comeback.'
       : (h.firstKnown ? 'Ra mắt <b>' + evFmt(h.first) + '</b>' : 'Ra mắt trước dữ liệu đang có') + (h.comebacks.length ? ' · comeback <b>' + h.comebacks.length + ' lần</b>' : ' · chưa comeback') +
         (h.last && h.last.start && h.last.start !== h.first && h.comebacks.length ? ' · gần nhất ' + evFmt(h.last.start) : '');
     /* Đồng Thoại Mộng Ảo: chuỗi nhiều kỳ, kỳ 1 là ra mắt, các kỳ sau là comeback của chuỗi (thêm bộ mới) */
@@ -2528,7 +2528,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         if (ev.target.closest('[data-evbs]')) { dg.close(); pdDoiLoai('bien-sao'); location.hash = '#phoi-do'; return; }
         var k = ev.target.closest('[data-evkho]'); if (!k) return;
         var ten = k.dataset.evkho; dg.close(); location.hash = '#kho-do';
-        setTimeout(function () { var q = $('fQ'); if (q) { q.value = ten; q.dispatchEvent(new Event('input', { bubbles: true })); window.scrollTo(0, 0); } }, 350);
+        setTimeout(function () { var q = $('fQ'), tab = document.querySelector('#fChe [data-che="bo"]'); if (tab) tab.click(); /* tìm ở tab Tìm theo bộ: nhiều bộ không có món nào trùng tên bộ */ if (q) { q.value = ten; q.dispatchEvent(new Event('input', { bubbles: true })); window.scrollTo(0, 0); } }, 350);
       });
     }
     var anh = e.img ? (EV.localImg[e.img] || 'ev/' + e.img) : '';
@@ -4566,7 +4566,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261225zj';
+  var BAN = '20261225zk';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -5475,7 +5475,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (KHO.skTu !== EV.list) {
       KHO.skTu = EV.list; var ten = {}, sk = {}, dang = {}, now = today(), sach = function (t) { return t.replace(/^\[[^\]]*\]\s*/, '').normalize('NFC').trim().toLowerCase(); }; KHO.skBo = {};
       KHO.bo.forEach(function (b, k) { var t = sach(b[0]); ten[t] = t in ten ? -1 : k; });
-      EV.list.forEach(function (e) { if (e.an) return; sk[e.name] = tenSk(e); e.sets.split(',').concat(e.bos.map(function (x) { return x.ten; })).forEach(function (t) { var k = ten[sach(t)]; if (k >= 0) { if (evState(e, now)) dang[k] = 1; var a = KHO.skBo[k] = KHO.skBo[k] || []; if (a.indexOf(sk[e.name]) < 0) a.push(sk[e.name]); } }); });
+      EV.list.forEach(function (e) { if (e.an) return; sk[e.name] = tenSk(e); e.sets.split(',').concat(e.bos.map(function (x) { return x.ten; })).forEach(function (t) { var k = ten[sach(t)]; if (k >= 0 && !(KHO.cachNhan[KHO.bo[k][1][0]] && e.bos.some(function (x) { return x.loai === 'Nạp' && sach(x.ten) === sach(t); }))) { /* bộ nạp đã biết nguồn (Đảo Huyền Bí…) thì giữ nguồn đó, không ghi tên sự kiện (bà chốt 25/12/2026) */ if (evState(e, now)) dang[k] = 1; var a = KHO.skBo[k] = KHO.skBo[k] || []; if (a.indexOf(sk[e.name]) < 0) a.push(sk[e.name]); } }); });
       KHO.bo.forEach(function (b, k) { var c = KHO.cachNhan[b[1][0]], cu = KHO.skBo[k]; if (c && !(cu && dang[k])) KHO.skBo[k] = [(sk[c] || c) + (cu ? ' (trước ở ' + cu.join(' · ') + ')' : '')]; }); /* bộ đã chuyển sang chế bản vẽ, Đảo Huyền Bí…: ghi chỗ lấy hiện giờ trước; sự kiện đang mở thì vẫn ghi sự kiện */
     }
     var k = (ds || []).filter(function (x) { return KHO.skBo[x]; })[0];
