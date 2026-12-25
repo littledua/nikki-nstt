@@ -3632,7 +3632,10 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   /* Ô ngày: bàn phím số trên điện thoại không có dấu /, nên tự chèn khi gõ (09112027 → 09/11/2027) */
   document.addEventListener('input', function (e) {
     var t = e.target; if (!t.hasAttribute || !t.hasAttribute('data-ngay') || /^delete/.test(e.inputType || '')) return;
-    var d = t.value.replace(/\D/g, '').slice(0, 8), v = d.slice(0, 2) + (d.length >= 2 ? '/' : '') + d.slice(2, 4) + (d.length >= 4 ? '/' : '') + d.slice(4);
+    /* ngày / tháng gõ 1 chữ số: 23/2/ → 23/02/; gõ liền 2322027 cũng hiểu (không tháng nào bắt đầu bằng 2–9). Ô tháng dự kiến của admin còn nhận năm nên không tự thêm số 0 khi gõ liền */
+    var d = t.value.replace(/^(\d)[^\d]/, '0$1/').replace(/^(\d\d[^\d])(\d)[^\d]/, '$10$2/').replace(/\D/g, '');
+    if (t.id !== 'fdNgay' && d.length < 8) d = d.replace(/^([4-9])/, '0$1').replace(/^(\d\d)([2-9])/, '$10$2');
+    d = d.slice(0, 8); var v = d.slice(0, 2) + (d.length >= 2 ? '/' : '') + d.slice(2, 4) + (d.length >= 4 ? '/' : '') + d.slice(4);
     if (d.length >= 4 && +d.slice(2, 4) > 12) v = (+d.slice(0, 2) > 12 || d.length === 4 && d.slice(0, 2) === '20') ? d : d.slice(0, 2) + '/' + d.slice(2, 6); /* 2027 = chỉ năm; 022027 = tháng/năm */
     if (v !== t.value) t.value = v;
   });
