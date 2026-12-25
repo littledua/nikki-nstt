@@ -4320,7 +4320,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261225u';
+  var BAN = '20261225v';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -4330,7 +4330,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     ['pdKq', 'tdCards', 'savedList'].forEach(function (id) { if ($(id)) $(id).innerHTML = '<p class="muted">Đang mở sổ…</p>'; });
     fetch('du-lieu.json?v=' + BAN).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
       KHO = TinhDiem.taoKho(j);
-      KHO.bo = j.bo || []; KHO.boCua = {}; KHO.anhBo = j.anh_bo || []; KHO.anhSan = j.anh_bo_san || {}; KHO.cachNhan = j.cach_nhan || {}; KHO.cheMau = j.che_mau || {}; /* bộ có poster: mã món đầu của bộ → dd/bo-<mã>.webp, hoặc ảnh đã có sẵn ở dự đoán / sự kiện */
+      KHO.bo = j.bo || []; KHO.boCua = {}; KHO.anhBo = j.anh_bo || []; KHO.anhSan = j.anh_bo_san || {}; KHO.cachNhan = j.cach_nhan || {}; KHO.cheMau = j.che_mau || {}; KHO.cachMon = j.cach_mon || {}; /* bộ có poster: mã món đầu của bộ → dd/bo-<mã>.webp, hoặc ảnh đã có sẵn ở dự đoán / sự kiện */
       KHO.bo.forEach(function (b, k) { b[2] = khongDau(b[0]); b[1].forEach(function (i) { (KHO.boCua[i] = KHO.boCua[i] || []).push(k); }); });
       var w = LS.get('ward', null);
       if (w && w.ids) datTu(String(w.ids).split(',').map(Number), false);
@@ -5214,7 +5214,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       KHO.bo.forEach(function (b, k) { var c = KHO.cachNhan[b[1][0]], cu = KHO.skBo[k]; if (c && !(cu && dang[k])) KHO.skBo[k] = [(sk[c] || c) + (cu ? ' (trước ở ' + cu.join(' · ') + ')' : '')]; }); /* bộ đã chuyển sang chế bản vẽ, Đảo Huyền Bí…: ghi chỗ lấy hiện giờ trước; sự kiện đang mở thì vẫn ghi sự kiện */
     }
     var k = (ds || []).filter(function (x) { return KHO.skBo[x]; })[0];
-    var goc = KHO.mon[KHO.cheMau[ma]], t = goc ? 'Chế màu từ món ' + goc.ten : k != null ? KHO.skBo[k].join(' · ') : ds ? '' : KHO.cachNhan[ma];
+    var goc = KHO.mon[KHO.cheMau[ma]], t = goc ? 'Chế màu từ món ' + goc.ten : KHO.cachMon[ma] || (k != null) && KHO.skBo[k].join(' · ') || (ds ? '' : KHO.cachNhan[ma]);
     return t ? '<div class="cachnhan">Cách nhận: <b>' + esc(t) + '</b></div>' : '';
   }
   function theBo(k, dangXem) {
