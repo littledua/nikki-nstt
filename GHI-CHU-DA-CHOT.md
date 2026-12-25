@@ -282,3 +282,4 @@ Mỗi lần làm xong một việc hoặc chủ web chốt điều gì mới th�
 - 25/12/2026 (đã đẩy): bấm bộ trong khung sự kiện nay mở thẳng Kho đồ › Tìm theo bộ; trước tìm ở tab Tìm món nên bộ không có món trùng tên (vd Sao Đêm Dệt Mộng) ra trống.
 
 - 25/12/2026 (bot tự kiểm, đã đẩy): 32 món Giày báo thiếu từ 1 video, web có sẵn hết, đã duyệt vào tủ. Nguyên nhân: mỗi lần nhập chỉ nhờ AI đọc lại 40 thẻ chưa rõ, thẻ dư giữ tên máy đọc sai nên thành "món mới"; nay đọc tới 120 thẻ (bằng trần mỗi máy mỗi ngày), gửi cùng lúc tối đa 5 nhóm. Thử 6/6 Đạt với máy chủ giả, chưa thử video thật.
+- 25/12/2026 (bot tự kiểm): thêm 10 món Giày báo thiếu từ 1 lượt gửi lúc 09:12 UTC. 7 món web có sẵn, đã duyệt vào tủ (70800, 70814, 70897, 70980, 71090, 71850, 71965). 3 món ảnh quá mờ còn chờ bà xem: "Gờ o... May" (đoán 70695 Gót Phụng), "Đới Đnốc Đông Sĩ" (đoán 72065 Đột Phá Vòng Vây), "Đuốc Lửa" số 985 (chưa đoán được). Chưa rõ lượt này gửi từ bản web cũ hay bản đã sửa đọc 120 thẻ.
