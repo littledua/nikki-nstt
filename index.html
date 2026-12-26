@@ -2484,6 +2484,21 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (o.length < 2) return '';
     return '<label class="kcmoc small">Mốc: <select data-kcmoc="' + m.i + '" aria-label="Đổi mốc muốn lấy">' + o.map(function (x) { return '<option value="' + esc(e.ten + ' (' + x.ten + ')') + '" data-kc="' + x.kc + '" data-kc2="' + (x.kc2 || 0) + '"' + (m.ten === e.ten + ' (' + x.ten + ')' ? ' selected' : '') + '>' + esc(x.ten) + ' · ' + fmt(x.kc) + ' KC</option>'; }).join('') + '</select></label>';
   }
+  /* Bấm tên bộ ở Lịch / Sắp ra mắt: mở đúng tab Kho đồ (bộ, món lẻ, hồn). Bộ về VN đổi tên thì chạy tools/khop-du-doan.py để đổi tên tạm trong dữ liệu */
+  function khoTim(ten) {
+    var t = ten.normalize('NFC').toLowerCase(), k = KHO.bo.findIndex(function (b) { return b[0].normalize('NFC').toLowerCase() === t; });
+    if (k >= 0) return { che: 'bo', ten: KHO.bo[k][0], ds: KHO.bo[k][1] };
+    var m = Object.keys(KHO.mon).filter(function (i) { return KHO.mon[i].ten.normalize('NFC').toLowerCase() === t; })[0];
+    return m ? { che: 'mon', ten: KHO.mon[m].ten, ds: [+m] } : null;
+  }
+  function khoMo(ten, loai, dg) {
+    moDuLieu(function () {
+      var x = loai === 'Hồn Đom Đóm' ? { che: 'hon', ten: ten } : khoTim(ten);
+      if (!x) { toast('Kho đồ chưa có bộ ' + ten + '. Bộ về bản Việt thì web sẽ thêm.'); return; }
+      dg.close(); location.hash = '#kho-do';
+      setTimeout(function () { var q = $('fQ'), tab = document.querySelector('#fChe [data-che="' + x.che + '"]'); if (tab) tab.click(); if (q) { q.value = x.ten; q.dispatchEvent(new Event('input', { bubbles: true })); window.scrollTo(0, 0); } }, 350);
+    });
+  }
   function ddXem(i, lich, cb) {
     var e = DD[i]; if (!e) return;
     if (cb) e = Object.assign({}, e, { bos: ddBoCb(e.bos) });
@@ -2493,6 +2508,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       dg.addEventListener('click', function (ev) {
         if (ev.target === dg || ev.target.closest('[data-ddong]')) { dg.close(); return; }
         var z = ev.target.closest('[data-ddzoom]'); if (z) { ddZoom(z.dataset.ddzoom); return; }
+        var k = ev.target.closest('[data-evkho]'); if (k) { khoMo(k.dataset.evkho, '', dg); return; }
         var b = ev.target.closest('[data-ddthem]'); if (!b) return;
         var de = DD[+b.dataset.ddthem], sel = dg.querySelector('select');
         if (de && sel) { KC.muc.push({ ten: de.ten + ' (' + sel.options[sel.selectedIndex].text.split(' · ')[0] + ')', ngay: de.nam ? '31/12/' + de.nam : efISO(de.d), kc: +sel.value, kc2: +sel.options[sel.selectedIndex].dataset.kc2 || 0 }); kcLuu(); dg.close(); kcVe(); toast('Đã thêm vào 💎 Tích KC'); track('bam', 'de-danh', ddMa(de)); }
@@ -2506,7 +2522,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       var l = e.bos.filter(function (b) { return b.loai === n[0]; }); if (!l.length) return '';
       return '<h4 class="ddnhom">' + n[1] + ' <span class="muted small">(' + l.length + ')</span></h4><div class="ddbo">' + l.map(function (b) {
         return '<div class="ddbothe">' + (b.anh ? '<button type="button" class="ddboanh" data-ddzoom="dd/' + b.anh + '" aria-label="Xem ảnh bộ ' + esc(b.ten) + '"><img loading="lazy" decoding="async" alt="" src="dd/' + b.anh + '" onerror="this.parentNode.classList.add(\'trong\');this.parentNode.removeAttribute(\'data-ddzoom\');this.outerHTML=\'✿\'"></button>' : '<span class="ddboanh trong" aria-hidden="true">✿</span>') +
-          '<b>' + esc(b.ten || (/^Khung/.test(b.loai) ? 'Khung avatar' : '')) + '</b>' + (boViTri(b) ? '<span class="small muted">' + esc(boViTri(b)) + '</span>' : '') + (b.gia ? '<span class="small">' + ddGia(b.gia) + '</span>' : '') + '</div>';
+          '<b' + (b.ten && !/^Khung/.test(b.loai) ? ' data-ddten="' + esc(b.ten) + '"' : '') + '>' + esc(b.ten || (/^Khung/.test(b.loai) ? 'Khung avatar' : '')) + '</b>' + (boViTri(b) ? '<span class="small muted">' + esc(boViTri(b)) + '</span>' : '') + (b.gia ? '<span class="small">' + ddGia(b.gia) + '</span>' : '') + '</div>';
       }).join('') + '</div>';
     }).join('');
     dg.innerHTML = '<div class="ddhead"><div><b>' + esc(e.ten) + '</b><span class="muted small">' + esc(e.loai) + (lich ? '' : ' · ' + (e.d ? 'dự kiến ' : '') + esc(ddNgay(e))) + '</span>' + (e.thuoc ? '<span class="small">Nhiệm vụ đặc biệt' + (e.thuoc.ky ? ' Kỳ ' + e.thuoc.ky : '') + ' của ' + esc(e.thuoc.ten) + '</span>' : '') + '</div><button type="button" class="ddx" data-ddong aria-label="Đóng">✕</button></div>' +
@@ -2519,6 +2535,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       (lich ? '' : '<p class="muted small" style="margin:10px 0 0">Theo bản Trung: tên, giá và ngày ở VN có thể chênh một chút. Giá tiền Việt quy đổi khoảng 1¥ ≈ ' + fmt(TY_GIA) + 'đ.</p>') + '</div>' +
       (lich ? '<div class="ddfoot"><button type="button" class="btn" data-ddong="1">Đóng</button></div>' : '') + (lich ? '' : '<div class="ddfoot">' + (opts.length ? (e.nam ? '<span class="muted small" style="flex-basis:100%">Chưa rõ tháng, tạm tính cuối năm ' + e.nam + '.</span>' : e.thang ? 'Chưa rõ ngày cụ thể, tạm tính hạn chót là cuối tháng (' + esc(efISO(e.d)) + ').</span>' : '') + '<select aria-label="Mốc muốn lấy">' + opts.map(function (o) { return '<option value="' + o.kc + '" data-kc2="' + (o.kc2 || 0) + '">' + esc(o.ten) + ' · khoảng ' + (o.kc2 ? fmt(o.kc) + '–' + fmt(o.kc2) : fmt(o.kc)) + ' KC</option>'; }).join('') + '</select><button type="button" class="btn primary" data-ddthem="' + i + '">Để dành</button>' : (!e.d ? '<span class="muted small">Chưa rõ ngày ra nên chưa tính KC để dành được.</span>' : (ddTim(e) ? '<span class="muted small">Sự kiện tiêu Tim, không cần để dành KC.</span>' : '<span class="muted small">Chưa rõ số KC của sự kiện này.</span>'))) + '</div>');
     dg.showModal(); dg.scrollTop = 0;
+    moDuLieu(function () { /* bộ đã có trong Kho đồ thì thêm nút mở */
+      dg.querySelectorAll('[data-ddten]').forEach(function (el) { if (khoTim(el.dataset.ddten)) el.insertAdjacentHTML('afterend', '<button type="button" class="bolink" data-evkho="' + esc(el.dataset.ddten) + '">Xem trong Kho đồ</button>'); });
+    });
   }
   /* Khung chi tiết cho thẻ Đang diễn ra / Lịch sử (thẻ có dữ liệu Sắp ra mắt thì đã mở khung riêng) */
   function evXem(i) {
@@ -2533,8 +2552,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         if (ev.target.closest('[data-evkc]') && dg._ev) { KC.muc.push({ ten: dg._ev.ten, ngay: dg._ev.ngay, kc: dg._ev.kc, kc2: dg._ev.kc2 }); kcLuu(); dg.close(); kcVe(); toast('Đã thêm vào 💎 Tích KC'); return; }
         if (ev.target.closest('[data-evbs]')) { dg.close(); pdDoiLoai('bien-sao'); location.hash = '#phoi-do'; return; }
         var k = ev.target.closest('[data-evkho]'); if (!k) return;
-        var ten = k.dataset.evkho; dg.close(); location.hash = '#kho-do';
-        setTimeout(function () { var q = $('fQ'), tab = document.querySelector('#fChe [data-che="bo"]'); if (tab) tab.click(); /* tìm ở tab Tìm theo bộ: nhiều bộ không có món nào trùng tên bộ */ if (q) { q.value = ten; q.dispatchEvent(new Event('input', { bubbles: true })); window.scrollTo(0, 0); } }, 350);
+        khoMo(k.dataset.evkho, dg._ev && dg._ev.loai, dg);
       });
     }
     var anh = e.img ? (EV.localImg[e.img] || 'ev/' + e.img) : '';
@@ -2554,7 +2572,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       (x.how ? '<h4 class="ddnhom">Cách chơi / ghi chú</h4><div class="ddmota evxhow">' + evDong(x.how).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' : '') +
       (boThe.length ? '<h4 class="ddnhom">Bộ đồ <span class="muted small">(' + boThe.length + ') · bấm bộ để xem các món trong Kho đồ</span></h4><div class="ddbo">' + boThe.map(function (x) {
         var anhBo = x.anh ? '<img loading="lazy" decoding="async" alt="" src="' + esc(EV.localImg[x.anh] || 'ev/' + x.anh) + '">' : '';
-        return '<div class="ddbothe"><button type="button" class="ddboanh" data-evkho="' + esc(x.ten) + '"' + (x.anh ? '' : ' data-boanh="' + esc(x.ten) + '"') + ' aria-label="Xem bộ ' + esc(x.ten) + ' trong Kho đồ">' + anhBo + '</button><b>' + esc(x.ten || (/^Khung/.test(x.loai) ? 'Khung avatar' : '')) + '</b>' +
+        return '<div class="ddbothe"><button type="button" class="ddboanh" ' + (x.anh && (!x.ten || /^Khung/.test(x.loai)) ? 'data-ddzoom="' + esc(EV.localImg[x.anh] || 'ev/' + x.anh) + '" aria-label="Phóng to ảnh">' : 'data-evkho="' + esc(x.ten) + '"' + (x.anh ? '' : ' data-boanh="' + esc(x.ten) + '"') + ' aria-label="Xem bộ ' + esc(x.ten) + ' trong Kho đồ">') + anhBo + '</button><b>' + esc(x.ten || (/^Khung/.test(x.loai) ? 'Khung avatar' : '')) + '</b>' +
           (x.loai && x.loai !== 'Chính' ? '<span class="small muted">' + esc((EF_LOAI_BO.filter(function (l) { return l[0] === x.loai; })[0] || [0, x.loai])[1]) + '</span>' : '') + (x.gia ? '<span class="small">' + ddGia(x.gia) + '</span>' : '') + '</div>'; }).join('') + '</div>' : '') +
       (e.moc && e.moc.length ? '<h4 class="ddnhom">Các mốc</h4><div class="ddmota">' + e.moc.map(function (m) { return '<p>' + esc(m.ten) + ': <b>' + fmt(m.kc) + ' KC</b></p>'; }).join('') + '</div>' : '') +
       (x.dai ? '<div class="evdai ddai">' + x.dai + '</div>' : '') +
@@ -2562,13 +2580,13 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       lich + '<div class="evcb evxcb">' + x.cb + '</div>' +
       (/^https?:\/\//.test(e.link) ? '<p style="margin:12px 0 0"><a class="ddlink" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + (/facebook\.com/.test(e.link) ? 'Xem bài đăng gốc ↗' : 'Xem cách chơi ↗') + '</a></p>' : '') +
       '</div><div class="ddfoot">' + (e.start && (e.start > today() || (e.end && e.end >= today())) && kcSo(x.cost) ? '<span class="small" style="flex:1">' + (e.start > today() ? 'Để dành' : 'Cần') + ' khoảng <b>' + (kcMin(x.cost) ? fmt(kcSo(x.cost)) + '–' + fmt(kcMin(x.cost)) : fmt(kcSo(x.cost))) + ' KC</b> trước ' + evFmt(e.start > today() ? e.start : e.end) + '</span><button type="button" class="btn primary" data-evkc="1">💎 Thêm vào Tích KC</button>' : '') + '<button type="button" class="btn" data-ddong="1">Đóng</button></div>';
-    dg._ev = { ten: e.name, ngay: e.start ? efISO(e.start > today() || !e.end ? e.start : e.end) : '', kc: kcSo(x.cost), kc2: kcMin(x.cost) };
+    dg._ev = { ten: e.name, loai: e.type, ngay: e.start ? efISO(e.start > today() || !e.end ? e.start : e.end) : '', kc: kcSo(x.cost), kc2: kcMin(x.cost) };
     dg.showModal(); dg.scrollTop = 0;
     /* ảnh từng bộ: lấy ảnh đầm/áo của bộ trong Kho đồ (tải dữ liệu món khi cần) */
     moDuLieu(function () {
       dg.querySelectorAll('[data-boanh]').forEach(function (el) {
-        var ten = el.dataset.boanh.normalize('NFC'), b = KHO.bo.filter(function (x) { return x[0].normalize('NFC') === ten; })[0]; if (!b) { el.classList.add('trong'); return; }
-        var ma = b[1].slice().sort(function (p, q) { var h = function (i) { var g = Math.floor(i / 10000); return g === 2 ? 0 : g === 4 ? 1 : g === 1 ? 2 : 3; }; return h(p) - h(q); })[0];
+        var b = khoTim(el.dataset.boanh); if (!b) { el.classList.add('trong'); return; }
+        var ma = b.ds.slice().sort(function (p, q) { var h = function (i) { var g = Math.floor(i / 10000); return g === 2 ? 0 : g === 4 ? 1 : g === 1 ? 2 : 3; }; return h(p) - h(q); })[0];
         el.innerHTML = '<img loading="lazy" decoding="async" alt="" src="' + nhaAnh(ma) + 'anh/' + ma + '.webp" onerror="this.onerror=function(){this.remove()};this.src=\'' + nhaAnh(ma) + 'img/' + ma + '.webp\'">';
       });
     });
@@ -4572,7 +4590,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261226b';
+  var BAN = '20261226c';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
