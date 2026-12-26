@@ -521,7 +521,7 @@ Mộng Mơ | Event lẻ | 26/01/2017 | 01/02/2017 | Xuân Đào, Quý Phi |  |  
 Lễ Tình Nhân 2017 | Event ngày lễ | 11/02/2017 | 15/02/2017 | Tuổi Ngây Thơ, Thiếu Nữ Hoa |  |  |  | Ra mắt
 Nạp 100K Tặng Áo Dài Chim Hạc | Event lẻ | 17/02/2017 | 28/02/2017 | Áo Dài Chim Hạc
 Điểm Danh Mừng Sinh Nhật 1 Tuổi | Event ngày lễ | 21/02/2017 |  | Ánh Sáng Ngọt Ngào
-Hành Trình Tinh Tú | Event lẻ | 17/03/2017 | 23/03/2017 |  |  |  |  | Ra mắt
+Hành Trình Tinh Tú | Event lẻ | 17/03/2017 | 23/03/2017 | Lucia Bầu Trời, Giấc Mơ Achika |  |  |  | Ra mắt
 Nạp 100K Tặng Ải Hoang Phế | Event lẻ | 17/03/2017 | 23/03/2017 | Ải Hoang Phế
 Giỗ Tổ Hùng Vương 2017 | Event ngày lễ | 06/04/2017 |  | Tuyết Xuân |  |  |  | Ra mắt
 Nạp 20K Tặng Hoa Anh Đào | Event lẻ | 08/05/2017 | 16/05/2017 | Hoa Anh Đào
@@ -543,20 +543,20 @@ Hạnh Phúc Kỳ 4 | Event lẻ | 03/11/2017 | 11/11/2017
 Nạp Tích Lũy Nữ Hoàng Seondeok | Event lẻ | 03/11/2017 | 11/11/2017 | Nữ Hoàng Seondeok
 Nạp 150K Tặng Quý Tộc Mèo | Event lẻ | 24/11/2017 |  | Quý Tộc Mèo
 Gặp Gỡ Lần Đầu | Event lẻ | 17/01/2018 | 23/01/2018 |  |  |  |  | Ra mắt
-Lễ Hội Cá Koi | Event ngày lễ | 07/02/2018 | 22/02/2018 |  |  |  |  | Ra mắt
+Lễ Hội Cá Koi | Event ngày lễ | 07/02/2018 | 22/02/2018 | Đuôi Cá Chép |  |  |  | Ra mắt
 Đăng Nhập Nhận Quà - Mừng Năm Mới 2018 | Event ngày lễ | 16/02/2018 | 20/02/2018 | Cún Con Đồng Hành
-Cuộc Đua Tốc Độ | Event lẻ | 28/02/2018 | 06/03/2018 |  |  |  |  | Ra mắt
+Cuộc Đua Tốc Độ | Event lẻ | 28/02/2018 | 06/03/2018 | Gió Lốc Siêu Tốc, Âm Thanh Ảo Ảnh |  |  |  | Ra mắt
 Nạp 120K Tặng Tiểu Long | Event lẻ | 28/02/2018 | 06/03/2018
 Nạp 100K Tặng Mèo Chiêu Tài | Event lẻ | 09/03/2018 | 18/03/2018 | Mèo Chiêu Tài
-Đăng Nhập Nhận Quà - Tộc Amis | Event ngày lễ | 30/03/2018 | 11/04/2018
-Quà Trong Mơ | Event lẻ | 12/04/2018 | 18/04/2018 |  |  |  |  | Ra mắt
+Đăng Nhập Nhận Quà - Tộc Amis | Event ngày lễ | 30/03/2018 | 11/04/2018 | Nỗi Nhớ Của Samara
+Quà Trong Mơ | Event lẻ | 12/04/2018 | 18/04/2018 | Người Mơ Mộng |  |  |  | Ra mắt
 Nạp 300K Tặng Mumu Phiêu Lưu, Thu Hoàng Kim | Event lẻ | 22/04/2018 |  | Mumu Phiêu Lưu, Thu Hoàng Kim
 Rạp Xiếc Cá Tháng 4 | Event lẻ | 05/05/2018 | 11/05/2018 | Chú Hề Và Câu Đố, Tiếng Than Đêm Tối |  |  |  | Ra mắt
 Đăng Nhập Nhận Quà - Ánh Hào Quang | Event ngày lễ | 06/06/2018 | 12/06/2018
 Lạc Thủy - Mừng Đoan Ngọ | Event ngày lễ | 18/06/2018 | 24/06/2018 | Lan Ngải Lả Lướt |  |  |  | Ra mắt
 Trinh Thám - Sao Linh Lan | Event lẻ | 22/06/2018 | 22/07/2018 | Giai Điệu Vĩnh Hằng |  |  |  | Ra mắt
-Vũ Hội Mặt Nạ | Event lẻ | 29/06/2018 | 05/07/2018 |  |  |  |  | Ra mắt
-Gió Bão Kỳ 1 | Event lẻ | 09/07/2018 | 15/07/2018 |  |  |  |  | Ra mắt
+Vũ Hội Mặt Nạ | Event lẻ | 29/06/2018 | 05/07/2018 | Mặt Nạ Lông Vũ, Phu Nhân Huyền Bí |  |  |  | Ra mắt
+Gió Bão Kỳ 1 | Event lẻ | 09/07/2018 | 15/07/2018 | Kiếm Khí Sương, Thiên Cơ Tuyết |  |  |  | Ra mắt
 Phe Chiến Kỳ 1 - Chiến Bình Minh | Event lẻ | 31/07/2018 | 09/08/2018 | Sói Bão Tuyết, Nguyệt Tước |  |  |  | Ra mắt
 Bảo Tàng Kỳ Diệu - Phòng Trưng Bày Hóa Thạch | Bảo Tàng Kỳ Diệu | 11/08/2018 | 15/08/2018 | Mộng Du Ký |  |  |  | Ra mắt
 Hoang Mạc Mê Hồn - Âm Khát Vọng | Event lẻ | 28/09/2018 | 07/10/2018 | Hoang Mạc Mê Hồn, Ảo Ảnh Ánh Kim |  |  |  | Ra mắt
@@ -565,10 +565,10 @@ Halloween Vui Vẻ 2018 | Event ngày lễ | 31/10/2018 | 06/11/2018 | Thám Hi�
 Đăng Nhập Nhận Quà - Mừng Sinh Nhật 3 Tuổi | Event ngày lễ | 21/02/2019 | 21/02/2019 | Trò Chơi Pocker
 Giấc Mộng Thủy Tinh | Event lẻ | 06/03/2019 | 12/03/2019 | Mộng Cõi Tiên, Tô Điểm Ước Mơ |  |  |  | Ra mắt
 Ngược Dòng Vận Mệnh | Event lẻ | 26/03/2019 | 01/04/2019 | Dòng Hoàng Hôn, Ánh Sao Bất Diệt |  |  |  | Ra mắt
-Cung Đàn Tri Âm | Event lẻ | 17/04/2019 | 01/05/2019 |  |  |  |  | Ra mắt
-Vũ Khúc Ngân Hà | Event lẻ | 04/05/2019 | 10/05/2019 | Âm Thanh Vũ Trụ |  |  |  | Ra mắt
+Cung Đàn Tri Âm | Event lẻ | 17/04/2019 | 01/05/2019 | Tri Âm |  |  |  | Ra mắt
+Vũ Khúc Ngân Hà | Event lẻ | 04/05/2019 | 10/05/2019 | Âm Thanh Vũ Trụ, Tiếng Vọng Vân Tinh |  |  |  | Ra mắt
 Phe Chiến Kỳ 4 - Giông Tố Ngầm | Event lẻ | 19/05/2019 | 30/05/2019 | Yến Vờn Liễu, Trúc Soi Bóng Nước |  |  |  | Ra mắt
-Đoan Ngọ Múa Trong Mây | Event ngày lễ | 13/06/2019 | 19/06/2019 |  |  |  |  | Ra mắt
+Đoan Ngọ Múa Trong Mây | Event ngày lễ | 13/06/2019 | 19/06/2019 | Múa Trong Mây |  |  |  | Ra mắt
 Panda Đáng Yêu | Event lẻ | 20/07/2019 | 29/07/2019 | Thật May Mắn |  |  |  | Ra mắt
 Phe Chiến Kỳ 5 - Chiến Trường Rubik | Event lẻ | 02/08/2019 | 13/08/2019 | Truy Tìm Bóng Hình, Tia Bình Minh |  |  |  | Ra mắt
 Dạ Tiệc Trưởng Thành | Event lẻ | 20/02/2020 | 26/02/2020 | Thời Gian Hạnh Phúc, Vũ Khúc Tâm Nguyện |  |  |  | Ra mắt
