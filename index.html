@@ -1358,9 +1358,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 .dten small { color: var(--muted); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dtich { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line); background: var(--surface); font-weight: 800; font-size: 1.2rem; color: var(--ink); }
 .dong.co .dtich { background: var(--own); border-color: var(--own); color: var(--surface); }
-.dong.kh .dhinh { width: 72px; height: 72px; cursor: default; font-size: .72rem; line-height: 1.2; color: var(--muted); text-align: center; }
 .dong.kh .dhinh img { width: 100%; height: 100%; object-fit: cover; }
-.dong.kh .dten b, .dong.kh .dten small { white-space: normal; }
+.dong.kh .dten small { white-space: normal; }
 .bonut { display: flex; flex-wrap: wrap; gap: 6px; }
 .bocard .bonut .btn { min-height: 42px; padding: 6px 14px; font-size: .9rem; }
 .bocard .bonut .btn.du { color: var(--own); border-color: var(--own); }
@@ -1368,7 +1367,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 /* Kho đồ đang xem 1 bộ: ẩn phần tra cứu, trông như trang riêng */
 #view-tu-do.xembo #tdHead, #view-tu-do.xembo #tdTitle, #view-tu-do.xembo .tdtab, #view-tu-do.xembo .filters, #view-tu-do.xembo #fTag, #view-tu-do.xembo .pager { display: none; }
 .bocard .boback { align-self: flex-start; min-height: 42px; font-size: .92rem; }
-#view-tu-do.dshon #fO, #view-tu-do.dshon #fOwn, #view-tu-do.dshon #fCn, #view-tu-do.dshon #fSort, #view-tu-do.dshon #fTag, #view-tu-do.dshon .pager, #view-tu-do.dskhung #fPc { display: none; }
+#view-tu-do.dshon #fO, #view-tu-do.dshon:not(.dskhung) #fOwn, #view-tu-do.dshon #fCn, #view-tu-do.dshon #fSort, #view-tu-do.dshon #fTag, #view-tu-do.dshon .pager, #view-tu-do.dskhung #fPc { display: none; }
 .honcards .icard .honTim { display: block; text-align: center; }
 #tdNhap { grid-template-columns: minmax(0, 1fr); }
 .cotu > .sec, .cotu:not(.mo) > #tdMo, .cotu:not(.mo) #tdXoa { display: none; } /* nút Xóa chỉ hiện khi mở phần cập nhật */
@@ -5307,13 +5306,14 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   function veTuInfo() {
     var the = $('tdInfo').parentNode, mo = the.classList.contains('mo'); the.classList.toggle('cotu', !!TU); /* đã có tủ: gập phần nhập lại cho gọn */
-    if (!TU) { $('tdInfo').innerHTML = '<p class="muted" style="margin:0">Chưa nhập tủ đồ. Mục Phối đồ đang gợi ý từ toàn bộ đồ.</p>'; return; }
+    var soKhung = LS.get('khung', []).length, oKhung = soKhung ? '<button type="button" data-loco="khung">Khung<b class="num">' + soKhung + '</b></button>' : '';
+    if (!TU) { $('tdInfo').innerHTML = '<p class="muted" style="margin:0">Chưa nhập tủ đồ. Mục Phối đồ đang gợi ý từ toàn bộ đồ.</p>' + (oKhung ? '<div class="counts">' + oKhung + '</div>' : ''); return; }
     var dem = {}, la = 0;
     var soHon = 0;
     TU.forEach(function (ma) { var m = KHO.mon[ma]; if (!m) { if (ma >= 880000 && ma < 890000) soHon++; else la++; return; } var g = m.trangSuc ? 'Trang sức' : m.o === 'Phụ kiện chân' ? 'Vớ' : m.o; dem[g] = (dem[g] || 0) + 1; });
     $('tdInfo').innerHTML = '<div class="tdgon"><p style="margin:0"><b class="stat num">' + fmt(TU.size) + '</b> món trong tủ' + (la ? ' <span class="muted small">(' + fmt(la) + ' món chưa có trong dữ liệu)</span>' : '') + '</p>' +
       '<div class="row"><button type="button" class="btn" id="tdCapNhat" aria-expanded="' + mo + '" aria-controls="tdMo">' + (mo ? 'Thu gọn' : 'Cập nhật tủ') + '</button><button type="button" class="btn ghost danger" id="tdXoa">Xóa tủ</button></div></div>' +
-      '<div class="counts">' + KHO.o.slice(0, 9).concat(['Trang sức']).filter(function (g) { return dem[g]; }).map(function (g) { return '<button type="button" data-loco="' + esc(g) + '">' + esc(g) + '<b class="num">' + fmt(dem[g]) + '</b></button>'; }).join('') + (soHon ? '<button type="button" data-loco="hon">Hồn đom đóm<b class="num">' + fmt(soHon) + '</b></button>' : '') + '</div>';
+      '<div class="counts">' + KHO.o.slice(0, 9).concat(['Trang sức']).filter(function (g) { return dem[g]; }).map(function (g) { return '<button type="button" data-loco="' + esc(g) + '">' + esc(g) + '<b class="num">' + fmt(dem[g]) + '</b></button>'; }).join('') + (soHon ? '<button type="button" data-loco="hon">Hồn đom đóm<b class="num">' + fmt(soHon) + '</b></button>' : '') + oKhung + '</div>';
   }
   function locThe() {
     var q = khongDau(TD.q), pc = TD.pc === '' ? -1 : +TD.pc, ds = [];
@@ -5397,7 +5397,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   $('tdInfo').addEventListener('click', function (e) {
     var b = e.target.closest('[data-loco]'); if (!b) return;
     var g = b.dataset.loco; TD.page = 0; TD.bo = -1;
-    if (g === 'hon') TD.che = 'hon'; else { TD.che = 'mon'; TD.o = g; $('fO').value = g; }
+    if (g === 'hon' || g === 'khung') TD.che = g; else { TD.che = 'mon'; TD.o = g; $('fO').value = g; }
     veThe(); $('tdTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('fChe').addEventListener('click', function (e) {
@@ -5458,7 +5458,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     }).join('') : '<div class="empty" style="grid-column:1/-1"><b>Không có hồn nào khớp</b>Bạn thử gõ tên khác nhé.</div>';
     $('pInfo').textContent = ''; $('pPrev').disabled = $('pNext').disabled = true;
   }
-  /* Khung avatar (khung.json: mã, tên, cách nhận, có ảnh kh/<mã>.webp): file tủ đồ không có khung nên người chơi tự bấm thêm, lưu riêng ở LS 'khung', không tính vào số món (bà duyệt 26/12/2026) */
+  /* Khung avatar (khung.json: mã, tên, cách nhận, có ảnh kh/<mã>.webp): file tủ đồ không có khung nên người chơi tự bấm thêm, lưu riêng ở LS 'khung', không tính vào số món (bà duyệt 26/12/2026).
+     Giao diện và cách bấm đồng bộ với món đồ: sửa bên món thì sửa cả bên này (quy tắc "Sửa đồng bộ" trong CLAUDE.md) */
   var KHUNG_AV = null, khungTai = false;
   function veDsKhung() {
     $('tdCards').className = 'dongds';
@@ -5468,15 +5469,32 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         .catch(function () { khungTai = false; if (TD.che === 'khung') $('tdCards').innerHTML = '<div class="empty"><b>Chưa tải được khung avatar</b>Bạn kiểm tra mạng rồi bấm lại tab Khung nhé.</div>'; });
       return;
     }
-    var q = khongDau(TD.q), co = LS.get('khung', []), tu = KHUNG_AV.filter(function (k) { return TD.kho || co.indexOf(k[0]) >= 0; });
-    var ds = tu.filter(function (k) { return !q || khongDau(k[1] + ' ' + k[2]).indexOf(q) >= 0; });
-    $('fCount').textContent = ds.length + ' khung' + (TD.kho ? ' · bấm + để thêm vào tủ đồ của bạn' : ' đang có · bấm ✓ để bỏ khỏi tủ');
-    $('tdCards').innerHTML = ds.map(function (k) {
-      var c = co.indexOf(k[0]) >= 0;
-      return '<div class="dong kh' + (c ? ' co' : '') + '"><span class="dhinh">' + (k[3] ? '<img loading="lazy" decoding="async" alt="" src="kh/' + k[0] + '.webp">' : 'Chưa có ảnh') + '</span>' +
-        '<button type="button" class="dmain" data-khung="' + k[0] + '" aria-pressed="' + c + '" aria-label="' + (c ? 'Bỏ khung ' : 'Thêm khung ') + esc(k[1]) + (c ? ' khỏi tủ' : ' vào tủ') + '"><span class="dten"><b>' + esc(k[1]) + '</b><small>Cách nhận: ' + esc(k[2]) + '</small></span><span class="dtich" aria-hidden="true">' + (c ? '✓' : '+') + '</span></button></div>';
-    }).join('') || '<div class="empty"><b>' + (tu.length ? 'Không có khung nào khớp</b>Bạn thử gõ tên khác nhé.' : 'Bạn chưa thêm khung nào</b>Qua Kho đồ, tab Khung rồi bấm + ở khung bạn có.') + '</div>';
+    var q = khongDau(TD.q), co = LS.get('khung', []), tu = KHUNG_AV.filter(function (k) { return TD.kho || co.indexOf(k[0]) >= 0; }), dong = DT_NHO.matches;
+    var ds = tu.filter(function (k) { return (!q || khongDau(k[1] + ' ' + k[2]).indexOf(q) >= 0) && (!TD.kho || TD.own === 'all' || (TD.own === 'own') === (co.indexOf(k[0]) >= 0)); });
+    $('tdCards').className = dong ? 'dongds' : 'cards'; $('fOwn').options[1].text = 'Đã có'; $('fOwn').options[2].text = 'Chưa có';
+    $('fCount').textContent = ds.length + ' khung' + (TD.kho ? '' : ' trong tủ');
+    $('tdCards').innerHTML = ds.map(function (k) { /* cùng kiểu thẻ (máy tính) và dòng (điện thoại) với món đồ: xem theMon, dongMon */
+      var c = co.indexOf(k[0]) >= 0, anh = '<img loading="lazy" decoding="async" alt="" src="kh/' + k[0] + '.webp">', xem = k[3] ? ' data-khungxem="' + k[0] + '"' : ' style="cursor:default"';
+      return dong ? '<div class="dong kh' + (c ? ' co' : '') + '"><span class="dhinh"' + xem + '>' + (k[3] ? anh : '') + '</span>' +
+        '<button type="button" class="dmain" data-khung="' + k[0] + '" aria-pressed="' + c + '" aria-label="' + (c ? 'Bỏ ' : 'Lưu ') + esc(k[1]) + (c ? ' khỏi tủ' : ' vào tủ') + '"><span class="dten"><b>' + esc(k[1]) + '</b><small>' + esc(k[2]) + '</small></span><span class="dtich" aria-hidden="true">' + (c ? '✓' : '+') + '</span></button></div>'
+        : '<article class="icard kh' + (c ? ' has' : '') + '"><div class="bigpic lon"' + xem + '>' + (k[3] ? anh : '') + '<span class="slotlbl">Khung</span></div><div class="body">' + chiTietKhung(k) + '</div></article>';
+    }).join('') || '<div class="empty"><b>' + (tu.length ? 'Không có khung nào khớp</b>Bạn thử bỏ bớt bộ lọc nhé.' : 'Bạn chưa thêm khung nào</b>Qua Kho đồ, tab Khung rồi bấm + ở khung bạn có.') + '</div>';
     luuTD();
+  }
+  function chiTietKhung(k) {
+    var c = LS.get('khung', []).indexOf(k[0]) >= 0;
+    return '<div class="nm">' + esc(k[1]) + '</div><div class="cachnhan">Cách nhận: <b>' + esc(k[2]) + '</b></div>' + (TD.kho ? '<button type="button" class="own" data-khung="' + k[0] + '" aria-pressed="' + c + '">' + (c ? '✓ Đã có trong tủ' : '+ Thêm vào tủ') + '</button>' : '');
+  }
+  function bamKhung(ma) {
+    var co = LS.get('khung', []), i = co.indexOf(ma); if (i < 0) { co.push(ma); track('bam', 'them-vao-tu', null); } else co.splice(i, 1);
+    LS.set('khung', co); veTuInfo(); veDsKhung(); var b = $('tdCards').querySelector('[data-khung="' + ma + '"]'); if (b) b.focus();
+  }
+  function xemKhung(ma) {
+    var k = KHUNG_AV.filter(function (x) { return x[0] === ma; })[0], d = document.createElement('div'); d.className = 'anhto'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', k[1]);
+    d.innerHTML = '<figure><button type="button" class="anhdong" aria-label="Đóng">✕</button><div class="anhkhung icon"><img alt="' + esc(k[1]) + '" src="kh/' + ma + '.webp"></div><figcaption class="icard">' + chiTietKhung(k) + '</figcaption></figure>';
+    var dong = function () { d.remove(); document.removeEventListener('keydown', phim); }, phim = function (e) { if (e.key === 'Escape') dong(); };
+    d.addEventListener('click', function (e) { var b = e.target.closest('[data-khung]'); if (b) { bamKhung(ma); dong(); } else if (e.target === d || e.target.closest('.anhdong')) dong(); });
+    document.addEventListener('keydown', phim); document.body.appendChild(d); d.querySelector('.anhdong').focus();
   }
   function honCap(h) { return h.chu.split('').map(function (c, k) { return [c, k]; }).filter(function (x) { return x[0] !== '.'; }).sort(function (a, b) { return 'ZXSABC'.indexOf(a[0]) - 'ZXSABC'.indexOf(b[0]); }); }
   function xemHon(ma) {
@@ -5626,8 +5644,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   $('pNext').addEventListener('click', function () { TD.page++; veThe(); window.scrollTo(0, $('tdCards').getBoundingClientRect().top + window.scrollY - 120); });
   $('tdCards').addEventListener('click', function (e) {
     var tg = e.target.closest('[data-tag]'); if (tg) { chonTag(tg.dataset.tag); window.scrollTo(0, $('fCount').getBoundingClientRect().top + window.scrollY - 120); return; }
-    var kh = e.target.closest('[data-khung]');
-    if (kh) { var kc = LS.get('khung', []), ki = kc.indexOf(kh.dataset.khung); if (ki < 0) kc.push(kh.dataset.khung); else kc.splice(ki, 1); LS.set('khung', kc); veDsKhung(); kh = this.querySelector('[data-khung="' + kh.dataset.khung + '"]'); if (kh) kh.focus(); return; }
+    var kh = e.target.closest('[data-khung]'); if (kh) { bamKhung(kh.dataset.khung); return; }
+    var kx = e.target.closest('[data-khungxem]'); if (kx) { xemKhung(kx.dataset.khungxem); return; }
     var hx = e.target.closest('[data-honxem]'); if (hx) { xemHon(+hx.dataset.honxem); return; }
     var b = e.target.closest('[data-co]'); if (b) { bamTu(b); return; }
     var cb = e.target.closest('[data-cabo]'); if (cb) { themCaBo(+cb.dataset.cabo); return; }
@@ -5675,11 +5693,11 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (e.target.id === 'tdThoi') { veTuInfo(); return; }
     if (e.target.id === 'tdCapNhat') { this.parentNode.classList.toggle('mo'); veTuInfo(); $('tdCapNhat').focus(); return; }
     if (e.target.id === 'tdXoa') { /* hỏi lại trước khi xóa (người chơi góp ý: bấm nhầm mất cả tủ) */
-      e.target.parentNode.innerHTML = '<span class="small"><b>Bạn chắc chắn muốn xóa ' + fmt(TU ? TU.size : 0) + ' món trong tủ?</b> Xóa rồi không lấy lại được' + (ST.ma ? ', tủ trong sổ ' + esc(ST.ma) + ' cũng mất' : '') + '.</span><button type="button" class="btn" id="tdThoi">Giữ lại</button><button type="button" class="btn ghost danger" id="tdXoa2">Xóa tủ đồ</button>';
+      e.target.parentNode.innerHTML = '<span class="small"><b>Bạn chắc chắn muốn xóa ' + fmt(TU ? TU.size : 0) + ' món' + (LS.get('khung', []).length ? ' và ' + LS.get('khung', []).length + ' khung' : '') + ' trong tủ?</b> Xóa rồi không lấy lại được' + (ST.ma ? ', tủ trong sổ ' + esc(ST.ma) + ' cũng mất' : '') + '.</span><button type="button" class="btn" id="tdThoi">Giữ lại</button><button type="button" class="btn ghost danger" id="tdXoa2">Xóa tủ đồ</button>';
       $('tdThoi').focus(); return;
     }
     if (e.target.id !== 'tdXoa2') return;
-    datTu([], true); veChip(); veTuInfo(); veThe(); toast('Đã xóa tủ đồ khỏi máy này');
+    datTu([], true); LS.set('khung', []); veChip(); veTuInfo(); veThe(); toast('Đã xóa tủ đồ khỏi máy này');
   });
   function docFile(f) {
     if (!f) return;
