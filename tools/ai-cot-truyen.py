@@ -10,7 +10,7 @@ D = json.load(open('du-lieu.json', encoding='utf8')); M = {m[0]: m for m in D['m
 TAG = json.load(open('tag-mon.json', encoding='utf8'))['tag']; NHAN = json.load(open('cot-truyen.json', encoding='utf8'))['nhan']
 TEN_TAG = dict(zip('运动系 泳装 哥特风 欧式古典 洛丽塔 中式古典 女仆装 航海风 中式现代 沐浴 和风 中性风 侠客联盟 动物系 冬装 婚纱 波西米亚 民国服饰 轻熟风 乐队风 森女系列 防晒 童话系 晚礼服 睡衣 居家服 旗袍 军装 未来系 英伦 民族风 医务使者 潮酷风 舞者 学院系'.split(),
     'Spo Swi Got Eur Lol Chi Mai Sai Mod Sho Kim Uni Swo Ani Win Wed Boh Rep Chic Mus Vin Sun Fai Eve Paj Hom Che Arm Fut Bri Tra Par Str Dan Pre'.split()))
-# Tag không có ở trên (雨季装备 兔女郎 围裙 碎花 异域风 女神系 大小姐): không trùng tag nào bà đã nhập (so danh sách món 26/12/2026) → chỉ giữ số điểm, không tự đặt tên
+# Chỉ dùng tag bà đã nhập; 7 nhãn khác của nguồn (雨季装备 兔女郎 围裙 碎花 异域风 女神系 大小姐) không có trong game nên bỏ (bà chốt 26/12/2026)
 TEN_O = {'连衣裙': 'Đầm', '上装': 'Áo', '下装': 'Quần', '发型': 'Tóc', '鞋子': 'Giày', '外套': 'Áo khoác', '饰品-头饰·发饰': 'Phụ kiện tóc', '饰品-手持·左': 'Tay trái', '饰品-手持·右': 'Tay phải',
          '饰品-手持·双': 'Hai tay', '袜子-袜子': 'Vớ', '袜子-袜套': 'Phụ kiện chân', '饰品-头饰·发卡': 'Kẹp tóc', '饰品-耳饰': 'Hoa tai', '饰品-腰饰': 'Dây lưng', '饰品-头饰·头纱': 'Khăn trùm đầu'}
 THEM = {'II-15-6': [12924]}  # Ban Mai Đô Thị: món game bắt chế ở chính ải này, nguồn ghi sót
@@ -31,7 +31,7 @@ for k, v in L.items():
     a = {'ma': f'{q}-{ch}-{so}'.replace('支', '.'), 'so': ten, 'w': w}
     for he, g in CB.get(k, []):
         d = round(float(he) * sum(map(abs, v)) * 15, -1)
-        a.setdefault('tag', []).append([TEN_TAG[g], int(d)]) if g in TEN_TAG else a.setdefault('tagLa', []).append(int(d))
+        if g in TEN_TAG: a.setdefault('tag', []).append([TEN_TAG[g], int(d)])
     x = F.get(k, '')
     cam = sorted({int(i) for i in re.findall(r'"(\d+)"\s*:\s*"F"', x) if int(i) in M}); ty = re.search(r'"?type"?\s*:\s*\[([^\]]*)', x)
     if ty:
@@ -46,4 +46,4 @@ for k, v in L.items():
 chuong = {}
 for a in ra: c = a['ma'].rsplit('-', 1)[0] if not re.search(r'-\d+-\d+-\d$', a['ma']) else '-'.join(a['ma'].split('-')[:2]); chuong.setdefault(c, NHAN.get(c) or 'Q.%s Chặng %s' % tuple(c.split('-')))
 json.dump({'nguon': 'Trọng số, tag và danh sách điểm F: 奇迹暖暖傲娇攻略组 (bản Trung); tên chặng theo bản Việt.', 'chuong': chuong, 'ai': ra}, open('ai-cot-truyen.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
-print(len(ra), 'ải,', len(chuong), 'chặng; có tag', sum('tag' in a or 'tagLa' in a for a in ra), '; có F', sum('f' in a for a in ra), '; bắt buộc', sum('chi' in a for a in ra), dict(bo), '; món được mặc mà web chưa có:', len(THIEU), sorted(THIEU))
+print(len(ra), 'ải,', len(chuong), 'chặng; có tag', sum('tag' in a for a in ra), '; có F', sum('f' in a for a in ra), '; bắt buộc', sum('chi' in a for a in ra), dict(bo), '; món được mặc mà web chưa có:', len(THIEU), sorted(THIEU))

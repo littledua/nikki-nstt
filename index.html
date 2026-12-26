@@ -4860,8 +4860,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function veF(a) {
     var ds = function (ids) { return ids.map(function (i) { return esc(KHO.mon[i].ten) + (TU && TU.has(i) ? ' <span class="co">✓ có</span>' : ''); }); };
     var khung = function (dau, ids) { var t = ds(ids); return '<div class="ctf"><b>' + dau + '</b>' + (t.length > 8 ? '<details><summary>' + t.slice(0, 6).join(', ') + '… <u>xem hết</u></summary>' + t.slice(6).join(', ') + '</details>' : t.join(', ')) + '</div>'; };
-    return (a.tagLa ? '<p class="small" style="margin:8px 0 0">⚠ Ải này còn tag web chưa có (+' + a.tagLa.map(fmt).join(', +') + ') nên điểm có thể chưa đủ.</p>' : '') +
-      (a.chi ? khung('👗 ' + a.chi.o.join(', ') + ': chỉ ' + (a.chi.mon.length + (a.chi.thieu || 0)) + ' món được mặc, món khác bị F', a.chi.mon) + (a.chi.thieu ? '<p class="small" style="margin:8px 0 0">⚠ Web chưa có ' + (a.chi.mon.length ? a.chi.thieu + ' món trong số đó' : 'món nào trong số đó') + ', bạn mặc món game yêu cầu ở phần này nhé.</p>' : '') : '') +
+    return (a.chi ? khung('👗 ' + a.chi.o.join(', ') + ': chỉ ' + (a.chi.mon.length + (a.chi.thieu || 0)) + ' món được mặc, món khác bị F', a.chi.mon) + (a.chi.thieu ? '<p class="small" style="margin:8px 0 0">⚠ Web chưa có ' + (a.chi.mon.length ? a.chi.thieu + ' món trong số đó' : 'món nào trong số đó') + ', bạn mặc món game yêu cầu ở phần này nhé.</p>' : '') : '') +
       (a.f ? khung('🚫 ' + a.f.length + ' món bị điểm F ở ải này', a.f) : '') +
       '<p class="small muted" style="margin:8px 0 0">' + (a.chi || a.f ? 'Web đã bỏ món bị F khỏi gợi ý. ' : '') + 'Danh sách món F theo bản Trung, có thể còn thiếu món mới.</p>';
   }
