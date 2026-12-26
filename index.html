@@ -1910,6 +1910,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var muc = DM_NHOM[noi.replace('Tủ đồ › ', '')], so = /\(số (\d+)\)\s*$/.exec(ten), q = khongDau(ten.replace(/\(số \d+\)\s*$/, ''));
     if (!q || /^so \d+$/.test(q)) return 0;
     var ds = Object.keys(KHO.mon).filter(function (k) { var m = KHO.mon[k]; return khongDau(m.ten) === q && (muc ? muc.indexOf(Math.floor(k / 10000)) >= 0 || m.o === ({ 'Khoác': 'Áo khoác', 'Vớ': 'Phụ kiện chân' }[noi.slice(8)] || noi.slice(8)) : noi === 'Phối đồ' || m.o === noi) && (!so || k % 1000 === so[1] % 1000); });
+    if (!so && (noi === 'Phối đồ' || noi === 'Hồn đom đóm')) (HON || []).forEach(function (h) { if (khongDau(h.ten) === q) ds.push(h.ma); }); /* màn Phối đồ có cả hồn */
     return ds.length === 1 ? +ds[0] : 0;
   }
   setTimeout(function () {
