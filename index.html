@@ -1058,6 +1058,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
 /* ---------- Ải cốt truyện: món bắt buộc ---------- */
 .ctgroup { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; background: var(--surface); }
+.ctf { background: var(--tag2); color: var(--tag2-ink); border-radius: 12px; padding: 10px 14px; margin-top: 12px; font-size: .88rem; } .ctf > b { display: block; } .ctke { border: 0; border-top: 1px dashed var(--line); margin: 20px 0; } .ctf summary { cursor: pointer; }
 .ctgroup h3 { margin: 0 0 8px; font-family: var(--f-display); font-size: 1rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ctgroup h3 .tagai { font-size: .78rem; padding: 2px 10px; border-radius: 999px; background: var(--tag2); color: var(--tag2-ink); }
 .ctitem { border-top: 1px dashed var(--line); padding: 8px 0 4px; }
@@ -1519,7 +1520,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         <select id="pdLoai" aria-label="Loại ải">
           <option value="khu-thi-dau">Khu Thi Đấu</option>
           <option value="ai-hoi">Ải hội</option>
-          <option value="cot-truyen">Ải cốt truyện: món bắt buộc chế</option>
+          <option value="cot-truyen">Ải cốt truyện</option>
         </select>
         <div id="pdHoi" hidden></div>
         <div id="pdKtd">
@@ -1531,7 +1532,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         <div id="pdCt" hidden>
         <p class="lbl" style="margin-top:14px">Chặng</p>
         <select id="ctList" aria-label="Chặng" style="width:100%"></select>
-        <p class="soon-note">Chọn chặng ở ô trên. Bấm từng món để xem cách chế.</p>
+        <div id="ctAi"></div>
         </div>
         <div class="ward-mini" id="pdWard" style="margin-top:12px"></div>
       </div>
@@ -1646,6 +1647,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         <li><b>Luật trừ điểm trang sức:</b> theo Love Nikki Wiki, trang <a href="https://lovenikki.fandom.com/wiki/Styling_Battle" target="_blank" rel="noopener">Styling Battle</a> (CC BY-SA 3.0).</li>
         <li><b>Trọng số chủ đề Khu Thi Đấu:</b> chép từ thông tin công khai trong game.</li>
         <li><b>Phong cách, tag ải hội và món theo tag:</b> theo Love Nikki Wiki, trang <a href="https://lovenikki.fandom.com/wiki/Commissions" target="_blank" rel="noopener">Commissions</a> và các trang tag (CC BY-SA 3.0); tên tag theo server Việt Nam ghi trên wiki. File <code>ai-hoi.json</code> chia sẻ theo CC BY-SA 3.0.</li>
+        <li><b>Trọng số, tag và danh sách điểm F của ải cốt truyện:</b> <a href="https://github.com/aojiaogongluezu/nikkiup2u3" target="_blank" rel="noopener">奇迹暖暖傲娇攻略组</a> (Tổ công lược Ngạo Kiều).</li>
         <li><b>Ải bắt buộc và công thức chế:</b> theo Love Nikki Wiki, trang <a href="https://lovenikki.fandom.com/wiki/Target_Suits" target="_blank" rel="noopener">Target Suits</a> và trang từng món (CC BY-SA 3.0), đã đổi sang tên Việt.</li>
         <li><b>Lịch sự kiện, ảnh banner, cách chơi và tổn thất (chi phí):</b> lấy tham khảo từ các page <b>Ngôi Sao Thời Trang VNG</b>, <b>My Miracle Nikki</b> và <b>Kỳ Tích Noãn Noãn</b>. Phần "Dự đoán theo bản Trung" dựa theo thông tin từ page <b>Kỳ Tích Noãn Noãn</b>, nên tên, giá và ngày khi về bản Việt có thể chênh một chút.</li>
         <li><b>Hình món đồ:</b> icon từ <a href="https://wiki.biligame.com/qjnn/" target="_blank" rel="noopener">奇迹暖暖 BWIKI</a> (bilibili); ảnh lớn trong Kho đồ từ <a href="https://lovenikki.fandom.com" target="_blank" rel="noopener">Love Nikki Wiki</a>; một số hình chụp từ game. Hình ảnh trang phục thuộc bản quyền nhà phát hành game.</li>
@@ -4311,7 +4313,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   var ST_TEN = { 'huong-dan': 'Hướng dẫn lấy file tủ đồ', 'chao': 'Trang chủ', 'chat': 'Phòng chat', 'su-kien/sap': 'Sự kiện · Sắp ra mắt', 'su-kien/dang-mo': 'Sự kiện · Đang mở', 'su-kien/lich-su': 'Sự kiện · Lịch sử', 'su-kien/tich-kc': 'Sự kiện · Tích KC',
     'phoi-do/khu-thi-dau': 'Phối đồ · Khu Thi Đấu', 'phoi-do/cot-truyen': 'Phối đồ · Ải cốt truyện', 'phoi-do/ai-hoi': 'Phối đồ · Ải hội', 'phoi-do/bien-sao': 'Phối đồ · Biển Sao', 'tu-do': 'Tủ đồ', 'kho-do': 'Kho đồ', 'bo-da-luu': 'Đã lưu', 'nguon': 'Nguồn',
     'su-kien': 'Sự kiện (trước khi tách tab)', 'phoi-do': 'Phối đồ (trước khi tách loại)' };
-  var ST_BAM = { 'chi-tiet-sap': 'Xem chi tiết sắp ra mắt', 'chi-tiet-su-kien': 'Xem chi tiết sự kiện', 'ai-hoi': 'Chọn ải hội', 'de-danh': 'Để dành KC', 'them-ca-bo': '+ Thêm cả bộ', 'them-vao-tu': '+ Thêm từng món', 'luu-bo': 'Lưu bộ phối', 'nhap-tu': 'Nhập tủ đồ', 'gop-y': 'Gửi góp ý', 'so-tao': 'Tạo sổ', 'so-dang-nhap': 'Đăng nhập sổ', 'chat-gui': 'Gửi tin chat', 'loc-tag': 'Lọc bộ theo tag', 'dam-ao-quan': 'Đổi Đầm / Áo + Quần' };
+  var ST_BAM = { 'chi-tiet-sap': 'Xem chi tiết sắp ra mắt', 'chi-tiet-su-kien': 'Xem chi tiết sự kiện', 'ai-hoi': 'Chọn ải hội', 'ai-cot-truyen': 'Chọn ải cốt truyện', 'de-danh': 'Để dành KC', 'them-ca-bo': '+ Thêm cả bộ', 'them-vao-tu': '+ Thêm từng món', 'luu-bo': 'Lưu bộ phối', 'nhap-tu': 'Nhập tủ đồ', 'gop-y': 'Gửi góp ý', 'so-tao': 'Tạo sổ', 'so-dang-nhap': 'Đăng nhập sổ', 'chat-gui': 'Gửi tin chat', 'loc-tag': 'Lọc bộ theo tag', 'dam-ao-quan': 'Đổi Đầm / Áo + Quần' };
   var ST_NGUON = { facebook: 'Facebook', google: 'Google', zalo: 'Zalo', 'truc-tiep': 'Gõ link / lưu sẵn', khac: 'Trang khác' };
   var ST_TB = { dt: 'Điện thoại', mt: 'Máy tính' };
   function adLoadSt() {
@@ -4567,7 +4569,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
 
   /* ================= DỮ LIỆU ĐỒ (du-lieu.json + tinh-diem.js) ================= */
   /* Số bản dữ liệu: đổi mỗi lần cập nhật du-lieu.json / cot-truyen.json để trình duyệt không dùng bản cũ trong bộ nhớ đệm */
-  var BAN = '20261225zk';
+  var BAN = '20261225zl';
   var KHO = null, TU = null, choDuLieu = [], dangTai = false;
   function moDuLieu(xong) {
     if (KHO) { xong(); return; }
@@ -4639,11 +4641,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     }
     $('pdKtd').hidden = ct || hoi; $('pdCt').hidden = !ct; $('pdHoi').hidden = !hoi;
     $('pdGrid').classList.add('rong');
-    if (ct) { veCotTruyen(); return; }
-    if (hoi && !HOI) { $('pdKq').innerHTML = '<p class="muted">Đang tải dữ liệu ải hội…</p>'; moHoi(vePhoi); return; }
-    if (hoi) veHoiChon(); else veDsChuDe();
+    if (ct && (!CT || !CTA)) { $('pdKq').innerHTML = '<p class="muted">Đang tải dữ liệu ải…</p>'; moCt(vePhoi); return; }
+    if (ct) { veCtChon(); if (!KHO || !aiCt()) { $('pdKq').innerHTML = veCotTruyen(); return; } }
+    if ((hoi || ct) && !HOI) { $('pdKq').innerHTML = '<p class="muted">Đang tải dữ liệu ' + (hoi ? 'ải hội' : 'tag') + '…</p>'; moHoi(vePhoi); return; }
+    if (hoi) veHoiChon(); else if (ct) $('ctAi').innerHTML += veAiCho(aiCt()) + veF(aiCt()); else veDsChuDe();
     if (!HON) { /* hồn dùng cho cả Khu Thi Đấu và Ải hội (kiểm ải 1-1: Kho báu chân thành tính 2.402, game 2.403) */ $('pdKq').innerHTML = '<p class="muted">Đang tải dữ liệu hồn…</p>'; moHon(vePhoi); return; }
-    if (!hoi && !TAG_RAW && (chuDe().tag || []).length) { $('pdKq').innerHTML = '<p class="muted">Đang tải tag món…</p>'; moTagRaw(vePhoi); return; }
+    if (!hoi && !ct && !TAG_RAW && (chuDe().tag || []).length) { $('pdKq').innerHTML = '<p class="muted">Đang tải tag món…</p>'; moTagRaw(vePhoi); return; }
     var c = chuDeHienTai();
     $('pdKtdGhi').textContent = c.goiY ? '💬 ' + c.goiY : 'Ải hội: chọn ở ô Loại ải phía trên.';
     $('pdW').innerHTML = c.uocTinh && !hoi ? '<div class="aipc" style="margin-top:12px">' + c.w.map(function (x, k) { return x ? '<span class="pctag pc' + k + '">' + esc(KHO.pc[k]) + '</span>' : ''; }).join('') + '</div>' : '<div class="wbars">' + c.w.map(function (x, k) { return x ? [x, k] : null; }).filter(Boolean)
@@ -4652,7 +4655,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       }).join('') + '</div>' + (!hoi && c.tag.length ? '<p class="small" style="margin:8px 0 0">🏷 Tag đặc biệt: <b>' + c.tag.map(esc).join(', ') + '</b> <span class="muted">(món có tag được cộng 5.000 × hệ số ô: tóc +5.000, đầm +20.000, phụ kiện +2.000; đã tính trong điểm)</span></p>' : '');
     var dungTu = !!TU && PD.nguon !== 'full';
     $('pdWard').innerHTML = TU ? '' : '<span class="muted small">Chưa nhập tủ đồ nên đang phối từ toàn bộ đồ. <a href="#tu-do">Nhập tủ đồ</a> để chỉ gợi ý món bạn có.</span>';
-    var r = TinhDiem.phoiBo(KHO, c.w, dungTu ? Array.from(TU) : null, { itTrangSuc: PD.itTs, damQuan: PD.dq || '' });
+    var het = c.duoc ? Object.keys(KHO.mon).filter(c.duoc) : null; /* ải cốt truyện: bỏ món bị F khỏi gợi ý */
+    var r = TinhDiem.phoiBo(KHO, c.w, dungTu ? (c.duoc ? Array.from(TU).filter(c.duoc) : Array.from(TU)) : het, { itTrangSuc: PD.itTs, damQuan: PD.dq || '' });
     var bo = {};
     Object.keys(r.bo).forEach(function (o) { bo[o] = r.bo[o].mon; });
     var laDam = r.damQuan.chon === 'dam';
@@ -4672,7 +4676,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var honDung = xhHon.length ? (xhHon.filter(function (x) { return x.hon.ma === PD.honChon; })[0] || xhHon[0]) : null;
     if (honDung) t = { tong: t.tong + honDung.diem, tag: t.tag, soTrangSuc: t.soTrangSuc, heSoTrangSuc: t.heSoTrangSuc };
     /* hạng #n: thứ hạng món trong toàn bộ đồ của game (như trang mẫu bà gửi), không phải trong tủ */
-    var xhToan = dungTu ? TinhDiem.phoiBo(KHO, c.w, null, { itTrangSuc: PD.itTs }).xepHang : r.xepHang;
+    var xhToan = dungTu ? TinhDiem.phoiBo(KHO, c.w, het, { itTrangSuc: PD.itTs }).xepHang : r.xepHang;
     PD.kq = { c: c, r: r, bo: bo, t: t, xhToan: xhToan, xhHon: xhHon, hon: honDung };
     var chinh = KHO.o.filter(function (o) { return bo[o] && !bo[o].trangSuc; }), ts = KHO.o.filter(function (o) { return bo[o] && bo[o].trangSuc; });
     var doi = Object.keys(PD.ov).length + (PD.honChon ? 1 : 0);
@@ -4681,6 +4685,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       '<div class="score"><div><div class="lbl">Điểm gốc (' + (dungTu ? 'tủ đồ của bạn' : 'toàn bộ đồ') + ')</div><div class="total num">' + fmt(t.tong) + '</div></div>' +
       '<div class="sub">' + esc(c.loai === 'Ải hội' ? c.ten : c.ten + ' · ' + c.loai) + '<br>Đồ chính <b class="num">' + fmt(dChinh) + '</b>' + (ts.length ? ' + Trang sức <b class="num">' + fmt(dTs) + '</b>' + (t.soTrangSuc > 3 ? ' × ' + String(t.heSoTrangSuc).replace('.', ',') : '') + ' · ' + t.soTrangSuc + ' trang sức' : '') + (t.tag ? '<br>Trong đó từ tag: <b class="num">+' + fmt(t.tag) + '</b>' : '') + '</div></div>' +
       (c.uocTinh && !hoi ? '<p class="basenote">Mới biết thuộc tính chính từ câu gợi ý của game, chưa rõ hệ số từng thuộc tính nên điểm và bộ gợi ý là ước tính.</p>' : c.uocTinh ? '<p class="basenote">Ải hội chưa rõ trọng số từng phong cách nên tạm tính 5 phong cách nặng như nhau' + (c.tag && c.tag.length ? '; món có tag <b>' + c.tag.map(esc).join(', ') + '</b> (🏷) được cộng thêm điểm ước tính' : '') + '.</p>' : '') +
+      (ct && !bo['Đầm'] && !(bo['Áo'] && bo['Quần']) ? '<p class="basenote">' + (dungTu ? 'Tủ của bạn' : 'Web') + ' chưa có Đầm hoặc đủ Áo + Quần dùng được ở ải này nên điểm trên chưa tính phần đó. Xem món được mặc ở khung 👗 phía trên.</p>' : '') +
       /* Đầm hay Áo + Quần: web chọn bên điểm cao (✓ gợi ý), người chơi bấm để đổi (người chơi xin 30/11/2026) */
       '<div class="dqchon" role="group" aria-label="Đầm hay Áo và Quần">' + [['dam', 'Đầm'], ['aoquan', 'Áo + Quần']].map(function (x) {
         return '<button type="button" data-dq="' + x[0] + '" aria-pressed="' + (r.damQuan.chon === x[0]) + '">' + x[1] + ' <span class="num">' + fmt(r.damQuan[x[0]]) + '</span>' + (r.damQuan.tot === x[0] ? ' <small>gợi ý</small>' : '') + '</button>';
@@ -4688,7 +4693,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       '<div class="pacts">' +
       (doi || PD.dq ? '<button type="button" class="btn ghost" id="pdReset">Về bộ gợi ý</button>' : '') +
       '<button type="button" class="btn primary" id="pdLuu">♡ Lưu bộ này</button></div>';
-    $('pdKq').innerHTML = html;
+    $('pdKq').innerHTML = html + (ct ? '<hr class="ctke">' + veCotTruyen() : '');
   }
   var HON = null, honTai = false;
   function moHon(xong) {
@@ -4771,12 +4776,13 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function aiHoi() { return (HOI || []).filter(function (a) { return a.ma === PD.hoiAi; })[0] || (HOI || [])[0]; }
   /* chủ đề đang phối: Khu Thi Đấu / ải hội → { ten, w, loai, tag } */
   function chuDeHienTai() {
-    if (PD.loai === 'ai-hoi') {
-      var a = aiHoi(); if (!a) return null;
+    if (PD.loai === 'ai-hoi' || PD.loai === 'cot-truyen') {
+      var laCt = PD.loai === 'cot-truyen', a = laCt ? aiCt() : aiHoi(); if (!a) return null;
       /* trọng số + tag theo bản VN (bà gửi 02/12/2026): món có tag được cộng (điểm tag ÷ 2) × hệ số ô, đo khớp 140 ải */
       var w = a.w ? a.w.slice() : wTuPc(a.pc || []), tm = {}; w.tagDiem = 1;
       (a.tag || []).forEach(function (t) { var ma = t[0] || t, v = t[1] || TAG_DIEM * 2; ((HOI_TAG[ma] || {}).mon || []).forEach(function (m) { tm[m] = (tm[m] || 0) + v / 2; }); });
       w.tagMon = tm;
+      if (laCt) return { ten: 'Q.' + a.ma.charAt(0) + ' Ải ' + a.so, ma: a.ma, w: w, loai: 'Ải cốt truyện', tag: [], tagMon: tm, duoc: function (ma) { return !laF(a, +ma); } };
       return { ten: 'Ải hội ' + a.ma + (a.ten ? ' · ' + a.ten : ''), w: w, loai: 'Ải hội', tag: (a.tag || []).map(function (t) { return tagTen(t[0] || t) + (t[1] ? ' +' + fmt(t[1]) : ''); }), tagMon: tm, uocTinh: !a.w };
     }
     var c = chuDe();
@@ -4796,6 +4802,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     fetch('tag-mon.json?v=' + BAN).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { TAG_RAW = j.tag || {}; tagRawTai = false; xong(); })
       .catch(function () { tagRawTai = false; TAG_RAW = {}; xong(); });
   }
+  function veAiCho(a) { /* thanh trọng số + tag, dùng chung Ải hội và Ải cốt truyện */
+    return (a.w ? '<div class="wbars">' + a.w.map(function (x, k) { return x ? [x, k] : null; }).filter(Boolean).sort(function (p, q) { return q[0] - p[0]; }).map(function (p) {
+          return '<div class="wbar pc' + p[1] + '"><span>' + esc(KHO.pc[p[1]]) + '</span><span class="tr"><i style="width:' + Math.round(p[0] / Math.max.apply(null, a.w) * 100) + '%"></i></span><b>×' + p[0] + '</b></div>'; }).join('') + '</div>'
+          : '<div class="aipc">' + (a.pc || []).map(function (k) { return '<span class="pctag pc' + k + '">' + esc(KHO.pc[k]) + '</span>'; }).join('') + '</div>') +
+        ((a.tag || []).length ? '<p class="small" style="margin:8px 0 0">🏷 Tag: <b>' + a.tag.map(function (t) { return esc(tagTen(t[0] || t)) + (t[1] ? ' +' + fmt(t[1]) : ''); }).join(', ') + '</b> <span class="muted">(đã cộng điểm cho món có tag)</span></p>' : '');
+  }
   function veHoiChon() {
     var ds = (HOI || []).filter(function (a) { return +a.ma.split('-')[0] === +PD.hoiCh; }), a = aiHoi();
     var soCh = (HOI || []).reduce(function (n, x) { return Math.max(n, +x.ma.split('-')[0]); }, 1);
@@ -4804,17 +4816,14 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     $('pdHoi').innerHTML = '<div class="hoichon" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;margin-top:14px"><div><p class="lbl" style="margin:0 0 6px">Chặng</p><select id="hoiCh" aria-label="Chặng ải hội" style="width:auto;min-width:120px">' + ch + '</select></div>' +
       '<div class="hoiai"><p class="lbl" style="margin:0 0 6px">Ải</p><select id="hoiAiSel" aria-label="Ải">' + ds.map(function (x) { return '<option value="' + x.ma + '"' + (a && x.ma === a.ma ? ' selected' : '') + '>Ải ' + x.ma + '</option>'; }).join('') + '</select><div class="themes-list" role="group" aria-label="Ải">' + ds.map(function (x) { return '<button type="button" data-hoiai="' + x.ma + '" aria-pressed="' + (a && x.ma === a.ma) + '"' + (x.ten ? ' title="' + esc(x.ten) + '"' : '') + '>' + x.ma + '</button>'; }).join('') + '</div></div></div>' +
       (a ? '<div class="aicho"><p class="lbl" style="margin:12px 0 6px">Ải ' + a.ma + (a.ten ? ' · <b>' + esc(a.ten) + '</b>' : '') + '</p>' +
-        (a.w ? '<div class="wbars">' + a.w.map(function (x, k) { return x ? [x, k] : null; }).filter(Boolean).sort(function (p, q) { return q[0] - p[0]; }).map(function (p) {
-          return '<div class="wbar pc' + p[1] + '"><span>' + esc(KHO.pc[p[1]]) + '</span><span class="tr"><i style="width:' + Math.round(p[0] / Math.max.apply(null, a.w) * 100) + '%"></i></span><b>×' + p[0] + '</b></div>'; }).join('') + '</div>'
-          : '<div class="aipc">' + (a.pc || []).map(function (k) { return '<span class="pctag pc' + k + '">' + esc(KHO.pc[k]) + '</span>'; }).join('') + '</div>') +
-        ((a.tag || []).length ? '<p class="small" style="margin:8px 0 0">🏷 Tag: <b>' + a.tag.map(function (t) { return esc(tagTen(t[0] || t)) + (t[1] ? ' +' + fmt(t[1]) : ''); }).join(', ') + '</b> <span class="muted">(đã cộng điểm cho món có tag)</span></p>' : '') + '</div>' : '');
+        veAiCho(a) + '</div>' : '');
   }
   $('pdHoi').addEventListener('change', function (e) { if (e.target.id === 'hoiAiSel') { PD.hoiAi = e.target.value; LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); track('bam', 'ai-hoi', PD.hoiAi); return; } if (e.target.id !== 'hoiCh') return; PD.hoiCh = +e.target.value; PD.hoiAi = PD.hoiCh + '-1'; LS.set('hoiCh', PD.hoiCh); LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); });
   $('pdHoi').addEventListener('click', function (e) { var b = e.target.closest('[data-hoiai]'); if (!b) return; PD.hoiAi = b.dataset.hoiai; LS.set('hoiAi', PD.hoiAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); track('bam', 'ai-hoi', PD.hoiAi); });
 
 
   /* ================= ẢI CỐT TRUYỆN: MÓN BẮT BUỘC (cot-truyen.json, từ Love Nikki Wiki CC BY-SA 3.0) ================= */
-  var CT = null, ctDangTai = false;
+  var CT = null, CTA = null, ctDangTai = false; /* CTA: ai-cot-truyen.json (trọng số, tag, món F từng ải) */
   /* Khu Thi Đấu tạm đóng (bà dặn 01/12/2026: chỉnh xong trọng số mới mở). Chỉ máy chủ web thấy: đã đăng nhập Quản trị, hoặc từng mở link có baotri=bo.
      Mở lại cho mọi người: đổi KTD_DONG thành false. */
   var KTD_DONG = false;
@@ -4825,35 +4834,49 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   if (PD.loai === 'bien-sao') PD.cd = LS.get('cdBs', '');
  PD.chuong = LS.get('chuong', '');
   $('pdLoai').value = PD.loai;
-  $('pdLoai').addEventListener('change', function () { pdDoiLoai(this.value); trackView('phoi-do'); if (PD.loai === 'cot-truyen') vePhoi(); else moDuLieu(vePhoi); });
+  $('pdLoai').addEventListener('change', function () { pdDoiLoai(this.value); trackView('phoi-do'); moDuLieu(vePhoi); });
   function moCt(xong) {
-    if (CT) { xong(); return; }
     if (ctDangTai) return; ctDangTai = true;
-    fetch('cot-truyen.json?v=' + BAN).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { CT = j; xong(); })
+    var tai = function (f) { return fetch(f + '?v=' + BAN).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+    Promise.all([tai('cot-truyen.json'), tai('ai-cot-truyen.json').catch(function () { return { chuong: {}, ai: [] }; })]).then(function (j) { CT = j[0]; CTA = j[1]; xong(); })
       .catch(function () { ctDangTai = false; $('pdKq').innerHTML = '<div class="empty"><b>Chưa tải được dữ liệu ải</b>Bạn tải lại trang thử nhé.</div>'; });
   }
   function tenChuong(k) { if (CT.nhan && CT.nhan[k]) return CT.nhan[k]; var p = k.split('-'); return 'Q.' + p[0] + ' Chặng ' + p[1]; }
   function maAi(k, ai) { var t = CT.ten_ai && CT.ten_ai[k.split('-')[0] + '-' + ai]; return 'Q.' + k.split('-')[0] + '-' + ai + (t ? ' ' + t : ''); }
-  function veCotTruyen() {
-    moCt(function () {
-      var ks = Object.keys(CT.chuong).sort(function (a, b) { var x = a.split('-').map(Number), y = b.split('-').map(Number); return x[0] - y[0] || x[1] - y[1]; });
-      if (ks.indexOf(PD.chuong) < 0) PD.chuong = ks[0];
-      var quyen = '';
-      $('ctList').innerHTML = ks.map(function (k) {
-        var q = k.split('-')[0], o = (q !== quyen ? (quyen ? '</optgroup>' : '') + '<optgroup label="Quyển ' + q + '">' : '');
-        quyen = q;
-        return o + '<option value="' + k + '"' + (k === PD.chuong ? ' selected' : '') + '>' + esc(tenChuong(k)) + '</option>';
-      }).join('') + '</optgroup>';
-      var ds = CT.chuong[PD.chuong], html = '<div class="score"><div><div class="lbl">Món bắt buộc</div><div class="total" style="font-size:1.7rem">' + tenChuong(PD.chuong) + '</div></div>' +
-        '<div class="sub">' + (TU ? 'Đã đánh dấu món có trong tủ đồ của bạn.' : '<a href="#tu-do">Nhập tủ đồ</a> để biết món nào bạn đã có.') + '</div></div>' +
-        (CT.ghi_chu && CT.ghi_chu[PD.chuong] ? '<p class="basenote">' + esc(CT.ghi_chu[PD.chuong]) + '</p>' : '');
-      ds.forEach(function (b) {
-        var bo = b.ten ? 'bộ ' + b.ten : 'bộ này';
-        if (b.ca && b.bo.length) html += nhomCt('Phải chế đủ ' + bo + ' mới sang chặng sau', '', b.bo);
-        if (b.ai && b.can.length) html += nhomCt('Chế các món này để qua ải' + (b.ten ? ' (trong ' + bo + ')' : ''), maAi(PD.chuong, b.ai), b.can);
-      });
-      $('pdKq').innerHTML = html + '<p class="basenote" style="margin-top:4px">Chỉ ghi nguyên liệu và nơi lấy bản vẽ. Nguồn: Love Nikki Wiki (CC BY-SA 3.0).</p>';
+  /* ----- chọn chặng + ải, trọng số, món F của ải (bà duyệt 26/12/2026) ----- */
+  PD.ctAi = LS.get('ctAi', '');
+  function dsAiCt() { return CTA.ai.filter(function (a) { return a.ma.indexOf(PD.chuong + '-') === 0; }); }
+  function aiCt() { var ds = dsAiCt(); return ds.filter(function (a) { return a.ma === PD.ctAi; })[0] || ds[0]; }
+  function laF(a, ma) { var m = KHO.mon[ma]; return !!m && ((a.f || []).indexOf(ma) >= 0 || !!a.chi && a.chi.o.indexOf(m.o) >= 0 && a.chi.mon.indexOf(ma) < 0); }
+  function veCtChon() {
+    var ks = Object.keys(CT.chuong).concat(Object.keys(CTA.chuong)).filter(function (k, i, m) { return m.indexOf(k) === i; }).sort(function (a, b) { var x = a.split('-').map(Number), y = b.split('-').map(Number); return x[0] - y[0] || x[1] - y[1]; });
+    if (ks.indexOf(PD.chuong) < 0) PD.chuong = ks[0];
+    $('ctList').innerHTML = ['1', '2', '3'].map(function (q) {
+      return '<optgroup label="Quyển ' + q + '">' + ks.filter(function (k) { return k.charAt(0) === q; }).map(function (k) { return '<option value="' + k + '"' + (k === PD.chuong ? ' selected' : '') + '>' + esc(tenChuong(k)) + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
+    var a = aiCt();
+    $('ctAi').innerHTML = a ? '<p class="lbl" style="margin:14px 0 6px">Ải</p><select id="ctAiSel" aria-label="Ải" style="width:auto;min-width:160px;margin-bottom:12px">' + dsAiCt().map(function (x) { return '<option value="' + x.ma + '"' + (x === a ? ' selected' : '') + '>Ải ' + x.so + '</option>'; }).join('') + '</select>' : '<p class="soon-note">Chặng này chưa có số liệu để phối đồ, chỉ có phần món bắt buộc chế.</p>';
+  }
+  function veF(a) {
+    var ds = function (ids) { return ids.map(function (i) { return esc(KHO.mon[i].ten) + (TU && TU.has(i) ? ' <span class="co">✓ có</span>' : ''); }); };
+    var khung = function (dau, ids) { var t = ds(ids); return '<div class="ctf"><b>' + dau + '</b>' + (t.length > 8 ? '<details><summary>' + t.slice(0, 6).join(', ') + '… <u>xem hết</u></summary>' + t.slice(6).join(', ') + '</details>' : t.join(', ')) + '</div>'; };
+    return (a.tagLa ? '<p class="small" style="margin:8px 0 0">🏷 Tag <b>' + a.tagLa.map(function (t) { return esc(t[0]) + ' +' + fmt(t[1]); }).join(', ') + '</b>: web chưa có danh sách món nên chưa cộng điểm này.</p>' : '') +
+      (a.chi ? khung('👗 ' + a.chi.o.join(', ') + ': chỉ ' + (a.chi.mon.length + (a.chi.thieu || 0)) + ' món được mặc, món khác bị F', a.chi.mon) + (a.chi.thieu ? '<p class="small" style="margin:8px 0 0">⚠ Web chưa có ' + (a.chi.mon.length ? a.chi.thieu + ' món trong số đó' : 'món nào trong số đó') + ', bạn mặc món game yêu cầu ở phần này nhé.</p>' : '') : '') +
+      (a.f ? khung('🚫 ' + a.f.length + ' món bị điểm F ở ải này', a.f) : '') +
+      '<p class="small muted" style="margin:8px 0 0">' + (a.chi || a.f ? 'Web đã bỏ món bị F khỏi gợi ý. ' : '') + 'Danh sách món F theo bản Trung, có thể còn thiếu món mới.</p>';
+  }
+  $('ctAi').addEventListener('change', function (e) { if (e.target.id !== 'ctAiSel') return; PD.ctAi = e.target.value; LS.set('ctAi', PD.ctAi); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); track('bam', 'ai-cot-truyen', PD.ctAi); });
+  function veCotTruyen() { /* phần món bắt buộc chế của chặng */
+    if (!CT.chuong[PD.chuong]) return '';
+    var ds = CT.chuong[PD.chuong], html = '<div class="score"><div><div class="lbl">Món bắt buộc</div><div class="total" style="font-size:1.7rem">' + tenChuong(PD.chuong) + '</div></div>' +
+      '<div class="sub">' + (TU ? 'Đã đánh dấu món có trong tủ đồ của bạn.' : '<a href="#tu-do">Nhập tủ đồ</a> để biết món nào bạn đã có.') + '</div></div>' +
+      (CT.ghi_chu && CT.ghi_chu[PD.chuong] ? '<p class="basenote">' + esc(CT.ghi_chu[PD.chuong]) + '</p>' : '');
+    ds.forEach(function (b) {
+      var bo = b.ten ? 'bộ ' + b.ten : 'bộ này';
+      if (b.ca && b.bo.length) html += nhomCt('Phải chế đủ ' + bo + ' mới sang chặng sau', '', b.bo);
+      if (b.ai && b.can.length) html += nhomCt('Chế các món này để qua ải' + (b.ten ? ' (trong ' + bo + ')' : ''), maAi(PD.chuong, b.ai), b.can);
     });
+    return html + '<p class="basenote" style="margin-top:4px">Chỉ ghi nguyên liệu và nơi lấy bản vẽ. Nguồn: Love Nikki Wiki (CC BY-SA 3.0).</p>';
   }
   function nhomCt(tieuDe, ai, ids) {
     return '<div class="ctgroup"><h3>' + tieuDe + (ai ? ' <span class="tagai">' + esc(ai) + '</span>' : '') + '</h3>' + ids.map(function (i) { return monCt(i, 0); }).join('') + '</div>';
@@ -4882,13 +4905,13 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         }).join('');
     }).join('') + '</div>';
   }
-  $('ctList').addEventListener('change', function () { PD.chuong = this.value; LS.set('chuong', PD.chuong); veCotTruyen(); });
+  $('ctList').addEventListener('change', function () { PD.chuong = this.value; LS.set('chuong', PD.chuong); PD.ov = {}; PD.dq = ''; PD.mo = null; vePhoi(); });
 
   /* ================= BỘ ĐÃ LƯU ================= */
   var BO = LS.get('bo2', []), xoaBo = null;
   function luuBo() {
     var k = PD.kq, mon = KHO.o.filter(function (o) { return k.bo[o]; }).map(function (o) { return [o, k.bo[o].ma, k.bo[o].ten]; });
-    BO.unshift({ id: 'b' + Date.now().toString(36), ten: k.c.ten, cd: k.c.ten, loai: k.c.loai, tong: k.t.tong, at: Date.now(), mon: mon });
+    BO.unshift({ id: 'b' + Date.now().toString(36), ten: k.c.ten, cd: k.c.ten, loai: k.c.loai, tong: k.t.tong, at: Date.now(), mon: mon, ai: k.c.ma });
     LS.set('bo2', BO); toast('Đã lưu vào mục Đã lưu'); track('bam', 'luu-bo', PD.cd || null);
   }
   function veLuu() {
@@ -4906,7 +4929,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   }
   $('savedList').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
-    if (d.mo) { var r = BO.filter(function (x) { return x.id === d.mo; })[0]; if (!r) return; var bs = r.loai === 'Biển Sao'; if (bs && !bsMo()) { toast('Biển Sao đang đóng, bạn mở lại bộ này khi event mở nhé.'); return; } if (bs !== (PD.loai === 'bien-sao')) pdDoiLoai(bs ? 'bien-sao' : 'khu-thi-dau'); PD.cd = r.cd; PD.ov = {}; r.mon.forEach(function (x) { PD.ov[x[0]] = x[1]; }); PD.mo = null; location.hash = '#phoi-do'; return; }
+    if (d.mo) { var r = BO.filter(function (x) { return x.id === d.mo; })[0]; if (!r) return; var bs = r.loai === 'Biển Sao'; if (bs && !bsMo()) { toast('Biển Sao đang đóng, bạn mở lại bộ này khi event mở nhé.'); return; } if (r.ai) { pdDoiLoai('cot-truyen'); PD.ctAi = r.ai; PD.chuong = r.ai.split('-').slice(0, 2).join('-'); LS.set('ctAi', r.ai); LS.set('chuong', PD.chuong); } else if (PD.loai === 'cot-truyen' || bs !== (PD.loai === 'bien-sao')) pdDoiLoai(bs ? 'bien-sao' : r.loai === 'Ải hội' ? 'ai-hoi' : 'khu-thi-dau'); PD.cd = r.cd; PD.ov = {}; r.mon.forEach(function (x) { PD.ov[x[0]] = x[1]; }); PD.mo = null; location.hash = '#phoi-do'; return; }
     if (d.xoa) { xoaBo = d.xoa; veLuu(); return; }
     if (d.thoi) { xoaBo = null; veLuu(); return; }
     if (d.xoa2) { BO = BO.filter(function (x) { return x.id !== d.xoa2; }); xoaBo = null; LS.set('bo2', BO); veLuu(); toast('Đã xóa bộ'); }
