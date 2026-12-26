@@ -260,7 +260,7 @@ Cửa Sổ Thủy Tinh | Gacha | 14/12/2024 | 20/12/2024 | Bài Ca Trái Tim |  
 Giáng Sinh An Lành | Gacha | 20/12/2021 | 26/12/2021 | Đêm Tuyết Bất Ngờ |  |  | https://www.facebook.com/2933947543523073 | Ra mắt | 1237561669987804.webp
 Gấm Hoa | Gacha | 17/11/2022 | 23/11/2022 | Cá Chép Ngân Hà |  |  | https://www.facebook.com/671871774304330 | Ra mắt | gam-hoa-2022.webp
 Hồn Đom Đóm - Chim Hót Ban Mai | Hồn Đom Đóm | 16/05/2020 | 20/05/2020 | Chim Hót Ban Mai |  |  | https://www.facebook.com/2500332886884543 | Ra mắt
-Hồn Đom Đóm - Hành Lang Ký Ức | Hồn Đom Đóm | 10/10/2020 | 12/10/2020 | Bóng Siêu Tốc |  |  | https://www.facebook.com/2766630150269864 | Ra mắt | 2766630150269864.webp
+Hồn Đom Đóm - Bóng Siêu Tốc | Hồn Đom Đóm | 10/10/2020 | 12/10/2020 | Bóng Siêu Tốc |  |  | https://www.facebook.com/2766630150269864 | Ra mắt | 2766630150269864.webp
 Khắc Ghi Mộng Tưởng | Event lẻ | 14/05/2019 | 20/05/2019 | Tiểu Thư Hoa Hồng, Cánh Bướm Mơ Màng |  |  | https://www.facebook.com/2215876025330232 | Ra mắt | khac-ghi-mong-tuong-2019.webp
 Lâu Đài Bóng Đêm | Event lẻ | 11/10/2018 | 17/10/2018 | Người Đốn Củi, Ma Cà Rồng |  |  | https://www.facebook.com/2185445018388383 | Ra mắt | 2185445018388383.webp
 Nhạc Hội Thiên Hà | Event lẻ | 03/07/2019 | 09/07/2019 | Âm Vực Sâu, Tuần Hoàn Hư Ảo, Vô Vọng |  |  | https://www.facebook.com/2247043925546775 | Ra mắt | nhac-hoi-thien-ha-2019.webp
@@ -450,7 +450,7 @@ Hồn Đom Đóm - Rùa Biển Sâu | Hồn Đom Đóm | 15/07/2023 | 17/07/2023
 Dải Ngân Hà | Event lẻ | 24/07/2023 |  | Hồi Ức Biển Sao, Kết Duyên Biển Sao | Phiên bản nâng cấp, 2 bộ trang phục. |  | https://www.facebook.com/626633962913201 | Ra mắt | 626633962913201.webp
 Hồ Ly Tân Nương | Gacha | 13/08/2023 | 19/08/2023 | Cô Dâu Bí Ẩn |  |  | https://www.facebook.com/637722738470990 | Comeback | 637722738470990.webp
 Vũ Kịch Sao Mai | Event lẻ | 19/08/2023 | 25/08/2023 | Ma Thuật Kỳ Ảo, Bóng Hồng Trong Lồng |  |  | https://www.facebook.com/642221171354480 | Ra mắt | 642221171354480.webp
-Gió Hè | Event lẻ | 23/08/2023 | 29/08/2023 | Gió Mát Mùa Hè, Hương Cỏ Đêm Hè |  |  | https://www.facebook.com/643252001251397 | Comeback | 643252001251397.webp
+Tế Điển Mùa Hè Du Ngoạn Tìm Hương | Event lẻ | 23/08/2023 | 29/08/2023 | Gió Mát Mùa Hè, Hương Cỏ Đêm Hè |  |  | https://www.facebook.com/643252001251397 | Comeback | 643252001251397.webp
 Phong Cách Xuất Sắc | Event lẻ | 12/09/2023 | 18/09/2023 | Góc Nhìn Sáng Tạo |  |  | https://www.facebook.com/654813233428607 | Ra mắt | 654813233428607.webp
 Sân Khấu Ánh Sáng | Event lẻ | 10/10/2023 | 16/10/2023 | Cánh Bướm Đêm Sao |  |  | https://www.facebook.com/669592691950661 | Ra mắt | 669592691950661.webp
 Ánh Sao Trên Băng | Tiêu kim cương | 28/11/2023 | 04/12/2023 | Ánh Sao Trên Băng | Tiêu tích lũy Kim Cương nhận đồ. |  | https://www.facebook.com/697000975876499 | Ra mắt | 697000975876499.webp
@@ -557,7 +557,7 @@ Lạc Thủy - Mừng Đoan Ngọ | Event ngày lễ | 18/06/2018 | 24/06/2018 |
 Trinh Thám - Sao Linh Lan | Event lẻ | 22/06/2018 | 22/07/2018 | Giai Điệu Vĩnh Hằng |  |  |  | Ra mắt
 Vũ Hội Mặt Nạ | Event lẻ | 29/06/2018 | 05/07/2018 |  |  |  |  | Ra mắt
 Gió Bão Kỳ 1 | Event lẻ | 09/07/2018 | 15/07/2018 |  |  |  |  | Ra mắt
-Phe Chiến Kỳ 1 | Event lẻ | 31/07/2018 | 09/08/2018 |  |  |  |  | Ra mắt
+Phe Chiến Kỳ 1 - Chiến Bình Minh | Event lẻ | 31/07/2018 | 09/08/2018 | Sói Bão Tuyết, Nguyệt Tước |  |  |  | Ra mắt
 Bảo Tàng Kỳ Diệu - Phòng Trưng Bày Hóa Thạch | Bảo Tàng Kỳ Diệu | 11/08/2018 | 15/08/2018 | Mộng Du Ký |  |  |  | Ra mắt
 Hoang Mạc Mê Hồn - Âm Khát Vọng | Event lẻ | 28/09/2018 | 07/10/2018 | Hoang Mạc Mê Hồn, Ảo Ảnh Ánh Kim |  |  |  | Ra mắt
 Halloween Vui Vẻ 2018 | Event ngày lễ | 31/10/2018 | 06/11/2018 | Thám Hiểm Kẹo Ngọt |  |  |  | Ra mắt
@@ -570,7 +570,7 @@ Vũ Khúc Ngân Hà | Event lẻ | 04/05/2019 | 10/05/2019 | Âm Thanh Vũ Trụ
 Phe Chiến Kỳ 4 - Giông Tố Ngầm | Event lẻ | 19/05/2019 | 30/05/2019 | Yến Vờn Liễu, Trúc Soi Bóng Nước |  |  |  | Ra mắt
 Đoan Ngọ Múa Trong Mây | Event ngày lễ | 13/06/2019 | 19/06/2019 |  |  |  |  | Ra mắt
 Panda Đáng Yêu | Event lẻ | 20/07/2019 | 29/07/2019 | Thật May Mắn |  |  |  | Ra mắt
-Phe Chiến Kỳ 5 - Chiến Trường Rubik | Event lẻ | 02/08/2019 | 13/08/2019 |  |  |  |  | Ra mắt
+Phe Chiến Kỳ 5 - Chiến Trường Rubik | Event lẻ | 02/08/2019 | 13/08/2019 | Truy Tìm Bóng Hình, Tia Bình Minh |  |  |  | Ra mắt
 Dạ Tiệc Trưởng Thành | Event lẻ | 20/02/2020 | 26/02/2020 | Thời Gian Hạnh Phúc, Vũ Khúc Tâm Nguyện |  |  |  | Ra mắt
 Vấn Đáp - Ai Thông Minh Hơn Mumu | Event lẻ | 01/08/2020 | 07/08/2020
 Món Ngon Đường Phố | Event lẻ | 06/11/2020 | 12/11/2020 | Mùi Vị Kinh Điển |  |  |  | Ra mắt
@@ -578,3 +578,4 @@ Tiệc Trà Ngày Nghỉ | Event lẻ | 27/11/2020 | 03/12/2020 | Hẹn Ước M
 Thế Giới Ảo Diệu | Event lẻ | 03/03/2021 | 11/03/2021 |  |  |  |  | Ra mắt
 Thưởng Hoa Dưới Trăng | Event lẻ | 17/03/2021 | 23/03/2021 |  |  |  |  | Ra mắt
 Gói Thẻ Tháng - Thiên Kim Tiểu Thư | Event lẻ | 10/11/2023 | 16/11/2023 | Thiên Kim Tiểu Thư
+Phe Chiến Kỳ 2 - Biên Cảnh Hắc Ám | Event lẻ | 31/08/2018 | 11/09/2018 | Oanh Ca Đêm Lạnh, Sao Bạc Ban Mai |  |  |  | Ra mắt
