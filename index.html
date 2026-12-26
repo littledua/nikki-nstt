@@ -1562,7 +1562,8 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
         </div>
         <div id="naVid" hidden>
           <p class="small muted" style="margin:0">Bật quay màn hình trong Tủ đồ, để game chỉ hiện món <b>đã nhận</b>. Cuộn từng đoạn rồi dừng một nhịp, chừa lại 1 hàng của màn trước.</p>
-          <div class="drop" id="nvDrop" tabindex="0" role="button" aria-label="Chọn video quay tủ đồ"><span><b>Chọn video quay tủ đồ</b><span class="muted small">Mỗi lần 1 video, tối đa 3 phút. Đọc ngay trên máy bạn, không lưu; chỉ gửi AI ảnh cắt tên món nào chưa rõ.</span></span></div>
+          <div class="drop" id="nvDrop" tabindex="0" role="button" aria-label="Chọn video quay tủ đồ"><span><b>Chọn video quay tủ đồ</b><span class="muted small">Mỗi lần đọc 3 phút; video dài thì chọn đoạn ở dưới, khỏi phải cắt. Đọc ngay trên máy bạn, không lưu; chỉ gửi AI ảnh cắt tên món nào chưa rõ.</span></span></div>
+          <label class="small" style="display:block;margin-top:10px">Đọc đoạn <select id="nvTu" style="width:auto;display:inline-block"></select></label>
           <input type="file" id="nvIn" accept="video/*" hidden>
         </div>
         <div id="naKq" aria-live="polite" hidden></div>
@@ -5326,6 +5327,14 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     if (e.target.id !== 'pSel') return;
     TD.page = +e.target.value; veThe(); window.scrollTo(0, $('tdCards').getBoundingClientRect().top + window.scrollY - 120);
   });
+  /* Xem 1 bộ: món thưởng khi đủ bộ (cach_nhan ghi "Thưởng khi đủ bộ <tên bộ>") nối dưới, không tính vào số món của bộ (bà duyệt 26/12/2026) */
+  function veThuong(dong) {
+    if (TD.bo < 0) return '';
+    var bo = KHO.bo[TD.bo], trung = KHO.bo.filter(function (b) { return b[0] === bo[0]; }); /* bộ trùng tên: món thưởng thuộc bộ có mã sát nó nhất */
+    function xa(b, i) { return Math.min.apply(0, b[1].map(function (x) { return Math.abs(x - i); })); }
+    var ds = Object.keys(KHO.cachNhan).filter(function (i) { return KHO.mon[i] && KHO.cachNhan[i].split(' · ').indexOf('Thưởng khi đủ bộ ' + bo[0]) >= 0 && trung.every(function (b) { return xa(b, i) >= xa(bo, i); }); });
+    return ds.length ? '<p class="small" style="grid-column:1/-1;margin:10px 0 0"><b>🎁 Thưởng khi đủ bộ</b> <span class="muted">· ' + ds.length + ' món</span></p>' + ds.map(function (i) { return dong ? dongMon(KHO.mon[i], true) : theMon(KHO.mon[i]); }).join('') : '';
+  }
   function veThe() {
     if (!TD.kho && !TU) { $('tdCards').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Tủ đồ đang trống</b>Nhập file clothes_date (cách lấy file ở khung bên cạnh) để xem đồ của bạn.</div>'; $('fCount').textContent = ''; $('pInfo').textContent = ''; $('pPrev').disabled = $('pNext').disabled = true; return; }
     var theoBo = TD.bo < 0 && TD.che === 'bo', dong = DT_NHO.matches; /* Tủ đồ dùng chung tab với Kho đồ (bà dặn 06/12/2026) */
@@ -5340,7 +5349,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     var ds = locThe(), so = Math.max(1, Math.ceil(ds.length / MOI_TRANG));
     TD.page = Math.min(TD.page, so - 1);
     $('fCount').textContent = fmt(ds.length) + ' món';
-    $('tdCards').innerHTML = ds.length ? ds.slice(TD.page * MOI_TRANG, (TD.page + 1) * MOI_TRANG).map(function (m) { return dong ? dongMon(m, TD.bo >= 0) : theMon(m); }).join('') : '<div class="empty" style="grid-column:1/-1"><b>Không có món nào khớp</b>Bạn thử bỏ bớt bộ lọc nhé.</div>';
+    $('tdCards').innerHTML = ds.length ? ds.slice(TD.page * MOI_TRANG, (TD.page + 1) * MOI_TRANG).map(function (m) { return dong ? dongMon(m, TD.bo >= 0) : theMon(m); }).join('') + veThuong(dong) : '<div class="empty" style="grid-column:1/-1"><b>Không có món nào khớp</b>Bạn thử bỏ bớt bộ lọc nhé.</div>';
     vePager(so);
   }
   /* Tra cứu Hồn đom đóm (hon.json): ảnh, số tim, thuộc tính. Chưa hiện điểm (bà dặn 06/12/2026) */
@@ -5585,6 +5594,9 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     $('tdInfo').parentNode.classList.add('mo'); if (KHO) veTuInfo(); $('naFile').hidden = b.dataset.na !== 'file'; $('naAnh').hidden = b.dataset.na !== 'anh'; $('naVid').hidden = b.dataset.na !== 'vid'; $('naKq').hidden = b.dataset.na === 'file';
   });
   var VID_MAX = 180; /* giây; đọc từ video: bà duyệt và mở cho mọi người 24/12/2026 */
+  function gio(x) { return Math.floor(x / 60) + ':' + ('0' + Math.floor(x % 60)).slice(-2); }
+  for (var nvI = 0; nvI < 20; nvI++) $('nvTu').add(new Option(gio(nvI * VID_MAX) + ' đến ' + gio((nvI + 1) * VID_MAX), nvI * VID_MAX)); /* video tới 1 tiếng */
+  $('nvTu').addEventListener('change', function () { NA.tiep = 0; });
   function naTen(ma) { var m = KHO && KHO.mon[ma], h = m || (HON || []).filter(function (x) { return x.ma === ma; })[0]; return h ? h.ten : ''; }
   function naGom() { /* mỗi mã 1 lần; tick = đọc chắc và web có món này, trừ khi người chơi tự đổi */
     var g = {}, go = Object.keys(NA.la).map(function (k) { return { ma: NA.la[k].ma, chac: true }; }); NA.anh.concat({ mon: go }).forEach(function (a) { (a.mon || []).forEach(function (m) { if (!m.ma) return; var chac = m.chac && !!naTen(m.ma); if (!g[m.ma] || chac) g[m.ma] = { ma: m.ma, ten: naTen(m.ma), chac: chac, co: !!(TU && TU.has(m.ma)) }; }); });
@@ -5673,13 +5685,12 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
   function naLech(a, b) { var s = 0; for (var i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]); return s / (a.length / 4); }
   /* Đọc video quay màn Tủ đồ: tua từng 0,1 giây, chỗ nào màn hình đứng yên thì đọc như 1 ảnh chụp; chỉ giữ mã món và vài thẻ chưa rõ cho nhẹ máy */
   function naVid(f) {
-    var v = document.createElement('video'), u = URL.createObjectURL(f), nho = document.createElement('canvas'), khung = document.createElement('canvas'), g, truoc, dung, daDoc, t = 0, tab = null, gom = {}, khoaMan;
+    var v = document.createElement('video'), u = URL.createObjectURL(f), nho = document.createElement('canvas'), khung = document.createElement('canvas'), g, truoc, dung, daDoc, dau = +$('nvTu').value, t = dau, tab = null, gom = {}, khoaMan;
     var td = NA.vid = { dung: false }; nho.width = 60; nho.height = 130; g = nho.getContext('2d', { willReadFrequently: true });
     $('naKq').innerHTML = '<div aria-live="off" style="margin:12px 0"><b>🎬 Đang đọc video</b><progress max="100" value="0" style="display:block;width:100%;height:14px;margin:8px 0;accent-color:var(--accent)"></progress><p class="small" style="margin:0 0 10px"><span></span><br>Bạn để màn hình sáng, đừng chuyển sang app khác nhé.</p><button type="button" class="btn ghost" id="naDung">Dừng, lấy phần đã đọc</button></div>'; $('naKq').scrollIntoView({ block: 'center' });
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (k) { khoaMan = k; if (!NA.vid) k.release(); }, function () {});
-    function dai() { return Math.min(isFinite(v.duration) ? v.duration : VID_MAX, VID_MAX); }
-    function gio(x) { return Math.floor(x / 60) + ':' + ('0' + Math.floor(x % 60)).slice(-2); }
-    function tienDo() { var n = 0; Object.keys(gom).forEach(function (k) { n += Object.keys(gom[k].chac).length; }); var p = $('naKq').querySelector('progress'); p.value = t / dai() * 100; p.nextSibling.firstChild.textContent = gio(Math.min(t, dai())) + ' / ' + gio(dai()) + ' · đã thấy ' + fmt(n) + ' món'; }
+    function dai() { return Math.min(isFinite(v.duration) ? v.duration : Infinity, dau + VID_MAX); }
+    function tienDo() { var n = 0; Object.keys(gom).forEach(function (k) { n += Object.keys(gom[k].chac).length; }); var p = $('naKq').querySelector('progress'); p.value = (t - dau) / (dai() - dau) * 100; p.nextSibling.firstChild.textContent = gio(Math.min(t, dai())) + ' / ' + gio(dai()) + ' · đã thấy ' + fmt(n) + ' món'; }
     function docKhung() { /* đọc khung đứng yên gần nhất, trùng khung vừa đọc thì thôi */
       var d = dung; dung = null; if (!d || daDoc && naLech(daDoc, d) < 3) return; daDoc = d;
       return new Promise(function (ok) { khung.toBlob(ok, 'image/jpeg', .95); }).then(function (b) { return DocAnh.doc(b, tab); }).then(function (kq) {
@@ -5695,7 +5706,7 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
     function buoc() {
       if (td.dung || t >= dai()) return Promise.resolve(docKhung()).then(function () { return false; });
       return new Promise(function (ok) { var h = setTimeout(ok, 3000); v.onseeked = function () { clearTimeout(h); ok(); }; v.currentTime = t; }).then(function () {
-        if (v.currentTime < t - .5) { t = VID_MAX; return true; } /* video không ghi độ dài: tua không tới nữa là hết */
+        if (v.currentTime < t - .5) { t = dai(); return true; } /* video không ghi độ dài: tua không tới nữa là hết */
         g.drawImage(v, v.videoWidth * .16, v.videoHeight * .15, v.videoWidth * .8, v.videoHeight * .83, 0, 0, 60, 130);
         var d = g.getImageData(0, 0, 60, 130).data, yen = truoc && naLech(truoc, d) < 3; truoc = d; t += .1; tienDo();
         if (yen) { khung.getContext('2d').drawImage(v, 0, 0); dung = d; return true; }
@@ -5706,10 +5717,14 @@ details.accs[open] > summary .grouphead::after { transform: rotate(90deg); }
       v.muted = v.playsInline = true; v.preload = 'auto'; v.onloadeddata = ok; v.onerror = loi; setTimeout(loi, 20000); v.src = u; var p = v.play(); if (p) p.catch(function () {}); /* iPhone chỉ nạp hình sau khi phát */
     }).catch(function () {}).then(function () {
       v.pause(); if (!v.videoWidth) throw 'Máy này không mở được video. Bạn chọn video ngay trên điện thoại đã quay, hoặc dùng ảnh chụp nhé';
-      if (v.videoWidth > v.videoHeight) throw 'Cần video quay màn hình dọc'; if (v.videoWidth < 540) throw 'Video quá nhỏ (ngang ' + v.videoWidth + 'px), bạn chọn video gốc trong máy nhé, video tải từ tin nhắn hay bị thu nhỏ';
-      khung.width = v.videoWidth; khung.height = v.videoHeight; if (isFinite(v.duration) && v.duration > VID_MAX + 1) toast('Video dài hơn 3 phút: web đọc 3 phút đầu, phần sau bạn quay thêm video nữa nhé');
+      if (v.videoWidth > v.videoHeight) throw 'Cần video quay màn hình dọc'; if (v.videoWidth < 540) throw 'Video quá nhỏ (ngang ' + v.videoWidth + 'px). Bạn chọn video gốc trong máy nhé: video đã cắt hay tải từ tin nhắn dễ bị thu nhỏ. Video dài thì khỏi cắt, chọn đoạn cần đọc ở trên'; if (NA.tiep && Math.abs(NA.tiep - v.duration) > 1) dau = t = $('nvTu').selectedIndex = 0; /* đổi sang video khác: đọc từ đầu */
+      if (v.duration <= dau) throw 'Video chỉ dài ' + gio(v.duration) + ', bạn chọn lại đoạn cần đọc ở trên nhé';
+      khung.width = v.videoWidth; khung.height = v.videoHeight;
       return new Promise(function (ok, loi) { (function chay() { buoc().then(function (con) { if (con) chay(); else ok(); }, loi); })(); });
-    }).then(function () { if (!Object.keys(gom).length) throw 'Không thấy thẻ món nào. Bạn quay màn Tủ đồ, cuộn từng đoạn rồi dừng một nhịp nhé'; }).catch(function (e) { NA.anh.push({ vid: 1, kq: { loi: typeof e === 'string' ? e : 'Không đọc được video, bạn thử lại nhé' } }); }).then(function () {
+    }).then(function () { /* video còn nữa: chỉnh sẵn đoạn kế, chọn lại video là đọc tiếp; hết thì về đầu */
+      if (!td.dung) $('nvTu').selectedIndex = NA.tiep = 0;
+      if (!td.dung && isFinite(v.duration) && v.duration > dai() + 1 && dau / VID_MAX < 19) { NA.tiep = v.duration; $('nvTu').selectedIndex = dau / VID_MAX + 1; NA.nhac = '<div class="note" style="margin:10px 0">Video còn từ phút ' + gio(dai()) + '. Bạn chọn lại video này là web đọc tiếp.</div>'; }
+      if (!Object.keys(gom).length) throw 'Không thấy thẻ món nào. Bạn quay màn Tủ đồ, cuộn từng đoạn rồi dừng một nhịp nhé'; }).catch(function (e) { NA.anh.push({ vid: 1, kq: { loi: typeof e === 'string' ? e : 'Không đọc được video, bạn thử lại nhé' } }); }).then(function () {
       Object.keys(gom).forEach(function (k) {
         var x = gom[k], ds = Object.keys(x.chac).map(Number), mo = Object.keys(x.mo).map(function (i) { return x.mo[i]; }).filter(function (o) { return ds.indexOf(+o.mon.ma) < 0 && !ds.some(function (m) { return m % 1000 === o.the.so % 1000 && m > o.lo - 60 && m < o.hi + 60; }); });
         if (ds.length) NA.anh.push({ vid: 1, doan: x.doan, kq: { tab: +k, the: ds.map(function () { return {}; }), sot: 0 }, mon: ds.map(function (m) { return { ma: m, chac: true, cac: [m] }; }) });
