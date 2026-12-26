@@ -542,7 +542,7 @@ Hồn Đom Đóm - Hươu Cửu Sắc | Hồn Đom Đóm | 29/09/2017 | 01/10/20
 Hạnh Phúc Kỳ 4 | Event lẻ | 03/11/2017 | 11/11/2017
 Nạp Tích Lũy Nữ Hoàng Seondeok | Event lẻ | 03/11/2017 | 11/11/2017 | Nữ Hoàng Seondeok
 Nạp 150K Tặng Quý Tộc Mèo | Event lẻ | 24/11/2017 |  | Quý Tộc Mèo
-Gặp Gỡ Lần Đầu | Event lẻ | 17/01/2018 | 23/01/2018 |  |  |  |  | Ra mắt
+Gặp Gỡ Lần Đầu | Event lẻ | 17/01/2018 | 23/01/2018 | Trò Chơi Kẹo Ngọt |  |  |  | Ra mắt
 Lễ Hội Cá Koi | Event ngày lễ | 07/02/2018 | 22/02/2018 | Đuôi Cá Chép |  |  |  | Ra mắt
 Đăng Nhập Nhận Quà - Mừng Năm Mới 2018 | Event ngày lễ | 16/02/2018 | 20/02/2018 | Cún Con Đồng Hành
 Cuộc Đua Tốc Độ | Event lẻ | 28/02/2018 | 06/03/2018 | Gió Lốc Siêu Tốc, Âm Thanh Ảo Ảnh |  |  |  | Ra mắt
@@ -579,3 +579,4 @@ Thế Giới Ảo Diệu | Event lẻ | 03/03/2021 | 11/03/2021 |  |  |  |  | Ra
 Thưởng Hoa Dưới Trăng | Event lẻ | 17/03/2021 | 23/03/2021 |  |  |  |  | Ra mắt
 Gói Thẻ Tháng - Thiên Kim Tiểu Thư | Event lẻ | 10/11/2023 | 16/11/2023 | Thiên Kim Tiểu Thư
 Phe Chiến Kỳ 2 - Biên Cảnh Hắc Ám | Event lẻ | 31/08/2018 | 11/09/2018 | Oanh Ca Đêm Lạnh, Sao Bạc Ban Mai |  |  |  | Ra mắt
+Gác Chuông Ảo Ảnh | Event lẻ | 27/01/2018 | 02/02/2018 | Đồng Hồ Ảo Ảnh, Trái Tim Tinh Tế | Vượt 5 ải (2 ải vấn đáp, 3 ải phối đồ) nhận Bánh Răng để đổi bộ: thắng 5, thua 3. Mỗi ải miễn phí 3 lần/ngày, làm mới lượt 30 Kim Cương. |  |  | Ra mắt
